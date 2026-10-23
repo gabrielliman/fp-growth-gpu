@@ -34,19 +34,28 @@ implementação nova · **[doc]** documentação/artigo · **[perf]** otimizaç�
   Fase 5 pede o teste na versão final.
 - **Fazer:** `STEPS="stress" ./scripts/run_all.sh` (~20–30 min).
 
-### 1.3 [exp] kosarak sem o limite de 20 GB de RAM — código pronto, falta rodar
+### 1.3 [exp] kosarak sem o limite de 20 GB de RAM — rodado; limite é a RAM da saída
 
-- **Feito:** `FPG_MEM_LIMIT=auto` (RAM disponível menos `FPG_MEM_MARGIN_GB`,
-  padrão 8, sempre em cgroup) em `gpuutil.py`, `gpu_env.sh` e nos scripts
-  shell; conjunto `FPG_SET=kosarak_ext` (kosarak 0,0008 · 0,00075 · 0,0007 ·
-  0,00065 · 0,0006, saídas em `results/kosarak_ext/`); `bench.py` registra
-  `sem_referencia` quando o sequencial não cabe e segue.
-- **Fazer:**
-  ```bash
-  FPG_SET=kosarak_ext FPG_MEM_LIMIT=auto REPS=2 FPG_TIMEOUT=1200 python3 scripts/bench.py main
-  ```
-  Cada execução em 0,0008 leva ~80 s (escrita de 53 M itemsets); o total
-  passa de 1 h. Registrar até onde cada implementação vai.
+- **Resultado** (`results/kosarak_ext/README.md`): com `FPG_MEM_LIMIT=auto`
+  (~42 GB) só kosarak 0,0008 (53 M itemsets) roda; de 0,00075 para baixo até o
+  sequencial estoura a memória. Em 0,0008 a mineração dinâmica é 6,3× mais
+  rápida que o sequencial.
+- **Próximos passos possíveis:**
+  1. modo "só mineração" (sem `--out`, sem guardar todos os itemsets no host,
+     validando por contagem e soma dos suportes) para medir a mineração em
+     0,00075–0,0006;
+  2. saída em fluxo (escrever em lotes e ordenar externamente) para não
+     depender da RAM.
+
+### 1.4 [perf] Escrita da saída da GPU mais lenta que a do sequencial
+
+- **Estado:** a mesma saída (kosarak 0,0008, 53 M itemsets) leva 33 s para ser
+  escrita quando vem do sequencial e 53 s quando vem da GPU dinâmica. Mesmo
+  código e mesmas linhas; muda só a ordem de entrada. O sequencial emite quase
+  em ordem; a GPU, embaralhado pelas reservas atômicas.
+- **Fazer:** ordenar os itemsets na GPU antes da cópia (por exemplo pela chave
+  de 8 bytes da linha) ou usar uma ordenação menos sensível à ordem de entrada
+  (radix pela chave). Medir em mushroom 0,05 e kosarak 0,0008.
 
 ---
 

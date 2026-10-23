@@ -1,0 +1,16 @@
+== inicio Fri Oct 23 07:52:33 PM UTC 2026
+seq          kosarak     0.0008   rep=1 total=   69222.3 ms OK
+seq          kosarak     0.0008   rep=2 total=   69062.0 ms OK
+gpu_static   kosarak     0.0008   rep=1 total=  238058.7 ms OK
+gpu_static   kosarak     0.0008   rep=2 total=  237440.0 ms OK
+gpu_dynamic  kosarak     0.0008   rep=1 total=   61451.9 ms OK
+gpu_dynamic  kosarak     0.0008   rep=2 total=   61523.5 ms OK
+gpu_apriori  kosarak     0.0008   rep=1 total=   80639.3 ms OK
+gpu_apriori  kosarak     0.0008   rep=2 total=   80958.4 ms OK
+gpu_eclat    kosarak     0.0008   rep=1 total=   71393.2 ms OK
+gpu_eclat    kosarak     0.0008   rep=2 total=   71608.0 ms OK
+  [referência] sequencial falhou em kosarak 0.00075 (erro): rc=143: 
+  [referência] sequencial falhou em kosarak 0.0007 (erro): rc=143: 
+  [referência] sequencial falhou em kosarak 0.00065 (erro): rc=143: 
+  [referência] sequencial falhou em kosarak 0.0006 (erro): rc=143: 
+== fim Fri Oct 23 08:42:36 PM UTC 2026
