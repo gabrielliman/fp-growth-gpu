@@ -843,6 +843,19 @@ T* dalloc(thrust::device_vector<T>& v, size_t n) {
     return raw(v);
 }
 
+// Garante capacidade para n elementos sem zerar (o conteúdo é sempre escrito
+// antes de ser lido); só realoca quando precisa crescer.
+template <typename T>
+T* grow(thrust::device_vector<T>& v, size_t n) {
+    n = std::max<size_t>(n, 1);
+    if (v.size() < n) {
+        v.clear();
+        v.shrink_to_fit();
+        v.resize(n);
+    }
+    return raw(v);
+}
+
 struct BlockRecord {
     int launch, block, slot, tasks;
     long long cycles, busy, sets;
@@ -1066,6 +1079,31 @@ private:
         if (d_prefix.empty()) d_prefix.resize(1);
         MineCtx cx = base_ctx(view, d_prefix, int32_t(prefix.size()));
         const int32_t n_roots = view.n_fitems;
+        const unsigned long long budget_items = 256ull << 20, budget_sets = 64ull << 20;
+
+        if (!opt_.two_pass) {
+            // Passada única otimista. Os contadores globais continuam somando depois
+            // que o buffer enche, então uma tentativa que estoura sai com o tamanho
+            // exato da saída e faz o papel da passada de contagem.
+            unsigned long long ns = 0, ni = 0;
+            if (run_pass(cx, 0, n_roots, 4ull << 20, 24ull << 20, "mineracao_passada_unica", out, overflow, times,
+                         ns, ni))
+                return;
+            if (ns <= budget_sets && ni <= budget_items) {
+                unsigned long long cs = ns, ci = ni;
+                if (dynamic_) {  // estouros de arena podem variar entre execuções
+                    cs += cs / 8 + 1024;
+                    ci += ci / 8 + 8192;
+                }
+                while (!run_pass(cx, 0, n_roots, cs, ci, "mineracao_passada_retentativa", out, overflow, times, ns,
+                                 ni)) {
+                    cs = 2 * std::max(cs, ns);
+                    ci = 2 * std::max(ci, ni);
+                }
+                return;
+            }
+            // Saída maior que o orçamento: duas passadas com lotes por raiz.
+        }
 
         // 4.7 Passada 1: só contagem, por raiz.
         cx.write = 0;
@@ -1079,7 +1117,6 @@ private:
         thrust::copy(root_items_.begin(), root_items_.begin() + n_roots, ri.begin());
 
         // Passada 2 em lotes de raízes cuja saída cabe no orçamento.
-        const unsigned long long budget_items = 256ull << 20, budget_sets = 64ull << 20;
         int32_t lo = 0;
         while (lo < n_roots) {
             int32_t hi = lo;
@@ -1089,47 +1126,53 @@ private:
                 it += ri[hi];
                 ++hi;
             }
-            run_batch(cx, lo, hi, s, it, out, overflow, times);
+            // A dinâmica pode estourar menos tarefas na passada 2 que na 1 (o destino
+            // de cada filho depende do estado da fila); por isso há folga e nova
+            // tentativa se o buffer encher.
+            unsigned long long cs = s, ci = it, ns = 0, ni = 0;
+            if (dynamic_) {
+                cs += cs / 8 + 1024;
+                ci += ci / 8 + 8192;
+            }
+            while (!run_pass(cx, lo, hi, cs, ci, "mineracao_passada2", out, overflow, times, ns, ni)) {
+                cs = 2 * std::max(cs, ns);
+                ci = 2 * std::max(ci, ni);
+            }
             lo = hi;
         }
     }
 
-    void run_batch(MineCtx cx, int32_t lo, int32_t hi, unsigned long long sets, unsigned long long items,
-                   ItemsetList& out, std::vector<std::vector<int32_t>>& overflow, StageTimes& times) {
+    // Passada de escrita sobre as raízes [lo, hi) com buffers de cap_s itemsets e
+    // cap_i itens. Se couber, copia a saída e as tarefas estouradas para o host e
+    // devolve true. Se o buffer encher, descarta tudo e devolve false, com o
+    // tamanho total que a saída teria em need_s / need_i.
+    bool run_pass(MineCtx cx, int32_t lo, int32_t hi, unsigned long long cap_s, unsigned long long cap_i,
+                  const char* label, ItemsetList& out, std::vector<std::vector<int32_t>>& overflow,
+                  StageTimes& times, unsigned long long& need_s, unsigned long long& need_i) {
         cx.write = 1;
-        // A dinâmica pode estourar menos tarefas na passada 2 que na 1 (o destino
-        // de cada filho depende do estado da fila); por isso há folga e nova
-        // tentativa se o buffer encher.
-        unsigned long long cap_s = sets, cap_i = items;
-        if (dynamic_) {
-            cap_s += cap_s / 8 + 1024;
-            cap_i += cap_i / 8 + 8192;
-        }
-        while (true) {
-            cx.cap_sets = cap_s;
-            cx.cap_items = cap_i;
-            cx.cnt_sets = dalloc(ctr_, 2);
-            cx.cnt_items = cx.cnt_sets + 1;
-            cx.out_items = dalloc(out_items_, cap_i);
-            cx.out_start = dalloc(out_start_, cap_s);
-            cx.out_len = dalloc(out_len_, cap_s);
-            cx.out_sup = dalloc(out_sup_, cap_s);
-            cx.out_overflow = dalloc(out_ovf_, 1);
-            cx.ovf_count = dalloc(ovf_count_, 1);
-            cx.ovf_suffix = dalloc(ovf_suffix_, size_t(cx.max_ovf) * cx.max_depth);
-            cx.ovf_len = dalloc(ovf_len_, cx.max_ovf);
-            const float p2 = launch(cx, lo, hi);
-            times.add("mineracao_passada2", p2);
-            times.add("mineracao", p2);
-            if (out_ovf_[0] == 0) break;
-            cap_s *= 2;
-            cap_i *= 2;
-        }
+        cx.cap_sets = cap_s;
+        cx.cap_items = cap_i;
+        cx.cnt_sets = dalloc(ctr_, 2);
+        cx.cnt_items = cx.cnt_sets + 1;
+        cx.out_items = grow(out_items_, cap_i);
+        cx.out_start = grow(out_start_, cap_s);
+        cx.out_len = grow(out_len_, cap_s);
+        cx.out_sup = grow(out_sup_, cap_s);
+        cx.out_overflow = dalloc(out_ovf_, 1);
+        cx.ovf_count = dalloc(ovf_count_, 1);
+        cx.ovf_suffix = grow(ovf_suffix_, size_t(cx.max_ovf) * cx.max_depth);
+        cx.ovf_len = grow(ovf_len_, cx.max_ovf);
+        const float ms = launch(cx, lo, hi);
+        times.add(label, ms);
+        times.add("mineracao", ms);
+        need_s = ctr_[0];
+        need_i = ctr_[1];
+        if (out_ovf_[0] != 0) return false;
         record_blocks(dynamic_ ? n_slots_ : hi - lo);
 
         // Transferência D2H da saída.
         GpuTimer t;
-        unsigned long long ns = ctr_[0], ni = ctr_[1];
+        const unsigned long long ns = need_s, ni = need_i;
         std::vector<int32_t> h_items(ni), len(ns), sup(ns);
         std::vector<int64_t> start(ns);
         if (ni) CUDA_CHECK(cudaMemcpy(h_items.data(), raw(out_items_), ni * 4, cudaMemcpyDeviceToHost));
@@ -1155,6 +1198,7 @@ private:
         out.items.reserve(out.items.size() + ni);
         for (unsigned long long s = 0; s < ns; ++s) out.add(h_items.data() + start[s], len[s], sup[s]);
         times.add("transferencia_d2h", ct.ms());
+        return true;
     }
 
     void write_block_stats() {

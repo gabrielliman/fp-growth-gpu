@@ -1,0 +1,2 @@
+/usr/bin/ar qc libfpg_vertical_lib.a CMakeFiles/fpg_vertical_lib.dir/src/baselines/vertical.cu.o
+/usr/bin/ranlib libfpg_vertical_lib.a

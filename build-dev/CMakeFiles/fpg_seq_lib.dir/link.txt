@@ -1,0 +1,2 @@
+/usr/bin/ar qc libfpg_seq_lib.a CMakeFiles/fpg_seq_lib.dir/src/seq/fpgrowth_seq.cpp.o
+/usr/bin/ranlib libfpg_seq_lib.a

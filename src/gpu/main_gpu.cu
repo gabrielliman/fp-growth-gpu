@@ -2,7 +2,7 @@
 // uso: fpg_gpu <arquivo.dat> --minsup <fração> [--mine=static|dynamic] [--count=v1|v2]
 //              [--grain N] [--out saida.txt] [--dump-tree arvore.txt] [--debug]
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
-//              [--block-stats blocos.csv] [--arena-kb K] [--pool-mb M] [--queue Q]
+//              [--block-stats blocos.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
 
 #include <cstdio>
 #include <exception>
@@ -35,7 +35,7 @@ bool check(bool ok, const char* what) {
 }  // namespace
 
 int main(int argc, char** argv) try {
-    auto args = parse_args(argc, argv, {"debug", "no-mine"});
+    auto args = parse_args(argc, argv, {"debug", "no-mine", "two-pass"});
     std::string impl = "gpu_" + args.get("mine", "static");
     if (args.positional.empty()) {
         std::fprintf(stderr, "uso: fpg_gpu <arquivo.dat> --minsup <fração> [--mine=static|dynamic] ...\n");
@@ -119,6 +119,7 @@ int main(int argc, char** argv) try {
     mopt.pool_bytes = size_t(args.get_long("pool-mb", 0)) << 20;
     mopt.queue_capacity = static_cast<int>(args.get_long("queue", 1 << 16));
     mopt.block_stats_path = args.get("block-stats", "");
+    mopt.two_pass = args.has("two-pass");
     gpu::MineStats mstats;
     ItemsetList sets;
     if (!args.has("no-mine")) sets = gpu::mine(tree, minsup_abs, mopt, pre.db, times, mstats);

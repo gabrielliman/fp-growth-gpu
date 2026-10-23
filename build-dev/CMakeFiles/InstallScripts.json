@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/mnt/scratch/nunes/fpgrowth/fp-growth-gpu/build-dev/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

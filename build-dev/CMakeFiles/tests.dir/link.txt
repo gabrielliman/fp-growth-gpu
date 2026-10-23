@@ -1,0 +1,1 @@
+/usr/bin/g++-13 -O3 -Wl,--dependency-file=CMakeFiles/tests.dir/link.d CMakeFiles/tests.dir/tests/tests.cu.o -o tests   -L/usr/lib/x86_64-linux-gnu/stubs  libfpg_gpu_lib.a libfpg_seq_lib.a libfpg_vertical_lib.a libfpg_common.a /usr/lib/x86_64-linux-gnu/libcudart.so -ldl /usr/lib/x86_64-linux-gnu/librt.a -lcudadevrt -lcudart_static -lrt -lpthread -ldl

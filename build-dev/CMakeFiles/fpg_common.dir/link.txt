@@ -1,0 +1,2 @@
+/usr/bin/ar qc libfpg_common.a CMakeFiles/fpg_common.dir/src/common/fimi.cpp.o CMakeFiles/fpg_common.dir/src/common/output.cpp.o CMakeFiles/fpg_common.dir/src/common/args.cpp.o
+/usr/bin/ranlib libfpg_common.a

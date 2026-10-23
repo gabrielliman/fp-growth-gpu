@@ -148,6 +148,7 @@ struct MineOptions {
     size_t arena_bytes = 0;           // bytes por arena de bloco (0 = automático)
     size_t pool_bytes = 0;            // bytes do pool global de tarefas (0 = automático)
     int queue_capacity = 1 << 16;
+    bool two_pass = false;            // força a saída em duas passadas (contagem + escrita)
     std::string block_stats_path;     // CSV com instrumentação por bloco
 };
 
@@ -164,7 +165,8 @@ struct MineStats {
 // Minera todos os itemsets frequentes. Itens da saída em ranks.
 // pre_db é a base pré-processada na GPU, usada para projetar as tarefas que
 // estouram a arena de um bloco. Registra "mineracao" (com as subetapas
-// "mineracao_passada1" e "mineracao_passada2") e "transferencia_d2h".
+// "mineracao_preparacao", "mineracao_passada_unica", "mineracao_passada_retentativa",
+// "mineracao_passada1" e "mineracao_passada2", conforme o caminho) e "transferencia_d2h".
 ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const DeviceCsr& pre_db,
                  StageTimes& times, MineStats& stats);
 

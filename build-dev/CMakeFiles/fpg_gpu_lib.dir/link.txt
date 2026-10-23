@@ -1,0 +1,2 @@
+/usr/bin/ar qc libfpg_gpu_lib.a CMakeFiles/fpg_gpu_lib.dir/src/gpu/preprocess.cu.o CMakeFiles/fpg_gpu_lib.dir/src/gpu/build_tree.cu.o CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o
+/usr/bin/ranlib libfpg_gpu_lib.a
