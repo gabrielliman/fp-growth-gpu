@@ -20,7 +20,7 @@ STAGES = ["leitura", "transferencia_h2d", "contagem", "preprocessamento", "const
           "transferencia_d2h", "escrita"]
 STAGE_LABELS = {"leitura": "leitura", "transferencia_h2d": "H2D", "contagem": "contagem",
                 "preprocessamento": "pré-proc.", "construcao": "construção", "mineracao": "mineração",
-                "transferencia_d2h": "D2H + montagem", "escrita": "escrita"}
+                "transferencia_d2h": "D2H", "escrita": "escrita"}
 SUBSTAGES = ["construcao_sort", "construcao_lcp", "construcao_scan", "construcao_nos", "construcao_sparse",
              "construcao_pais", "construcao_contadores", "construcao_cabecalho"]
 
@@ -323,8 +323,8 @@ def tables(raw, runs, med, sd, blocks, grain):
 
     out.append("\n## Tempo total ponta a ponta (6.6), ms\n")
     out.append("`total` inclui leitura e escrita canônica (formatação e ordenação das linhas, igual nas três "
-               "implementações). `sem transf.` desconta H2D e D2H (o D2H inclui a montagem do CSR de itemsets no "
-               "host). `núcleo` = contagem + pré-processamento + construção + mineração.\n")
+               "implementações). `sem transf.` desconta H2D e D2H. `núcleo` = contagem + pré-processamento + "
+               "construção + mineração. A inicialização da GPU (`inicializacao_gpu`) fica fora do total.\n")
     out.append("| Dataset | minsup | seq total | est. total | din. total | din. sem transf. | seq núcleo | din. núcleo "
                "| speedup núcleo |")
     out.append("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")

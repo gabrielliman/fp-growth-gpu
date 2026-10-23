@@ -655,9 +655,15 @@ def main(out_path):
 
     # ---------------------------------------------------------- 10. escrita
     w("## 10. Fase 6 — Retorno (D2H) e escrita da saída\n")
-    w("Escrita idêntica nas três versões (tradução rank → id, ordenação dos itens, formatação e ordenação das "
-      "linhas, em uma thread). D2H + montagem do CSR de itemsets no host, medidos juntos.\n")
-    w("| Dataset | minsup | Itemsets | D2H + montagem, GPU (ms) | Escrita, seq. (ms) | Escrita, GPU (ms) |")
+    w("**Escrita** (idêntica em todas as implementações, em uma thread): tradução rank → id, ordenação dos "
+      "itens de cada itemset, formatação de todas as linhas num único buffer de texto (conversão de inteiros "
+      "própria, sem `snprintf`) e ordenação das linhas por uma chave de 8 bytes, comparando o resto da linha só "
+      "nos empates. Uma versão anterior criava um `std::string` por linha (~80 bytes por itemset) e era 1,5–2× "
+      "mais lenta; a saída é a mesma, byte a byte.\n")
+    w("**D2H** (só na GPU): a saída da mineração é compactada no dispositivo (scan dos tamanhos + gather) e "
+      "copiada direto para o vetor de itemsets do host, em três cópias. Antes, os buffers eram copiados e "
+      "montados itemset por itemset no host.\n")
+    w("| Dataset | minsup | Itemsets | D2H, GPU (ms) | Escrita, seq. (ms) | Escrita, GPU (ms) |")
     w("| --- | --- | ---: | ---: | ---: | ---: |")
     for d in DATASETS:
         s = lo[d]
@@ -838,7 +844,7 @@ def main(out_path):
     w(f"Do total somado da GPU dinâmica, {num(nz, 2)} s ({pct(100 * nz / sums['gpu_dynamic'][1])}) ficam fora "
       "das etapas medidas.\n")
     w("### 13.3 Onde o tempo está na versão final (suporte intermediário)\n")
-    w("| Dataset | Leitura | H2D | Núcleo (GPU) | D2H + montagem | Escrita | Fora das etapas | Total |")
+    w("| Dataset | Leitura | H2D | Núcleo (GPU) | D2H | Escrita | Fora das etapas | Total |")
     w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for d in DATASETS:
         s = MID[d]
