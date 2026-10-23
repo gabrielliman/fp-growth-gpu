@@ -213,12 +213,17 @@ struct MineOptions {
     size_t pool_bytes = 0;            // bytes do pool global de tarefas (0 = automático)
     int queue_capacity = 1 << 16;
     bool two_pass = false;            // força a saída em duas passadas (contagem + escrita)
+    // Dinâmica: raízes com base >= split_min vão para a rotina de grade inteira.
+    // Desligado por padrão (0): testado em accidents, piorou 1,5–2x, porque as
+    // construções gigantes já rodam em paralelo, cada uma num bloco.
+    int64_t split_min = 0;
     std::string block_stats_path;     // CSV com instrumentação por bloco
 };
 
 struct MineStats {
     int64_t n_itemsets_gpu = 0;
     int64_t n_overflow_tasks = 0;
+    int64_t n_split = 0;              // raízes divididas pela rotina de grade (split_min)
     int64_t n_tasks = 0;
     int64_t n_enqueued = 0;
     int n_blocks = 0;

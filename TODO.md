@@ -59,7 +59,7 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | --- | --- | --- | --- |
 | 2.1 | mineração | ~~dimensionar arenas e pool pela necessidade~~ **feito**; reduzir o que resta da preparação | ~1–3 ms por execução nas configurações pequenas |
 | 2.2 | mineração | ~~saída em passada única~~ **feito** (otimista, com retentativa de tamanho exato) | — |
-| 2.3 | mineração | dividir entre blocos (ou mandar para a rotina de grade inteira) a construção das árvores condicionais gigantes | até ~4× em accidents (eficiência de balanceamento de 24 %) |
+| 2.3 | mineração | dividir a construção das árvores condicionais gigantes (accidents) | **testado e descartado** o envio das raízes gigantes para a rotina de grade inteira (`--split-min`): correto, mas 1,5–2× mais lento, porque essas construções já rodam em paralelo (uma por bloco) e a rotina de grade as serializa. O que resta seria dividir uma construção entre vários blocos dentro do kernel persistente |
 | 2.4 | mineração | investigar `grain` 64 em mushroom 0,1, que fica 6× pior que `grain` 16 | — |
 | 2.5 | construção | ordenação lexicográfica por radix híbrido (radix pelos primeiros ranks ou hash do prefixo + comparador nos empates) | construção até ~100–160× sobre o sequencial; deixa de perder em árvores pequenas |
 | 2.6 | construção | escrita dos nós coalescida (warp por transação longa ou expansão por scan) | essa subetapa usa 10 % da banda |

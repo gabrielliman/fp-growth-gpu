@@ -783,11 +783,15 @@ struct RootJob {
     std::vector<int32_t> prefix;
 };
 
-TreeView make_view(DeviceTree& t, dvec<int32_t>& fitems, int32_t minsup) {
+// exclude: itens que não viram raízes do kernel (tratados à parte); sup_out
+// recebe o suporte de cada item, se não for nulo.
+TreeView make_view(DeviceTree& t, dvec<int32_t>& fitems, int32_t minsup, const std::vector<char>& exclude = {},
+                   std::vector<int32_t>* sup_out = nullptr) {
     std::vector<int32_t> sup(t.n_items), f;
     thrust::copy(t.item_support.begin(), t.item_support.end(), sup.begin());
     for (int32_t i = t.n_items - 1; i >= 0; --i)
-        if (sup[i] >= minsup) f.push_back(i);
+        if (sup[i] >= minsup && !(i < int32_t(exclude.size()) && exclude[i])) f.push_back(i);
+    if (sup_out) *sup_out = sup;
     fitems.assign(f.begin(), f.end());
     TreeView v;
     v.n_nodes = t.n_nodes;
@@ -890,7 +894,7 @@ public:
     // soma dos tamanhos dessas árvores. Para o item y, com m nós e P = soma das
     // profundidades (itens da base): ~9P + (13 + log2 m)·m + 5y inteiros (ver
     // build_conditional), mais a árvore guardada (até 5P + 3y).
-    static void estimate_needs(const DeviceTree& t, size_t& task_need, size_t& tree_sum) {
+    void estimate_needs(const DeviceTree& t, size_t& task_need, size_t& tree_sum) {
         const int32_t n = t.n_items;
         task_need = size_t(64) << 10;
         tree_sum = 0;
@@ -908,6 +912,7 @@ public:
         std::vector<int32_t> off(n + 1);
         thrust::copy(P.begin(), P.end(), hp.begin());
         thrust::copy(t.header_offsets.begin(), t.header_offsets.end(), off.begin());
+        root_base_ = hp;  // tamanho da base de cada item raiz (usado na divisão)
         for (int32_t y = 0; y < n; ++y) {
             const size_t m = size_t(off[y + 1] - off[y]), p = size_t(hp[y]);
             const size_t lv = size_t(sparse_levels(int32_t(std::max<size_t>(m, 1))));
@@ -927,11 +932,29 @@ public:
             jobs.pop_back();
             DeviceTree& tree = first ? global : job.tree;
             first = false;
-            dvec<int32_t> fitems;
-            TreeView view = make_view(tree, fitems, minsup_);
-            if (view.n_fitems == 0) continue;
+            // Dinâmica: itens raiz da árvore global com base gigante (>= split_min)
+            // não são construídos por um bloco só. Emitimos {y} e tratamos y como
+            // uma tarefa estourada desde o início: base projetada na GPU, árvore
+            // construída pela grade inteira e minerada por todos os blocos.
+            std::vector<char> exclude;
             std::vector<std::vector<int32_t>> overflow;
-            run_root(view, job.prefix, out, overflow, times);
+            const bool global_job = &tree == &global;
+            if (global_job && dynamic_ && opt_.split_min > 0)
+                for (int32_t y = 0; y < int32_t(root_base_.size()); ++y)
+                    if (root_base_[y] >= opt_.split_min) {
+                        exclude.resize(root_base_.size(), 0);
+                        exclude[y] = 1;
+                    }
+            dvec<int32_t> fitems;
+            std::vector<int32_t> sup;
+            TreeView view = make_view(tree, fitems, minsup_, exclude, &sup);
+            for (int32_t y = 0; y < int32_t(exclude.size()); ++y)
+                if (exclude[y] && sup[y] >= minsup_) {
+                    out.add(&y, 1, sup[y]);
+                    overflow.push_back({y});
+                    ++stats_.n_split;
+                }
+            if (view.n_fitems > 0) run_root(view, job.prefix, out, overflow, times);
             for (auto& X : overflow) {
                 // Constrói a árvore projetada de X com a rotina de dispositivo inteiro.
                 GpuTimer t;
@@ -1208,6 +1231,7 @@ private:
     dvec<int64_t> out_start_;
     std::vector<BlockRecord> blocks_;
     int launch_id_ = 0;
+    std::vector<int64_t> root_base_;
 };
 
 }  // namespace

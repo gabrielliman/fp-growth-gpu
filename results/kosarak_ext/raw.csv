@@ -1,0 +1,8 @@
+impl,dataset,minsup,rep,etapa,tempo_ms,valido
+seq,kosarak,0.0008,1,leitura,163.3437,1
+seq,kosarak,0.0008,1,contagem,4.475,1
+seq,kosarak,0.0008,1,preprocessamento,72.102,1
+seq,kosarak,0.0008,1,construcao,381.8668,1
+seq,kosarak,0.0008,1,mineracao,35628.6248,1
+seq,kosarak,0.0008,1,escrita,43445.4496,1
+seq,kosarak,0.0008,1,total,79695.8836,1

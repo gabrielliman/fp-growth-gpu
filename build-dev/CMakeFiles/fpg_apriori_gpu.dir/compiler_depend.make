@@ -6,6 +6,7 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o: /mnt/scratch/nu
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/args.hpp \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp \
+  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/timer.hpp \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/seq/fpgrowth_seq.hpp \
@@ -489,6 +490,10 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 
 /usr/include/c++/13/cstdio:
 
+/usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h:
+
+/usr/include/c++/13/bits/charconv.h:
+
 /usr/include/c++/13/clocale:
 
 /usr/include/c++/13/cerrno:
@@ -557,6 +562,10 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 
 /usr/include/c++/13/bits/stl_bvector.h:
 
+/usr/include/c++/13/bits/stl_algobase.h:
+
+/usr/include/sm_32_atomic_functions.h:
+
 /usr/include/c++/13/bits/cpp_type_traits.h:
 
 /usr/include/c++/13/string:
@@ -564,10 +573,6 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
 
 /usr/include/x86_64-linux-gnu/bits/types.h:
-
-/usr/include/c++/13/bits/concept_check.h:
-
-/usr/include/c++/13/bits/alloc_traits.h:
 
 /usr/include/c++/13/bits/std_function.h:
 
@@ -605,13 +610,29 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 
 /usr/include/c++/13/new:
 
+/usr/include/c++/13/bits/alloc_traits.h:
+
+/usr/include/c++/13/bits/concept_check.h:
+
 /usr/include/c++/13/bit:
 
 /usr/include/c++/13/bits/basic_string.tcc:
 
+/usr/include/c++/13/bits/postypes.h:
+
+/usr/include/c++/13/bits/uses_allocator.h:
+
+/usr/include/x86_64-linux-gnu/bits/mathcalls-narrow.h:
+
+/usr/include/c++/13/bits/basic_string.h:
+
 /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/baselines/main_vertical.cu:
 
 /usr/include/stdlib.h:
+
+/usr/include/x86_64-linux-gnu/bits/endianness.h:
+
+/usr/include/c++/13/bits/chrono.h:
 
 /usr/include/c++/13/bits/cxxabi_forced.h:
 
@@ -665,22 +686,6 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 
 /usr/include/assert.h:
 
-/usr/include/c++/13/bits/postypes.h:
-
-/usr/include/c++/13/bits/uses_allocator.h:
-
-/usr/include/x86_64-linux-gnu/bits/mathcalls-narrow.h:
-
-/usr/include/c++/13/bits/basic_string.h:
-
-/usr/include/c++/13/bits/chrono.h:
-
-/usr/include/x86_64-linux-gnu/bits/endianness.h:
-
-/usr/include/c++/13/tuple:
-
-/usr/include/c++/13/bits/nested_exception.h:
-
 /usr/include/crt/host_defines.h:
 
 /usr/include/device_types.h:
@@ -727,10 +732,6 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 
 /usr/include/sm_35_atomic_functions.h:
 
-/usr/include/c++/13/bits/stl_algobase.h:
-
-/usr/include/sm_32_atomic_functions.h:
-
 /usr/include/crt/common_functions.h:
 
 /usr/include/c++/13/tr1/hypergeometric.tcc:
@@ -748,6 +749,12 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp:
 
 /usr/include/x86_64-linux-gnu/bits/errno.h:
+
+/mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh:
+
+/usr/include/c++/13/bits/nested_exception.h:
+
+/usr/include/c++/13/tuple:
 
 /usr/include/c++/13/bits/allocator.h:
 
@@ -978,7 +985,3 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o:
 /usr/include/x86_64-linux-gnu/bits/types/__locale_t.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h:
-
-/usr/include/c++/13/bits/charconv.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h:

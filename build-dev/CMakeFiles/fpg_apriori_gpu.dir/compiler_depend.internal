@@ -7,6 +7,7 @@ CMakeFiles/fpg_apriori_gpu.dir/src/baselines/main_vertical.cu.o
  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/args.hpp
  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh
  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp
+ /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh
  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp
  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/timer.hpp
  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/seq/fpgrowth_seq.hpp

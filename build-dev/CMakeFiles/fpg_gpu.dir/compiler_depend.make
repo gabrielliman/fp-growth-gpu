@@ -5,6 +5,7 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o: /mnt/scratch/nunes/fpgrowth/fp-gro
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/args.hpp \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp \
+  /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/timer.hpp \
   /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/gpu/gpu.cuh \
@@ -1465,6 +1466,8 @@ libfpg_common.a:
 
 /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
 
+/usr/include/x86_64-linux-gnu/asm/posix_types_64.h:
+
 /usr/include/cuda/std/__type_traits/rank.h:
 
 /usr/include/cuda/std/__type_traits/nat.h:
@@ -1883,8 +1886,6 @@ libfpg_common.a:
 
 /usr/include/thrust/system/detail/generic/memory.h:
 
-/usr/include/cuda/std/__cccl/dialect.h:
-
 /usr/include/locale.h:
 
 /usr/include/cuda/std/__cccl/compiler.h:
@@ -2239,8 +2240,6 @@ libfpg_common.a:
 
 /usr/include/cuda/std/__cccl/sequence_access.h:
 
-/usr/include/c++/13/bits/stl_heap.h:
-
 /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/args.hpp:
 
 /usr/include/cub/agent/agent_unique_by_key.cuh:
@@ -2290,6 +2289,8 @@ libfpg_common.a:
 /usr/include/c++/13/bits/parse_numbers.h:
 
 /usr/include/cuda/std/detail/libcxx/include/cstddef:
+
+/usr/include/c++/13/bits/stl_heap.h:
 
 /usr/include/cuda/std/__type_traits/can_extract_key.h:
 
@@ -2375,6 +2376,10 @@ libfpg_common.a:
 
 /usr/include/cub/agent/agent_reduce_by_key.cuh:
 
+/mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp:
+
+/usr/include/c++/13/cwchar:
+
 /usr/include/c++/13/bits/functional_hash.h:
 
 /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/gpu/gpu.cuh:
@@ -2384,10 +2389,6 @@ libfpg_common.a:
 /usr/include/thrust/system/detail/sequential/unique_by_key.h:
 
 /usr/include/thrust/type_traits/remove_cvref.h:
-
-/mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp:
-
-/usr/include/c++/13/cwchar:
 
 /usr/include/assert.h:
 
@@ -2549,17 +2550,23 @@ libfpg_common.a:
 
 /usr/include/c++/13/bits/locale_classes.tcc:
 
+/usr/include/cub/detail/nvtx.cuh:
+
+/usr/include/c++/13/pstl/execution_defs.h:
+
+/usr/include/c++/13/bits/stl_algobase.h:
+
 /usr/include/cuda/std/__type_traits/is_enum.h:
 
 /usr/include/thrust/system/detail/adl/malloc_and_free.h:
 
-/usr/include/c++/13/debug/assertions.h:
-
-/usr/include/cuda/std/__type_traits/add_volatile.h:
-
 /usr/include/cub/detail/nvtx3.hpp:
 
 /usr/include/thrust/system/detail/generic/reverse.h:
+
+/usr/include/c++/13/debug/assertions.h:
+
+/usr/include/cuda/std/__type_traits/add_volatile.h:
 
 /usr/include/cuda/std/__cccl/version.h:
 
@@ -2705,6 +2712,10 @@ libfpg_common.a:
 
 /usr/include/c++/13/bits/nested_exception.h:
 
+/usr/include/cuda/std/__cccl/dialect.h:
+
+/mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh:
+
 /usr/include/thrust/mr/polymorphic_adaptor.h:
 
 /usr/include/c++/13/tuple:
@@ -2749,12 +2760,6 @@ libfpg_common.a:
 
 /usr/include/cuda/std/__cuda/cstddef_prelude.h:
 
-/usr/include/cub/detail/nvtx.cuh:
-
-/usr/include/c++/13/pstl/execution_defs.h:
-
-/usr/include/c++/13/bits/stl_algobase.h:
-
 /usr/include/cub/block/block_exchange.cuh:
 
 /usr/include/thrust/system/detail/sequential/temporary_buffer.h:
@@ -2772,8 +2777,6 @@ libfpg_common.a:
 /usr/include/thrust/iterator/detail/iterator_category_to_traversal.h:
 
 /usr/include/thrust/system/cuda/memory_resource.h:
-
-/usr/include/x86_64-linux-gnu/asm/posix_types_64.h:
 
 /usr/include/c++/13/bits/refwrap.h:
 
