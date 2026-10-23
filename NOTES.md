@@ -452,3 +452,43 @@ Em ordem cronológica:
    apagados; refazer é o TODO 1.1.
 
 Pendências: [TODO.md](TODO.md).
+
+## Comparação com Apriori/Eclat e otimizações de custo fixo
+
+1. **Eclat em GPU corrigido.** O índice do parceiro (`next_j`) não era
+   reiniciado ao passar ao próximo membro da classe, então só o primeiro membro
+   gerava candidatos. Acrescentado o modo `--dfs` (profundidade pura), que tem
+   limite de memória garantido (n(n+1)/2 + n + 2 posições); o limite que eu
+   tinha anotado antes só vale nesse modo, não no lote do Frontier Expansion.
+2. **Baselines no benchmark** (`gpu_apriori`, `gpu_eclat`), com timeout por
+   execução (`FPG_TIMEOUT`, aplicado com `timeout --signal=KILL` dentro do
+   cgroup) e coluna `status` em `runs.csv`.
+3. **Custos fixos da GPU**, que faziam o FP-Growth perder nas configurações
+   pequenas dos suportes padrão:
+   - arenas e pool dimensionados pela necessidade estimada (soma das
+     profundidades dos nós de cada item raiz), em vez de 6–9 GB fixos;
+   - passada única otimista na mineração (os contadores continuam somando
+     depois que o buffer enche, então uma tentativa que estoura dá o tamanho
+     exato para a retentativa);
+   - memory pool do CUDA (`cudaMallocAsync`, limiar de liberação máximo) para
+     todos os vetores (`dvec`) e temporários do Thrust (`exec()`);
+   - ordenação lexicográfica de bloco para até 16 K transações;
+   - `CUDA_MODULE_LOADING=EAGER` e a etapa `inicializacao_gpu` (contexto +
+     kernels + pool, ~150–180 ms, medida e fora do total). O carregamento
+     preguiçoso punha ~3 ms instáveis dentro das etapas.
+4. **Saída:** `write_canonical` (buffer único, sem snprintf, chave de 8 bytes;
+   saída idêntica, 1,5–2× mais rápida) nos três binários; a saída da GPU é
+   compactada no dispositivo e copiada direto para o `ItemsetList`.
+5. **Resultado negativo:** mandar as raízes gigantes de accidents para a
+   rotina de grade inteira (`--split-min`) ficou 1,5–2× mais lento, porque
+   essas construções já rodam em paralelo, uma por bloco. Desligado por padrão.
+6. **Estresse** refeito com a versão atual: 420/420. Rodou na GPU x4, que só
+   é usada para corretude; tempos são sempre medidos na x16.
+7. **Lição de processo:** recompilar `build/` com um benchmark rodando troca o
+   binário no meio da medição. Mudanças de código vão para `build-dev/` e só
+   são instaladas em `build/` entre benchmarks.
+
+Resultado (suportes padrão, versão atual): núcleo 8,6× e ponta a ponta 2,1× em
+média geométrica sobre o sequencial; o FP-Growth dinâmico é o mais rápido no
+núcleo em 22 de 24 configurações (contra sequencial, Apriori e Eclat em GPU).
+Detalhes em `reports/relatorio_fases_suporte_padrao.md`.
