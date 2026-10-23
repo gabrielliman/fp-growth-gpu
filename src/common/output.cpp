@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include "common/timer.hpp"
 #include <stdexcept>
 
 namespace fpg {
@@ -61,6 +63,9 @@ struct LineKey {
 }  // namespace
 
 void write_canonical(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id) {
+    // FPG_WRITE_PROFILE=1 imprime o tempo de cada fase da escrita no stderr.
+    const bool prof = std::getenv("FPG_WRITE_PROFILE") != nullptr;
+    CpuTimer tp;
     std::vector<char> buf;
     buf.reserve(sets.items.size() * 6 + sets.size() * 10);
     std::vector<LineKey> lines(sets.size());
@@ -88,10 +93,28 @@ void write_canonical(const std::string& path, const ItemsetList& sets, const std
         }
         lines[s] = LineKey{key, start};
     }
+    if (prof) std::fprintf(stderr, "[escrita] formatacao %.1f ms\n", tp.ms()), tp.reset();
     // '\n' é menor que qualquer caractere de uma linha, então comparar até o
     // '\n' dá a mesma ordem de bytes que comparar as linhas sem ele; e zerar o
     // que vem depois do '\n' na chave mantém essa ordem.
     const char* b = buf.data();
+    auto less = [b](const LineKey& x, const LineKey& y) {
+        if (x.key != y.key) return x.key < y.key;
+        const unsigned char* p = reinterpret_cast<const unsigned char*>(b + x.start);
+        const unsigned char* q = reinterpret_cast<const unsigned char*>(b + y.start);
+        while (*p == *q && *p != '\n') ++p, ++q;
+        return *p < *q;
+    };
+    if (prof && lines.size() > 1) {
+        size_t inv = 0, eqk = 0;
+        for (size_t i = 1; i < lines.size(); ++i) {
+            inv += less(lines[i], lines[i - 1]);
+            eqk += lines[i].key == lines[i - 1].key;
+        }
+        std::fprintf(stderr, "[escrita] pares fora de ordem %.2f %%, vizinhos com mesma chave %.1f %%\n",
+                     100.0 * inv / (lines.size() - 1), 100.0 * eqk / (lines.size() - 1));
+        tp.reset();
+    }
     std::sort(lines.begin(), lines.end(), [b](const LineKey& x, const LineKey& y) {
         if (x.key != y.key) return x.key < y.key;
         const unsigned char* p = reinterpret_cast<const unsigned char*>(b + x.start);
@@ -99,6 +122,7 @@ void write_canonical(const std::string& path, const ItemsetList& sets, const std
         while (*p == *q && *p != '\n') ++p, ++q;
         return *p < *q;
     });
+    if (prof) std::fprintf(stderr, "[escrita] ordenacao %.1f ms\n", tp.ms()), tp.reset();
     FILE* f = std::fopen(path.c_str(), "wb");
     if (!f) throw std::runtime_error("não foi possível escrever " + path);
     std::vector<char> io(1 << 22);
@@ -108,6 +132,7 @@ void write_canonical(const std::string& path, const ItemsetList& sets, const std
         std::fwrite(b + l.start, 1, size_t(e - (b + l.start)) + 1, f);
     }
     std::fclose(f);
+    if (prof) std::fprintf(stderr, "[escrita] gravacao %.1f ms\n", tp.ms());
 }
 
 }  // namespace fpg

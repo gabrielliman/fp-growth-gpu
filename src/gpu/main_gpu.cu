@@ -129,6 +129,7 @@ int main(int argc, char** argv) try {
     mopt.block_stats_path = args.get("block-stats", "");
     mopt.two_pass = args.has("two-pass");
     mopt.split_min = args.get_long("split-min", mopt.split_min);
+    if (args.has("out")) mopt.rank_to_id = pre.rank_to_id;
     gpu::MineStats mstats;
     ItemsetList sets;
     if (!args.has("no-mine")) sets = gpu::mine(tree, minsup_abs, mopt, pre.db, times, mstats);

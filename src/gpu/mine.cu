@@ -20,6 +20,7 @@
 #include <stdexcept>
 
 #include <cub/block/block_scan.cuh>
+#include <cub/device/device_radix_sort.cuh>
 #include <cub/device/device_segmented_reduce.cuh>
 #include <thrust/copy.h>
 #include <thrust/execution_policy.h>
@@ -754,6 +755,59 @@ __global__ void gather_sets_kernel(const int32_t* out_items, const int64_t* star
     }
 }
 
+// Chave de ordenação de cada itemset: os 16 primeiros bytes da sua linha
+// canônica ("id1 id2 ... (suporte)\n", ids originais em ordem crescente), como
+// dois inteiros big-endian (bytes 0–7 e 8–15), com zeros depois do '\n'. Os
+// bytes 0–7 são a mesma chave usada por write_canonical; os 8 seguintes
+// desempatam a maioria das linhas com o mesmo começo. Os ids são gerados em
+// ordem por seleção do menor ainda não usado, só até completar 16 bytes.
+constexpr int kKeyBytes = 16;
+
+__device__ __forceinline__ int put_uint(char* c, int n, uint32_t x) {
+    char t[10];
+    int k = 0;
+    do {
+        t[k++] = char('0' + x % 10);
+        x /= 10;
+    } while (x);
+    while (k && n < kKeyBytes) c[n++] = t[--k];
+    return n;
+}
+
+__global__ void line_key_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
+                                const int32_t* sup, const int32_t* rank_to_id, int64_t ns, uint64_t* key_hi,
+                                uint64_t* key_lo, int32_t* idx) {
+    for (int64_t s = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; s < ns; s += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t* it = out_items + start[s];
+        const int32_t l = len[s];
+        char c[kKeyBytes];
+        for (int b = 0; b < kKeyBytes; ++b) c[b] = 0;
+        int n = 0;
+        int64_t last = -1;
+        for (int32_t k = 0; k < l && n < kKeyBytes; ++k) {
+            int64_t best = INT64_MAX;
+            for (int32_t j = 0; j < l; ++j) {
+                int64_t v = rank_to_id[it[j]];
+                if (v > last && v < best) best = v;
+            }
+            if (k && n < kKeyBytes) c[n++] = ' ';
+            n = put_uint(c, n, uint32_t(best));
+            last = best;
+        }
+        if (n < kKeyBytes) c[n++] = ' ';
+        if (n < kKeyBytes) c[n++] = '(';
+        n = put_uint(c, n, uint32_t(sup[s]));
+        if (n < kKeyBytes) c[n++] = ')';
+        if (n < kKeyBytes) c[n++] = '\n';
+        uint64_t hi = 0, lo = 0;
+        for (int b = 0; b < 8; ++b) hi = (hi << 8) | uint8_t(c[b]);
+        for (int b = 8; b < 16; ++b) lo = (lo << 8) | uint8_t(c[b]);
+        key_hi[s] = hi;
+        key_lo[s] = lo;
+        idx[s] = int32_t(s);
+    }
+}
+
 struct ToInt64 {
     __device__ int64_t operator()(int32_t x) const { return int64_t(x); }
 };
@@ -900,6 +954,7 @@ public:
         arenas_.alloc(arena_bytes_ * n_slots_);
         slot_lock_.assign(n_slots_, 0);
         if (dynamic_) pool_.alloc(pool_bytes_);
+        if (!opt.rank_to_id.empty()) rank_to_id_.assign(opt.rank_to_id.begin(), opt.rank_to_id.end());
         stats_.n_blocks = n_slots_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
     }
@@ -1183,20 +1238,55 @@ private:
         out.offsets.resize(out.offsets.size() + ns);
         out.support.resize(out.support.size() + ns);
         if (ns) {
+            const int grid = std::max(1, std::min(div_up(int64_t(ns), 256), 1 << 16));
+            const int64_t* start = raw(out_start_);
+            const int32_t* len = raw(out_len_);
+            const int32_t* sup = raw(out_sup_);
+            dvec<int64_t> pstart;
+            dvec<int32_t> plen, psup;
+            if (!rank_to_id_.empty()) {
+                // Ordena os itemsets pela chave da linha canônica (radix sort do
+                // CUB), para a escrita no host receber a saída quase em ordem.
+                // Duas passadas estáveis de radix sort: bytes 8–15, depois 0–7.
+                dvec<uint64_t> hi(ns), lo(ns), k2(ns);
+                dvec<int32_t> idx(ns), idx2(ns);
+                line_key_kernel<<<grid, 256>>>(raw(out_items_), start, len, sup, raw(rank_to_id_), int64_t(ns),
+                                               raw(hi), raw(lo), raw(idx));
+                CUDA_CHECK_KERNEL();
+                size_t tb = 0;
+                CUDA_CHECK(cub::DeviceRadixSort::SortPairs(nullptr, tb, raw(lo), raw(k2), raw(idx), raw(idx2),
+                                                           int(ns)));
+                dvec<char> tmp(tb);
+                CUDA_CHECK(cub::DeviceRadixSort::SortPairs(raw(tmp), tb, raw(lo), raw(k2), raw(idx), raw(idx2),
+                                                           int(ns)));
+                thrust::gather(exec(), idx2.begin(), idx2.end(), hi.begin(), lo.begin());  // hi na nova ordem
+                CUDA_CHECK(cub::DeviceRadixSort::SortPairs(raw(tmp), tb, raw(lo), raw(k2), raw(idx2), raw(idx),
+                                                           int(ns)));
+                idx2.swap(idx);
+                pstart.resize(ns);
+                plen.resize(ns);
+                psup.resize(ns);
+                thrust::gather(exec(), idx2.begin(), idx2.end(), out_start_.begin(), pstart.begin());
+                thrust::gather(exec(), idx2.begin(), idx2.end(), out_len_.begin(), plen.begin());
+                thrust::gather(exec(), idx2.begin(), idx2.end(), out_sup_.begin(), psup.begin());
+                start = raw(pstart);
+                len = raw(plen);
+                sup = raw(psup);
+            }
             dvec<int64_t> noff(ns + 1);
-            thrust::transform(exec(), out_len_.begin(), out_len_.begin() + ns, noff.begin(), ToInt64{});
+            thrust::transform(exec(), thrust::device_pointer_cast(len), thrust::device_pointer_cast(len) + ns,
+                              noff.begin(), ToInt64{});
             noff[ns] = 0;
             thrust::exclusive_scan(exec(), noff.begin(), noff.end(), noff.begin(), int64_t(base_off));
             dvec<int32_t> packed(std::max<unsigned long long>(ni, 1));
-            gather_sets_kernel<<<std::max(1, std::min(div_up(int64_t(ns), 256), 1 << 16)), 256>>>(
-                raw(out_items_), raw(out_start_), raw(out_len_), raw(noff), int64_t(base_off), int64_t(ns),
-                raw(packed));
+            gather_sets_kernel<<<grid, 256>>>(raw(out_items_), start, len, raw(noff), int64_t(base_off),
+                                              int64_t(ns), raw(packed));
             CUDA_CHECK_KERNEL();
             if (ni)
                 CUDA_CHECK(cudaMemcpy(out.items.data() + base_items, raw(packed), ni * 4, cudaMemcpyDeviceToHost));
             CUDA_CHECK(cudaMemcpy(out.offsets.data() + out.offsets.size() - ns, raw(noff) + 1, ns * 8,
                                   cudaMemcpyDeviceToHost));
-            CUDA_CHECK(cudaMemcpy(out.support.data() + out.support.size() - ns, raw(out_sup_), ns * 4,
+            CUDA_CHECK(cudaMemcpy(out.support.data() + out.support.size() - ns, sup, ns * 4,
                                   cudaMemcpyDeviceToHost));
         }
         int n_ovf = ovf_count_[0];
@@ -1257,6 +1347,7 @@ private:
     std::vector<BlockRecord> blocks_;
     int launch_id_ = 0;
     std::vector<int64_t> root_base_;
+    dvec<int32_t> rank_to_id_;
 };
 
 }  // namespace

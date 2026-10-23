@@ -1479,6 +1479,10 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o: /mnt/scratch/nunes/fpgrowth/fp-gro
   /usr/include/crt/sm_90_rt.hpp \
   /usr/include/ctype.h \
   /usr/include/cub/agent/agent_for.cuh \
+  /usr/include/cub/agent/agent_radix_sort_downsweep.cuh \
+  /usr/include/cub/agent/agent_radix_sort_histogram.cuh \
+  /usr/include/cub/agent/agent_radix_sort_onesweep.cuh \
+  /usr/include/cub/agent/agent_radix_sort_upsweep.cuh \
   /usr/include/cub/agent/agent_reduce.cuh \
   /usr/include/cub/agent/agent_reduce_by_key.cuh \
   /usr/include/cub/agent/agent_scan.cuh \
@@ -1489,10 +1493,13 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o: /mnt/scratch/nunes/fpgrowth/fp-gro
   /usr/include/cub/block/block_discontinuity.cuh \
   /usr/include/cub/block/block_exchange.cuh \
   /usr/include/cub/block/block_load.cuh \
+  /usr/include/cub/block/block_radix_rank.cuh \
+  /usr/include/cub/block/block_radix_sort.cuh \
   /usr/include/cub/block/block_raking_layout.cuh \
   /usr/include/cub/block/block_reduce.cuh \
   /usr/include/cub/block/block_scan.cuh \
   /usr/include/cub/block/block_store.cuh \
+  /usr/include/cub/block/radix_rank_sort_operations.cuh \
   /usr/include/cub/block/specializations/block_reduce_raking.cuh \
   /usr/include/cub/block/specializations/block_reduce_raking_commutative_only.cuh \
   /usr/include/cub/block/specializations/block_reduce_warp_reductions.cuh \
@@ -1509,11 +1516,13 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o: /mnt/scratch/nunes/fpgrowth/fp-gro
   /usr/include/cub/detail/type_traits.cuh \
   /usr/include/cub/detail/uninitialized_copy.cuh \
   /usr/include/cub/device/device_for.cuh \
+  /usr/include/cub/device/device_radix_sort.cuh \
   /usr/include/cub/device/device_reduce.cuh \
   /usr/include/cub/device/device_scan.cuh \
   /usr/include/cub/device/device_segmented_reduce.cuh \
   /usr/include/cub/device/device_select.cuh \
   /usr/include/cub/device/dispatch/dispatch_for.cuh \
+  /usr/include/cub/device/dispatch/dispatch_radix_sort.cuh \
   /usr/include/cub/device/dispatch/dispatch_reduce.cuh \
   /usr/include/cub/device/dispatch/dispatch_reduce_by_key.cuh \
   /usr/include/cub/device/dispatch/dispatch_scan.cuh \

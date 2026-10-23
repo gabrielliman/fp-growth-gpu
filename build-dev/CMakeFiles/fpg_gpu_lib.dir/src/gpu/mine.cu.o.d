@@ -657,7 +657,7 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/cub/thread/thread_load.cuh \
     /usr/include/cub/thread/thread_store.cuh \
     /usr/include/cub/block/specializations/block_scan_warp_scans.cuh \
-    /usr/include/cub/device/device_segmented_reduce.cuh \
+    /usr/include/cub/device/device_radix_sort.cuh \
     /usr/include/cub/detail/choose_offset.cuh \
     /usr/include/cuda/std/iterator \
     /usr/include/cuda/std/detail/libcxx/include/iterator \
@@ -735,13 +735,13 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/cuda/std/detail/libcxx/include/optional \
     /usr/include/cuda/std/__new_ \
     /usr/include/cuda/std/cstdlib \
-    /usr/include/cub/device/dispatch/dispatch_reduce.cuh \
-    /usr/include/cub/agent/agent_reduce.cuh \
-    /usr/include/cub/block/block_load.cuh \
+    /usr/include/cub/device/dispatch/dispatch_radix_sort.cuh \
+    /usr/include/cub/agent/agent_radix_sort_downsweep.cuh \
     /usr/include/cub/block/block_exchange.cuh \
     /usr/include/cub/warp/warp_exchange.cuh \
     /usr/include/cub/warp/specializations/warp_exchange_shfl.cuh \
     /usr/include/cub/warp/specializations/warp_exchange_smem.cuh \
+    /usr/include/cub/block/block_load.cuh \
     /usr/include/cub/iterator/cache_modified_input_iterator.cuh \
     /usr/include/c++/13/iostream \
     /usr/include/c++/13/ostream \
@@ -758,18 +758,10 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/c++/13/bits/ostream.tcc \
     /usr/include/c++/13/istream \
     /usr/include/c++/13/bits/istream.tcc \
-    /usr/include/cub/block/block_reduce.cuh \
-    /usr/include/cub/block/specializations/block_reduce_raking.cuh \
-    /usr/include/cub/warp/warp_reduce.cuh \
-    /usr/include/cub/warp/specializations/warp_reduce_shfl.cuh \
-    /usr/include/cub/warp/specializations/warp_reduce_smem.cuh \
-    /usr/include/cub/block/specializations/block_reduce_raking_commutative_only.cuh \
-    /usr/include/cub/block/specializations/block_reduce_warp_reductions.cuh \
-    /usr/include/cub/grid/grid_even_share.cuh \
-    /usr/include/cub/grid/grid_mapping.cuh \
-    /usr/include/cub/util_math.cuh \
-    /usr/include/cub/iterator/arg_index_input_iterator.cuh \
-    /usr/include/thrust/version.h \
+    /usr/include/cub/block/block_radix_rank.cuh \
+    /usr/include/cub/block/radix_rank_sort_operations.cuh \
+    /usr/include/thrust/type_traits/integer_sequence.h \
+    /usr/include/thrust/detail/config.h \
     /usr/include/thrust/detail/config/config.h \
     /usr/include/thrust/detail/config/compiler.h \
     /usr/include/thrust/detail/config/cpp_compatibility.h \
@@ -781,11 +773,34 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/detail/config/device_system.h \
     /usr/include/thrust/detail/config/global_workarounds.h \
     /usr/include/thrust/detail/config/namespace.h \
-    /usr/include/thrust/iterator/iterator_facade.h \
-    /usr/include/thrust/detail/config.h \
-    /usr/include/thrust/detail/type_traits.h \
-    /usr/include/thrust/iterator/detail/distance_from_result.h \
-    /usr/include/thrust/iterator/detail/iterator_facade_category.h \
+    /usr/include/thrust/version.h \
+    /usr/include/thrust/detail/cpp11_required.h \
+    /usr/include/cub/block/block_store.cuh \
+    /usr/include/cub/agent/agent_radix_sort_histogram.cuh \
+    /usr/include/cub/util_math.cuh \
+    /usr/include/cub/agent/agent_radix_sort_onesweep.cuh \
+    /usr/include/cub/agent/agent_radix_sort_upsweep.cuh \
+    /usr/include/cub/warp/warp_reduce.cuh \
+    /usr/include/cub/warp/specializations/warp_reduce_shfl.cuh \
+    /usr/include/cub/warp/specializations/warp_reduce_smem.cuh \
+    /usr/include/cub/agent/agent_scan.cuh \
+    /usr/include/cub/agent/single_pass_scan_operators.cuh \
+    /usr/include/cub/detail/strong_load.cuh \
+    /usr/include/cub/detail/strong_store.cuh \
+    /usr/include/cub/util_temporary_storage.cuh \
+    /usr/include/cub/grid/grid_queue.cuh \
+    /usr/include/cub/block/block_radix_sort.cuh \
+    /usr/include/cub/grid/grid_even_share.cuh \
+    /usr/include/cub/grid/grid_mapping.cuh \
+    /usr/include/cub/util_device.cuh \
+    /usr/include/cub/detail/device_synchronize.cuh \
+    /usr/include/c++/13/atomic \
+    /usr/include/c++/13/cassert \
+    /usr/include/thrust/system/cuda/detail/core/triple_chevron_launch.h \
+    /usr/include/thrust/system/cuda/detail/core/alignment.h \
+    /usr/include/thrust/system/cuda/detail/util.h \
+    /usr/include/thrust/iterator/iterator_traits.h \
+    /usr/include/thrust/type_traits/void_t.h \
     /usr/include/thrust/iterator/detail/any_system_tag.h \
     /usr/include/thrust/detail/execution_policy.h \
     /usr/include/thrust/iterator/detail/device_system_tag.h \
@@ -793,9 +808,9 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/system/cuda/config.h \
     /usr/include/thrust/detail/allocator_aware_execution_policy.h \
     /usr/include/thrust/detail/alignment.h \
+    /usr/include/thrust/detail/type_traits.h \
     /usr/include/thrust/detail/execute_with_allocator_fwd.h \
     /usr/include/thrust/detail/execute_with_dependencies.h \
-    /usr/include/thrust/detail/cpp11_required.h \
     /usr/include/thrust/detail/type_deduction.h \
     /usr/include/thrust/detail/preprocessor.h \
     /usr/include/thrust/type_traits/remove_cvref.h \
@@ -803,24 +818,13 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/iterator/detail/host_system_tag.h \
     /usr/include/thrust/system/cpp/detail/execution_policy.h \
     /usr/include/thrust/system/detail/sequential/execution_policy.h \
-    /usr/include/thrust/iterator/detail/is_iterator_category.h \
-    /usr/include/thrust/iterator/iterator_categories.h \
-    /usr/include/thrust/iterator/detail/iterator_category_with_system_and_traversal.h \
-    /usr/include/thrust/iterator/detail/iterator_traversal_tags.h \
-    /usr/include/thrust/iterator/detail/universal_categories.h \
+    /usr/include/thrust/iterator/detail/iterator_traits.inl \
     /usr/include/thrust/iterator/detail/iterator_category_to_traversal.h \
     /usr/include/thrust/iterator/detail/iterator_category_to_system.h \
-    /usr/include/thrust/iterator/iterator_traits.h \
-    /usr/include/thrust/type_traits/void_t.h \
-    /usr/include/thrust/iterator/detail/iterator_traits.inl \
-    /usr/include/cub/util_device.cuh \
-    /usr/include/cub/detail/device_synchronize.cuh \
-    /usr/include/cub/util_temporary_storage.cuh \
-    /usr/include/c++/13/atomic \
-    /usr/include/c++/13/cassert \
-    /usr/include/thrust/system/cuda/detail/core/triple_chevron_launch.h \
-    /usr/include/thrust/system/cuda/detail/core/alignment.h \
-    /usr/include/thrust/system/cuda/detail/util.h \
+    /usr/include/thrust/iterator/detail/iterator_traversal_tags.h \
+    /usr/include/thrust/iterator/iterator_categories.h \
+    /usr/include/thrust/iterator/detail/iterator_category_with_system_and_traversal.h \
+    /usr/include/thrust/iterator/detail/universal_categories.h \
     /usr/include/thrust/system/cuda/error.h \
     /usr/include/thrust/system/error_code.h \
     /usr/include/thrust/system/detail/errno.h \
@@ -841,7 +845,6 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/detail/type_traits/is_metafunction_defined.h \
     /usr/include/thrust/detail/tuple_transform.h \
     /usr/include/thrust/detail/tuple_meta_transform.h \
-    /usr/include/thrust/type_traits/integer_sequence.h \
     /usr/include/thrust/detail/type_traits/result_of_adaptable_function.h \
     /usr/include/thrust/detail/type_traits/function_traits.h \
     /usr/include/thrust/detail/functional/actor.inl \
@@ -860,17 +863,23 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/system_error.h \
     /usr/include/thrust/system/system_error.h \
     /usr/include/thrust/system/detail/system_error.inl \
+    /usr/include/cub/device/device_segmented_reduce.cuh \
+    /usr/include/cub/device/dispatch/dispatch_reduce.cuh \
+    /usr/include/cub/agent/agent_reduce.cuh \
+    /usr/include/cub/block/block_reduce.cuh \
+    /usr/include/cub/block/specializations/block_reduce_raking.cuh \
+    /usr/include/cub/block/specializations/block_reduce_raking_commutative_only.cuh \
+    /usr/include/cub/block/specializations/block_reduce_warp_reductions.cuh \
+    /usr/include/cub/iterator/arg_index_input_iterator.cuh \
+    /usr/include/thrust/iterator/iterator_facade.h \
+    /usr/include/thrust/iterator/detail/distance_from_result.h \
+    /usr/include/thrust/iterator/detail/iterator_facade_category.h \
+    /usr/include/thrust/iterator/detail/is_iterator_category.h \
     /usr/include/cub/device/dispatch/dispatch_reduce_by_key.cuh \
     /usr/include/cub/agent/agent_reduce_by_key.cuh \
-    /usr/include/cub/agent/single_pass_scan_operators.cuh \
-    /usr/include/cub/detail/strong_load.cuh \
-    /usr/include/cub/detail/strong_store.cuh \
     /usr/include/cub/block/block_discontinuity.cuh \
-    /usr/include/cub/block/block_store.cuh \
     /usr/include/cub/iterator/constant_input_iterator.cuh \
     /usr/include/cub/device/dispatch/dispatch_scan.cuh \
-    /usr/include/cub/agent/agent_scan.cuh \
-    /usr/include/cub/grid/grid_queue.cuh \
     /usr/include/cub/device/dispatch/tuning/tuning_scan.cuh \
     /usr/include/cub/device/dispatch/tuning/tuning_reduce_by_key.cuh \
     /usr/include/thrust/copy.h \

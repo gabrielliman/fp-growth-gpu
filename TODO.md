@@ -47,15 +47,20 @@ implementação nova · **[doc]** documentação/artigo · **[perf]** otimizaç�
   2. saída em fluxo (escrever em lotes e ordenar externamente) para não
      depender da RAM.
 
-### 1.4 [perf] Escrita da saída da GPU mais lenta que a do sequencial
+### 1.4 [perf] Escrita da saída da GPU mais lenta que a do sequencial — parcial
 
-- **Estado:** a mesma saída (kosarak 0,0008, 53 M itemsets) leva 33 s para ser
-  escrita quando vem do sequencial e 53 s quando vem da GPU dinâmica. Mesmo
-  código e mesmas linhas; muda só a ordem de entrada. O sequencial emite quase
-  em ordem; a GPU, embaralhado pelas reservas atômicas.
-- **Fazer:** ordenar os itemsets na GPU antes da cópia (por exemplo pela chave
-  de 8 bytes da linha) ou usar uma ordenação menos sensível à ordem de entrada
-  (radix pela chave). Medir em mushroom 0,05 e kosarak 0,0008.
+- **Diagnóstico:** a escrita ordena as linhas por comparação; a do sequencial
+  chega quase em ordem (DFS), a da GPU embaralhada pelas reservas atômicas.
+- **Feito:** a GPU ordena a saída por uma chave de 16 bytes da linha canônica
+  (radix sort do CUB) antes da cópia. Nos casos densos do conjunto padrão a
+  escrita da saída da GPU ficou mais rápida que a do sequencial (chess 0,5:
+  254 contra 337 ms).
+- **Aberto:** kosarak 0,0008 (53 M itemsets) continua mais lento (ordenação
+  ~39 s contra ~25 s): 99,9 % das linhas vizinhas têm os mesmos 8 primeiros
+  bytes e prefixos comuns maiores que 16 bytes, então nenhuma chave curta
+  ajuda. Saídas: ordenar as linhas inteiras na GPU (comparador sobre os ids,
+  que reproduza a ordem do texto) ou gerar o texto já ordenado na GPU.
+  Diagnóstico disponível com `FPG_WRITE_PROFILE=1`.
 
 ---
 

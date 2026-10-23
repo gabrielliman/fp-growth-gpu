@@ -218,6 +218,10 @@ struct MineOptions {
     // construções gigantes já rodam em paralelo, cada uma num bloco.
     int64_t split_min = 0;
     std::string block_stats_path;     // CSV com instrumentação por bloco
+    // Se não vazio (rank -> id original), a saída é ordenada na GPU pela chave
+    // da linha canônica antes da cópia, para a escrita no host receber os
+    // itemsets quase em ordem.
+    std::vector<int32_t> rank_to_id;
 };
 
 struct MineStats {
