@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gpuutil import CONFIGS, MID, RESULTS_DIR, ROOT, THRESHOLD_SET  # noqa: E402
+from gpuutil import CONFIGS, MID, RESULTS_DIR, ROOT, THRESHOLD_SET, THRESHOLD_SETS  # noqa: E402
 
 DATASETS = ["chess", "mushroom", "accidents", "T10I4D100K", "retail", "kosarak"]
 KIND = {"chess": "denso, pequeno", "mushroom": "denso, pequeno", "accidents": "denso, grande",
@@ -882,8 +882,14 @@ def main(out_path):
           "(TODO 1.1). Os números de `reports/relatorio_fases.md` são anteriores à correção da seção 11.\n")
     else:
         lr = pd.read_csv(low_path)
+        lr = lr[lr.valido == 1]
         lm = lr.groupby(["impl", "dataset", "minsup", "etapa"]).tempo_ms.median().unstack("etapa")
-        lidx = lm.loc["seq"].index
+        # Só configurações com sequencial e GPU dinâmica medidos (a rodada pode
+        # estar em andamento).
+        lidx = [i for i in lm.loc["seq"].index if ("gpu_dynamic",) + tuple(i) in lm.index]
+        n_low = sum(len(v) for v in THRESHOLD_SETS["low"].values())
+        if len(lidx) < n_low:
+            w(f"**Parcial:** o conjunto reduzido tem {len(lidx)} de {n_low} configurações medidas até agora.\n")
 
         def lsp(st):
             return [lm.loc[("seq",) + i, st] / lm.loc[("gpu_dynamic",) + i, st] for i in lidx]
