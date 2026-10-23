@@ -211,7 +211,7 @@ def main(out_path):
       f"{num(max(M('seq', d, s, 'mineracao') for d, s in configs))} ms e o tempo total sequencial de "
       f"{num(min(M('seq', d, s, 'total') for d, s in configs))} ms a "
       f"{num(max(M('seq', d, s, 'total') for d, s in configs))} ms. Nessa escala, custos fixos da GPU "
-      "(lançamentos, alocações, duas passadas) pesam tanto quanto o trabalho.")
+      "(lançamentos, alocações, sincronizações) pesam tanto quanto o trabalho.")
     w(f"- **Construção:** ganha {sp(min(cons_sp[c] for c in big_tree))}–{sp(max(cons_sp[c] for c in big_tree))} "
       f"nas árvores com 100 mil nós ou mais ({len(big_tree)} configurações) e perde "
       f"({sp(min(cons_sp[c] for c in cons_lose))}–{sp(max(cons_sp[c] for c in cons_lose))}) nas "
@@ -480,7 +480,7 @@ def main(out_path):
     w("### 9.2 Ideia 1 — Mineração estática: um bloco de threads por item\n")
     w("Um bloco de 256 threads por item frequente resolve toda a recursão do item com pilha explícita, arena de "
       "duas pontas, construção condicional em bloco (as mesmas funções da construção global), merge sort de "
-      "bloco, histograma em shared, atalho de caminho único analítico, saída em duas passadas e tratamento de "
+      "bloco, histograma em shared, atalho de caminho único analítico, saída em passada única otimista e tratamento de "
       "estouro por projeção na GPU. (Tabela de mecanismos e motivos: seção 9.2 de `relatorio_fases.md`.)\n")
     w("**Desempenho:**\n")
     w("| Dataset | minsup | Itemsets | Seq. (ms) | Estática (ms) | Estática vs. seq. | Bloco mais lento / média |")
@@ -537,9 +537,11 @@ def main(out_path):
       f"{num(min(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))}–"
       f"{num(max(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms e a dinâmica "
       f"{num(min(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))}–"
-      f"{num(max(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms: são duas passadas, cada "
-      "uma com lançamento, sincronização e cópia de contadores, e árvores condicionais construídas por um bloco "
-      "com dezenas de barreiras.")
+      f"{num(max(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms, dos quais "
+      f"{num(min(M('gpu_dynamic', d, s, 'mineracao_preparacao') for d, s in mine_dyn_slower))}–"
+      f"{num(max(M('gpu_dynamic', d, s, 'mineracao_preparacao') for d, s in mine_dyn_slower))} ms são a preparação "
+      "(reserva de arenas e pool); o resto é lançamento, sincronização e árvores condicionais construídas por um "
+      "bloco com dezenas de barreiras.")
     w(f"- **Carga leve** (esparsos em suporte alto, accidents): dinâmica e estática ficam próximas; a dinâmica "
       f"perde por pouco em {len(dyn_worse_st)} configurações ({lst(dyn_worse_st)}), por "
       f"{sp(min(dyn_vs_st))}–{sp(max(x for x in dyn_vs_st if x < 1))}. Sem tarefas grandes, a fila só "
@@ -578,16 +580,70 @@ def main(out_path):
       "investigada); nos outros datasets fica a no máximo "
       f"{sp(max(gm.loc[d, 64] / gm.loc[d].min() for d in DATASETS if d != worst))}. Grains ≥ 1024 fazem a "
       "dinâmica voltar ao tempo da estática onde há carga desigual (chess, mushroom, kosarak).\n")
-    w("### 9.5 Limites e o que ainda falta na mineração\n")
-    p1 = [M(i, d, s, "mineracao_passada1") / M(i, d, s, "mineracao") for i in ["gpu_static", "gpu_dynamic"]
-          for d, s in configs]
-    w(f"- **Duas passadas:** a passada 1 é {pct(100 * min(p1))}–{pct(100 * max(p1))} do tempo de mineração. "
-      "Nas configurações minúsculas o custo fixo de cada passada é o que impede a GPU de ganhar; uma passada "
-      "única com buffers otimistas daria até 2×.")
+    # ------------------------------------------------ 9.5 otimizações de custo fixo
+    w("### 9.5 Otimizações de custo fixo\n")
+    w("Com os suportes padrão, o que fazia a GPU perder nas configurações pequenas eram custos fixos, não o "
+      "trabalho. Quatro mudanças atacaram esses custos:\n")
+    w("| Mudança | Antes | Depois | Por quê |")
+    w("| --- | --- | --- | --- |")
+    w("| Arenas e pool dimensionados pela necessidade | 6–9 GB fixos reservados a cada execução | o host estima a "
+      "memória da maior construção condicional (soma das profundidades dos nós de cada item) e reserva 2× isso por "
+      "arena; na estática, no máximo uma arena por item raiz | reservar memória custa ~1 ms por dezena de MB; uma "
+      "estimativa curta só gera estouro, que é tratado (4.8) |")
+    w("| Passada única otimista | sempre duas passadas (contagem + escrita) | uma passada já escrevendo num buffer de "
+      "4 M itemsets; se estourar, os contadores dão o tamanho exato e uma retentativa usa esse tamanho; saídas "
+      "maiores que o orçamento caem no esquema por lotes | a passada de contagem custava ~47 % da mineração |")
+    w("| Memory pool do CUDA | cada vetor e temporário do Thrust/CUB fazia `cudaMalloc`/`cudaFree` | "
+      "`cudaMallocAsync` no pool padrão com limiar de liberação máximo, inicializado junto do contexto | "
+      "alocar/liberar custa ~80 µs (blocos pequenos) a ~1 ms (dezenas de MB) contra ~1 µs no pool |")
+    w("| Ordenação de bloco para poucas transações | `thrust::sort` com comparador para qualquer n | até 16 K "
+      "transações, um único bloco ordena (o merge sort de bloco da mineração) | evita os lançamentos e "
+      "temporários do merge sort do Thrust |\n")
+
+    def passes(i, d, s2):
+        r = med.loc[(i, d, s2)]
+        if not np.isnan(r.get("mineracao_passada1", np.nan)):
+            return "2 (lotes)"
+        if not np.isnan(r.get("mineracao_passada_retentativa", np.nan)):
+            return "2"
+        return "1"
+    n_single = sum(passes("gpu_dynamic", d, s) == "1" for d, s in configs)
+    w(f"Com a passada única, {n_single} das {len(configs)} configurações mineram em uma passada; as outras "
+      f"({lst([(d, s) for d, s in configs if passes('gpu_dynamic', d, s) != '1'])}) têm saída maior que o "
+      "buffer otimista e usam a retentativa.\n")
+    pre_opt = os.path.join(ROOT, "results", "pre_opt", f"raw_{THRESHOLD_SET}.csv")
+    if os.path.exists(pre_opt):
+        po = pd.read_csv(pre_opt)
+        po = po[po.valido == 1].groupby(["impl", "dataset", "minsup", "etapa"]).tempo_ms.median()
+
+        def PO(i, d, s2, st):
+            return float(po.get((i, d, s2, st), np.nan))
+        w("Efeito, GPU dinâmica (ms, mediana; \"antes\" = rodada anterior às quatro mudanças):\n")
+        w("| Dataset | minsup | Construção antes → depois | Mineração antes → depois | Núcleo antes → depois | "
+          "Total antes → depois |")
+        w("| --- | --- | ---: | ---: | ---: | ---: |")
+        gains = []
+        for d in DATASETS:
+            for s2 in [hi[d], lo[d]]:
+                cb = sum(np.nan_to_num(PO("gpu_dynamic", d, s2, c)) for c in CORE)
+                ca = core("gpu_dynamic", d, s2)
+                gains.append(cb / ca)
+                w(f"| {d} | {sup(s2)} | {num(PO('gpu_dynamic', d, s2, 'construcao'))} → "
+                  f"{num(M('gpu_dynamic', d, s2, 'construcao'))} | {num(PO('gpu_dynamic', d, s2, 'mineracao'))} → "
+                  f"{num(M('gpu_dynamic', d, s2, 'mineracao'))} | {num(cb)} → {num(ca)} | "
+                  f"{num(PO('gpu_dynamic', d, s2, 'total'))} → {num(M('gpu_dynamic', d, s2, 'total'))} |")
+        allg = []
+        for d, s2 in configs:
+            cb = sum(np.nan_to_num(PO("gpu_dynamic", d, s2, c)) for c in CORE)
+            allg.append(cb / core("gpu_dynamic", d, s2))
+        w(f"\nNas {len(configs)} configurações, o núcleo da GPU dinâmica ficou {sp(min(allg))}–{sp(max(allg))} mais "
+          f"rápido (média geométrica {sp(geo(allg))}).\n")
+
+    w("### 9.6 Limites e o que ainda falta na mineração\n")
     w("- **Tarefa indivisível** (accidents): as primeiras árvores condicionais são construídas por um bloco só.")
-    w(f"- **Preparação:** reservar e liberar 6–9 GB de arenas e pool ainda custa "
-      f"{num(min(prep_all), 1)}–{num(max(prep_all), 1)} ms por execução (seção 11); dimensionar pela "
-      "necessidade reduziria esse custo nas configurações pequenas.\n")
+    w(f"- **Preparação:** mesmo dimensionada pela necessidade, ainda custa "
+      f"{num(min(prep_all), 1)}–{num(max(prep_all), 1)} ms por execução (estimativa, reserva de arenas e pool e "
+      "liberação no fim).\n")
     w("---\n")
 
     # ---------------------------------------------------------- 10. escrita
@@ -793,12 +849,14 @@ def main(out_path):
     w("| # | Melhoria | Fase | Ganho esperado |")
     w("| --- | --- | --- | --- |")
     prep_all = [M("gpu_dynamic", d, s, "mineracao_preparacao") for d, s in configs]
-    w(f"| 1 | Dimensionar arenas e pool pela necessidade (hoje 6–9 GB fixos) | mineração | a preparação ainda "
-      f"custa {num(min(prep_all), 1)}–{num(max(prep_all), 1)} ms por execução, só em `cudaMalloc`/`cudaFree` |")
-    w("| 2 | Passada única na mineração | mineração | até 2× na mineração; decisivo nas configurações minúsculas |")
+    w(f"| 1 | Reduzir o que resta da preparação da mineração (estimativa, reservas, liberação) | mineração | "
+      f"hoje {num(min(prep_all), 1)}–{num(max(prep_all), 1)} ms por execução, a maior parte nas configurações "
+      "pequenas |")
+    w("| 2 | Dividir entre blocos a construção das árvores condicionais gigantes (accidents) | mineração | "
+      "balanceamento de accidents está muito abaixo dos outros datasets |")
     w("| 3 | Parsing paralelo ou na GPU | leitura | leitura é a maior fase restante em kosarak e accidents |")
-    w("| 4 | Ordenação lexicográfica por radix híbrido + alocador com cache | construção | elimina a derrota nas "
-      "árvores pequenas |")
+    w("| 4 | Ordenação lexicográfica por radix híbrido | construção | a ordenação ainda domina a construção nas "
+      "árvores médias e grandes |")
     w("| 5 | Escrita paralela ou na GPU | escrita | decisiva só em chess e mushroom nos menores suportes |")
     w("| 6 | Memória *pinned* + sobreposição | H2D | ~1–3 ms |\n")
     w("---\n")
@@ -870,16 +928,16 @@ def main(out_path):
     for d, s in configs:
         w(consrow(d, s))
     w("\n## Apêndice C — Mineração (todas as configurações)\n")
-    w("ms; \"P1\" = fração do tempo na passada de contagem.\n")
+    w("ms; \"Passadas\" = passadas de mineração (1 = passada única; 2 = retentativa com o tamanho exato; "
+      "2 (lotes) = contagem por raiz + escrita em lotes).\n")
     w("| Dataset | minsup | Itemsets | Seq. | Estática | Est. vs. seq. | Dinâmica | Din. vs. seq. | Din. vs. est. | "
-      "P1 est. | P1 din. | Mais lento / média est. | Mais lento / média din. | Na fila |")
+      "Passadas est. | Passadas din. | Mais lento / média est. | Mais lento / média din. | Na fila |")
     w("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for d, s in configs:
         a, b, c = M("seq", d, s, "mineracao"), M("gpu_static", d, s, "mineracao"), M("gpu_dynamic", d, s, "mineracao")
         w(f"| {d} | {sup(s)} | {big(meta.loc[('seq', d, s), 'itemsets'])} | {num(a)} | {num(b)} | {sp(a / b)} | "
           f"{num(c)} | {sp(a / c)} | {sp(b / c)} | "
-          f"{pct(100 * M('gpu_static', d, s, 'mineracao_passada1') / b)} | "
-          f"{pct(100 * M('gpu_dynamic', d, s, 'mineracao_passada1') / c)} | "
+          f"{passes('gpu_static', d, s)} | {passes('gpu_dynamic', d, s)} | "
           f"{num(meta.loc[('gpu_static', d, s), 'desbalanceamento'], 1)} | "
           f"{num(meta.loc[('gpu_dynamic', d, s), 'desbalanceamento'], 2)} | "
           f"{num(meta.loc[('gpu_dynamic', d, s), 'enfileiradas'], 0)} |")
