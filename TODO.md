@@ -64,8 +64,8 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | 2.5 | construção | ordenação lexicográfica por radix híbrido (radix pelos primeiros ranks ou hash do prefixo + comparador nos empates) | construção até ~100–160× sobre o sequencial; deixa de perder em árvores pequenas |
 | 2.6 | construção | escrita dos nós coalescida (warp por transação longa ou expansão por scan) | essa subetapa usa 10 % da banda |
 | 2.7 | contagem, pré-proc., construção | ~~alocador com cache~~ **feito** (memory pool do CUDA); falta testar `CUDA_MODULE_LOADING=EAGER` (a contagem ainda oscila entre 0,03 e 0,8 ms, provavelmente pelo carregamento do módulo no primeiro lançamento) | até ~0,8 ms |
-| 2.8 | saída | montar o CSR de itemsets em bloco (sem `ItemsetList::add` por itemset) ou gerar o formato final na GPU | D2H + montagem chega a segundos com dezenas de milhões de itemsets |
-| 2.9 | escrita | buffer único de texto + offsets ordenados (desenhado, nunca aplicado; ver `NOTES.md`) e ordenação paralela | metade da RAM por itemset; até ~12× na escrita |
+| 2.8 | saída | ~~montar o CSR de itemsets em bloco~~ **feito**: a saída é compactada na GPU (scan + gather) e copiada direto para o `ItemsetList` | — |
+| 2.9 | escrita | ~~buffer único de texto~~ **feito** (`write_canonical`: buffer único, chave de 8 bytes, sem snprintf; 1,5–2× mais rápido, saída idêntica); falta a ordenação paralela | até ~12× na escrita (mudaria a escrita de todas as implementações) |
 | 2.10 | leitura | parsing paralelo nos 12 núcleos ou na GPU | leitura é a maior fase restante em kosarak e accidents |
 | 2.11 | H2D | memória *pinned* e cópia sobreposta à contagem | ~1–3 ms |
 

@@ -52,7 +52,7 @@ int main(int argc, char** argv) try {
     times.add("mineracao", t.ms());
 
     t.reset();
-    if (args.has("out")) fpg::write_lines(args.get("out"), fpg::to_canonical_lines(sets, ranks.rank_to_id));
+    if (args.has("out")) fpg::write_canonical(args.get("out"), sets, ranks.rank_to_id);
     times.add("escrita", t.ms());
     times.add("total", total.ms());
 

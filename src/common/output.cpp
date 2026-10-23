@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <stdexcept>
 
 namespace fpg {
@@ -35,6 +36,76 @@ void write_lines(const std::string& path, const std::vector<std::string>& lines)
     for (const auto& l : lines) {
         std::fwrite(l.data(), 1, l.size(), f);
         std::fputc('\n', f);
+    }
+    std::fclose(f);
+}
+
+namespace {
+
+// Acrescenta o inteiro não negativo x em decimal a buf.
+inline void append_uint(std::vector<char>& buf, uint32_t x) {
+    char tmp[12];
+    int n = 0;
+    do {
+        tmp[n++] = char('0' + x % 10);
+        x /= 10;
+    } while (x);
+    while (n) buf.push_back(tmp[--n]);
+}
+
+struct LineKey {
+    uint64_t key;    // primeiros 8 bytes da linha, big-endian (depois do '\n', zeros)
+    uint64_t start;  // posição da linha no buffer
+};
+
+}  // namespace
+
+void write_canonical(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id) {
+    std::vector<char> buf;
+    buf.reserve(sets.items.size() * 6 + sets.size() * 10);
+    std::vector<LineKey> lines(sets.size());
+    std::vector<int32_t> tmp;
+    for (size_t s = 0; s < sets.size(); ++s) {
+        const uint64_t start = buf.size();
+        tmp.assign(sets.items.begin() + sets.offsets[s], sets.items.begin() + sets.offsets[s + 1]);
+        if (!rank_to_id.empty())
+            for (int32_t& x : tmp) x = rank_to_id[x];
+        std::sort(tmp.begin(), tmp.end());
+        for (size_t i = 0; i < tmp.size(); ++i) {
+            if (i) buf.push_back(' ');
+            append_uint(buf, uint32_t(tmp[i]));
+        }
+        buf.push_back(' ');
+        buf.push_back('(');
+        append_uint(buf, uint32_t(sets.support[s]));
+        buf.push_back(')');
+        buf.push_back('\n');
+        uint64_t key = 0;
+        for (int b = 0; b < 8; ++b) {
+            uint64_t c = 0;
+            if (start + b < buf.size() && (b == 0 || buf[start + b - 1] != '\n')) c = uint8_t(buf[start + b]);
+            key = (key << 8) | c;
+        }
+        lines[s] = LineKey{key, start};
+    }
+    // '\n' é menor que qualquer caractere de uma linha, então comparar até o
+    // '\n' dá a mesma ordem de bytes que comparar as linhas sem ele; e zerar o
+    // que vem depois do '\n' na chave mantém essa ordem.
+    const char* b = buf.data();
+    std::sort(lines.begin(), lines.end(), [b](const LineKey& x, const LineKey& y) {
+        if (x.key != y.key) return x.key < y.key;
+        const unsigned char* p = reinterpret_cast<const unsigned char*>(b + x.start);
+        const unsigned char* q = reinterpret_cast<const unsigned char*>(b + y.start);
+        while (*p == *q && *p != '\n') ++p, ++q;
+        return *p < *q;
+    });
+    FILE* f = std::fopen(path.c_str(), "wb");
+    if (!f) throw std::runtime_error("não foi possível escrever " + path);
+    std::vector<char> io(1 << 22);
+    std::setvbuf(f, io.data(), _IOFBF, io.size());
+    for (const LineKey& l : lines) {
+        const char* e = static_cast<const char*>(std::memchr(b + l.start, '\n', buf.size() - l.start));
+        std::fwrite(b + l.start, 1, size_t(e - (b + l.start)) + 1, f);
     }
     std::fclose(f);
 }

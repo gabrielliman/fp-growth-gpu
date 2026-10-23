@@ -134,9 +134,7 @@ int main(int argc, char** argv) try {
     if (!args.has("no-mine")) sets = gpu::mine(tree, minsup_abs, mopt, pre.db, times, mstats);
 
     t.reset();
-    std::vector<std::string> lines;
-    if (args.has("out") || debug) lines = to_canonical_lines(sets, pre.rank_to_id);
-    if (args.has("out")) write_lines(args.get("out"), lines);
+    if (args.has("out")) write_canonical(args.get("out"), sets, pre.rank_to_id);
     times.add("escrita", t.ms());
     times.add("total", total.ms());
 
@@ -144,7 +142,7 @@ int main(int argc, char** argv) try {
         // 4.10 / 5.8: mesma saída que o sequencial.
         FPTree seq_tree = fpg::build_tree(seq_pre, pre.n_frequent);
         auto seq_lines = to_canonical_lines(fpg::mine(seq_tree, minsup_abs), pre.rank_to_id);
-        failures += !check(seq_lines == lines, "itemsets identicos ao sequencial");
+        failures += !check(seq_lines == to_canonical_lines(sets, pre.rank_to_id), "itemsets identicos ao sequencial");
     }
 
     std::fprintf(stderr,

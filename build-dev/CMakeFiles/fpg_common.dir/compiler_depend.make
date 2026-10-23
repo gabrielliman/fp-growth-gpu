@@ -444,6 +444,7 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
   /usr/include/c++/13/cstdint \
   /usr/include/c++/13/cstdio \
   /usr/include/c++/13/cstdlib \
+  /usr/include/c++/13/cstring \
   /usr/include/c++/13/cwchar \
   /usr/include/c++/13/debug/assertions.h \
   /usr/include/c++/13/debug/debug.h \
@@ -476,6 +477,8 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
   /usr/include/stdint.h \
   /usr/include/stdio.h \
   /usr/include/stdlib.h \
+  /usr/include/string.h \
+  /usr/include/strings.h \
   /usr/include/wchar.h \
   /usr/include/x86_64-linux-gnu/asm/errno.h \
   /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h \
@@ -503,6 +506,8 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
   /usr/include/x86_64-linux-gnu/bits/stdlib-bsearch.h \
   /usr/include/x86_64-linux-gnu/bits/stdlib-float.h \
   /usr/include/x86_64-linux-gnu/bits/stdlib.h \
+  /usr/include/x86_64-linux-gnu/bits/string_fortified.h \
+  /usr/include/x86_64-linux-gnu/bits/strings_fortified.h \
   /usr/include/x86_64-linux-gnu/bits/struct_mutex.h \
   /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h \
   /usr/include/x86_64-linux-gnu/bits/thread-shared-types.h \
@@ -551,6 +556,10 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h
 
+
+/usr/include/x86_64-linux-gnu/bits/string_fortified.h:
+
+/usr/include/c++/13/cstring:
 
 /usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h:
 
@@ -644,6 +653,8 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
 
 /usr/include/x86_64-linux-gnu/bits/time64.h:
 
+/usr/include/strings.h:
+
 /usr/include/x86_64-linux-gnu/bits/struct_rwlock.h:
 
 /usr/include/x86_64-linux-gnu/bits/struct_mutex.h:
@@ -669,6 +680,8 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
 /usr/include/c++/13/bits/allocator.h:
 
 /usr/include/c++/13/bits/stl_bvector.h:
+
+/usr/include/string.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdio.h:
 
@@ -833,6 +846,8 @@ CMakeFiles/fpg_common.dir/src/common/output.cpp.o: /mnt/scratch/nunes/fpgrowth/f
 /usr/include/c++/13/tr1/gamma.tcc:
 
 /usr/include/c++/13/cctype:
+
+/usr/include/x86_64-linux-gnu/bits/strings_fortified.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdint-least.h:
 

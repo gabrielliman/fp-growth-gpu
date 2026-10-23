@@ -58,7 +58,7 @@ int main(int argc, char** argv) try {
               : baselines::mine_apriori_gpu(pre, ranks.n_frequent(), ranks.rank_support, minsup_abs, times, st);
 
     t.reset();
-    if (args.has("out")) write_lines(args.get("out"), to_canonical_lines(sets, ranks.rank_to_id));
+    if (args.has("out")) write_canonical(args.get("out"), sets, ranks.rank_to_id);
     times.add("escrita", t.ms());
     times.add("total", total.ms());
 

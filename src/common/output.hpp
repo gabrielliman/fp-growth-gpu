@@ -38,4 +38,10 @@ std::vector<std::string> to_canonical_lines(const ItemsetList& sets, const std::
 
 void write_lines(const std::string& path, const std::vector<std::string>& lines);
 
+// Escreve a saída canônica de `sets` em `path`, com o mesmo resultado (byte a
+// byte) que write_lines(path, to_canonical_lines(sets, rank_to_id)), mas com
+// todas as linhas num único buffer de texto e um vetor de (chave, posição) para
+// a ordenação: ~45 bytes por itemset em vez de ~80, e sem snprintf.
+void write_canonical(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id);
+
 }  // namespace fpg

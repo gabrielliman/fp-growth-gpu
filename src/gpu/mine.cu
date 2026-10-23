@@ -743,6 +743,21 @@ __global__ void project_write_kernel(const int32_t* items, const int32_t* off, i
     }
 }
 
+// Compacta a saída: o itemset s (itens em out_items[start[s] .. + len[s])) vai
+// para packed[noff[s] - base ..]. Uma thread por itemset.
+__global__ void gather_sets_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
+                                   const int64_t* noff, int64_t base, int64_t ns, int32_t* packed) {
+    for (int64_t s = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; s < ns; s += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t* src = out_items + start[s];
+        int32_t* dst = packed + (noff[s] - base);
+        for (int32_t k = 0; k < len[s]; ++k) dst[k] = src[k];
+    }
+}
+
+struct ToInt64 {
+    __device__ int64_t operator()(int32_t x) const { return int64_t(x); }
+};
+
 struct IsNonEmpty {
     __device__ int32_t operator()(int32_t x) const { return x > 0; }
 };
@@ -1158,16 +1173,31 @@ private:
         if (out_ovf_[0] != 0) return false;
         record_blocks(dynamic_ ? n_slots_ : hi - lo);
 
-        // Transferência D2H da saída.
+        // Saída: compacta na GPU (scan dos tamanhos + gather) e copia direto para
+        // o ItemsetList do host, sem montar itemset por itemset.
         GpuTimer t;
         const unsigned long long ns = need_s, ni = need_i;
-        std::vector<int32_t> h_items(ni), len(ns), sup(ns);
-        std::vector<int64_t> start(ns);
-        if (ni) CUDA_CHECK(cudaMemcpy(h_items.data(), raw(out_items_), ni * 4, cudaMemcpyDeviceToHost));
+        const size_t base_items = out.items.size();
+        const int64_t base_off = out.offsets.back();
+        out.items.resize(base_items + ni);
+        out.offsets.resize(out.offsets.size() + ns);
+        out.support.resize(out.support.size() + ns);
         if (ns) {
-            CUDA_CHECK(cudaMemcpy(start.data(), raw(out_start_), ns * 8, cudaMemcpyDeviceToHost));
-            CUDA_CHECK(cudaMemcpy(len.data(), raw(out_len_), ns * 4, cudaMemcpyDeviceToHost));
-            CUDA_CHECK(cudaMemcpy(sup.data(), raw(out_sup_), ns * 4, cudaMemcpyDeviceToHost));
+            dvec<int64_t> noff(ns + 1);
+            thrust::transform(exec(), out_len_.begin(), out_len_.begin() + ns, noff.begin(), ToInt64{});
+            noff[ns] = 0;
+            thrust::exclusive_scan(exec(), noff.begin(), noff.end(), noff.begin(), int64_t(base_off));
+            dvec<int32_t> packed(std::max<unsigned long long>(ni, 1));
+            gather_sets_kernel<<<std::max(1, std::min(div_up(int64_t(ns), 256), 1 << 16)), 256>>>(
+                raw(out_items_), raw(out_start_), raw(out_len_), raw(noff), int64_t(base_off), int64_t(ns),
+                raw(packed));
+            CUDA_CHECK_KERNEL();
+            if (ni)
+                CUDA_CHECK(cudaMemcpy(out.items.data() + base_items, raw(packed), ni * 4, cudaMemcpyDeviceToHost));
+            CUDA_CHECK(cudaMemcpy(out.offsets.data() + out.offsets.size() - ns, raw(noff) + 1, ns * 8,
+                                  cudaMemcpyDeviceToHost));
+            CUDA_CHECK(cudaMemcpy(out.support.data() + out.support.size() - ns, raw(out_sup_), ns * 4,
+                                  cudaMemcpyDeviceToHost));
         }
         int n_ovf = ovf_count_[0];
         std::vector<int32_t> osuf(size_t(n_ovf) * cx.max_depth), olen(n_ovf);
@@ -1181,11 +1211,6 @@ private:
         for (int k = 0; k < n_ovf; ++k)
             overflow.emplace_back(osuf.begin() + int64_t(k) * cx.max_depth,
                                   osuf.begin() + int64_t(k) * cx.max_depth + olen[k]);
-        // Monta o CSR de itemsets no host (a ordenação canônica vem depois).
-        CpuTimer ct;
-        out.items.reserve(out.items.size() + ni);
-        for (unsigned long long s = 0; s < ns; ++s) out.add(h_items.data() + start[s], len[s], sup[s]);
-        times.add("transferencia_d2h", ct.ms());
         return true;
     }
 
