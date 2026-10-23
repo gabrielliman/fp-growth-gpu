@@ -32,7 +32,15 @@ IMPLS = {
     "seq": ["fpg_seq"],
     "gpu_static": ["fpg_gpu", "--mine=static"],
     "gpu_dynamic": ["fpg_gpu", "--mine=dynamic"],
+    "gpu_apriori": ["fpg_apriori_gpu"],   # baseline: Apriori em GPU (estilo GPApriori)
+    "gpu_eclat": ["fpg_eclat_gpu"],       # baseline: Eclat em GPU (estilo Frontier Expansion)
 }
+# FPG_IMPLS=seq,gpu_dynamic,... restringe as implementações do "main".
+if os.environ.get("FPG_IMPLS"):
+    IMPLS = {k: IMPLS[k] for k in os.environ["FPG_IMPLS"].split(",")}
+# Tempo máximo por execução (s). Uma execução que passa disso é morta e
+# registrada como "timeout"; as repetições restantes da configuração são puladas.
+TIMEOUT = int(os.environ.get("FPG_TIMEOUT", "600"))
 META = ["pci", "itemsets", "nos", "estouros", "enfileiradas", "tarefas", "desbalanceamento", "mem_construcao_MB",
         "mem_mineracao_MB", "mem_gpu_pico_MB", "blocos"]
 TMP = os.path.join(ROOT, "results", "tmp")
@@ -47,21 +55,28 @@ def sha(path):
 
 
 def run_once(impl_cmd, ds, minsup, extra=()):
+    """Roda uma vez. Devolve (tempos, kv, wall_s, sha256 da saída, status), com
+    status "ok", "timeout" ou "erro"."""
     os.makedirs(TMP, exist_ok=True)
     out = os.path.join(TMP, "out.txt")
     cmd = [os.path.join(ROOT, "build", impl_cmd[0]), os.path.join(ROOT, "data", ds + ".dat"),
            "--minsup", str(minsup), "--out", out] + impl_cmd[1:] + list(extra)
     env = dict(os.environ)
-    if impl_cmd[0] == "fpg_gpu":
+    if impl_cmd[0] != "fpg_seq":
         env["CUDA_VISIBLE_DEVICES"] = wait_gpu()
     t0 = time.time()
-    p = subprocess.run(limited(cmd), capture_output=True, text=True, env=env)
+    # O timeout fica dentro do cgroup, para matar o processo de fato.
+    p = subprocess.run(limited(["timeout", "--signal=KILL", str(TIMEOUT)] + cmd), capture_output=True, text=True,
+                       env=env)
     wall = time.time() - t0
     if p.returncode != 0:
-        return None, {}, wall, f"rc={p.returncode}: {p.stderr.strip()[-200:]}"
+        if os.path.exists(out):
+            os.remove(out)
+        status = "timeout" if p.returncode in (124, 137) and wall >= TIMEOUT - 1 else "erro"
+        return None, {}, wall, f"rc={p.returncode}: {p.stderr.strip()[-200:]}", status
     digest = sha(out)
     os.remove(out)
-    return parse_csv(p.stdout), parse_kv(p.stderr), wall, digest
+    return parse_csv(p.stdout), parse_kv(p.stderr), wall, digest, "ok"
 
 
 def open_csv(path, header):
@@ -81,7 +96,7 @@ def done_keys(path, ncols):
 
 
 def reference(ds, minsup):
-    t, kv, wall, digest = run_once(IMPLS["seq"], ds, minsup)
+    t, kv, wall, digest, _ = run_once(["fpg_seq"], ds, minsup)
     if t is None:
         raise RuntimeError(f"sequencial falhou em {ds} {minsup}: {digest}")
     return digest
@@ -92,7 +107,7 @@ def cmd_main():
     runs_path = os.path.join(RESULTS_DIR, "runs.csv")
     done = done_keys(runs_path, 3)
     fraw, wraw = open_csv(raw_path, ["impl", "dataset", "minsup", "rep", "etapa", "tempo_ms", "valido"])
-    fruns, wruns = open_csv(runs_path, ["impl", "dataset", "minsup", "rep", "valido", "wall_s"] + META)
+    fruns, wruns = open_csv(runs_path, ["impl", "dataset", "minsup", "rep", "valido", "wall_s"] + META + ["status"])
     for ds, sups in CONFIGS.items():
         for s in sups:
             ref = None
@@ -102,18 +117,23 @@ def cmd_main():
                 if ref is None:
                     ref = reference(ds, s)
                 for rep in range(REPS + 1):  # rep 0 = aquecimento, descartada
-                    t, kv, wall, digest = run_once(icmd, ds, s)
-                    valid = int(t is not None and digest == ref)
-                    if rep == 0:
+                    t, kv, wall, digest, status = run_once(icmd, ds, s)
+                    if status == "ok" and digest != ref:
+                        status = "diferente"
+                    valid = int(status == "ok")
+                    if rep == 0 and status == "ok":
                         continue
                     for etapa, ms in (t or {}).items():
                         wraw.writerow([impl, ds, s, rep, etapa, ms, valid])
-                    wruns.writerow([impl, ds, s, rep, valid, f"{wall:.3f}"] + [kv.get(k, "") for k in META])
+                    wruns.writerow([impl, ds, s, rep, valid, f"{wall:.3f}"] + [kv.get(k, "") for k in META]
+                                   + [status])
                     fraw.flush()
                     fruns.flush()
                     tot = (t or {}).get("total", float("nan"))
-                    print(f"{impl:12s} {ds:11s} {s:<8g} rep={rep} total={tot:10.1f} ms "
-                          f"{'OK' if valid else 'INVALIDO ' + str(digest)}", flush=True)
+                    print(f"{impl:12s} {ds:11s} {s:<8g} rep={rep} total={tot:10.1f} ms {status.upper()}"
+                          + ("" if status == "ok" else f" {digest}"), flush=True)
+                    if status == "timeout":
+                        break  # não repete uma configuração que já estourou o tempo
 
 
 def cmd_grain():
@@ -129,7 +149,7 @@ def cmd_grain():
             if ref is None:
                 ref = reference(ds, s)
             for rep in range(REPS + 1):
-                t, kv, wall, digest = run_once(IMPLS["gpu_dynamic"], ds, s, ["--grain", str(g)])
+                t, kv, wall, digest, _ = run_once(["fpg_gpu", "--mine=dynamic"], ds, s, ["--grain", str(g)])
                 valid = int(t is not None and digest == ref)
                 if rep == 0:
                     continue
@@ -147,7 +167,8 @@ def cmd_blocks():
         ref = reference(ds, s)
         for impl in ["gpu_static", "gpu_dynamic"]:
             path = os.path.join(RESULTS_DIR, "blocks", f"{impl}_{ds}.csv")
-            t, kv, wall, digest = run_once(IMPLS[impl], ds, s, ["--block-stats", path])
+            t, kv, wall, digest, _ = run_once(["fpg_gpu", "--mine=" + impl.split("_")[1]], ds, s,
+                                              ["--block-stats", path])
             print(f"blocks {impl:12s} {ds:11s} {s:<8g} desbalanceamento={kv.get('desbalanceamento')} "
                   f"{'OK' if digest == ref else 'INVALIDO'}", flush=True)
 

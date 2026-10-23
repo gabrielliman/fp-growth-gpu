@@ -41,10 +41,15 @@ ItemsetList mine_apriori_gpu(const Csr& pre, int32_t n_items, const std::vector<
                              int32_t minsup, StageTimes& times, VerticalStats& stats);
 
 // pool_slots: número de listas verticais do pool (0 = automático, até 35 % da
-// memória livre e no máximo 8 GB). Com n itens, n(n+1)/2 + n + 2 posições
-// garantem progresso no pior caso da busca em profundidade.
+// memória livre e no máximo 8 GB). Se o pool acabar com a pilha cheia, lança
+// std::runtime_error.
+// dfs_only: expande um membro de classe por lote e desce na classe filha antes
+// do próximo (busca em profundidade pura, lotes pequenos). Nesse modo, com n
+// itens, n(n+1)/2 + n + 2 posições garantem progresso; no modo normal (o lote
+// do Frontier Expansion expande vários membros antes de descer) não há esse limite.
 ItemsetList mine_eclat_gpu(const Csr& pre, int32_t n_items, const std::vector<int32_t>& rank_support,
-                           int32_t minsup, StageTimes& times, VerticalStats& stats, int64_t pool_slots = 0);
+                           int32_t minsup, StageTimes& times, VerticalStats& stats, int64_t pool_slots = 0,
+                           bool dfs_only = false);
 
 }  // namespace baselines
 }  // namespace fpg

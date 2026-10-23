@@ -9,9 +9,12 @@ COLORS = {
     "seq": "#52514e",            # referência sequencial: cinza (texto secundário)
     "gpu_static": "#2a78d6",     # slot 1 azul
     "gpu_dynamic": "#eb6834",    # slot 2 laranja
+    "gpu_apriori": "#1baf7a",    # slot 3 água (baseline)
+    "gpu_eclat": "#eda100",      # slot 4 amarelo (baseline)
 }
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
-LABELS = {"seq": "Sequencial (CPU)", "gpu_static": "GPU estática", "gpu_dynamic": "GPU dinâmica"}
+LABELS = {"seq": "Sequencial (CPU)", "gpu_static": "GPU estática", "gpu_dynamic": "GPU dinâmica",
+          "gpu_apriori": "Apriori GPU", "gpu_eclat": "Eclat GPU"}
 
 
 def setup():

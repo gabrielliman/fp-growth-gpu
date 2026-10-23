@@ -1,7 +1,7 @@
 // fpg_apriori_gpu / fpg_eclat_gpu: baselines de mineração em GPU com bitsets
 // verticais (ver vertical.cuh). Leitura, contagem, ranks e pré-processamento
 // usam o mesmo código do sequencial; a saída é a mesma saída canônica.
-// uso: fpg_{apriori,eclat}_gpu <arquivo.dat> --minsup <fração> [--out f] [--device D] [--pool-slots N]
+// uso: fpg_{apriori,eclat}_gpu <arquivo.dat> --minsup <fração> [--out f] [--device D] [--pool-slots N] [--dfs]
 
 #include <cstdio>
 #include <exception>
@@ -22,7 +22,7 @@ using namespace fpg;
 int main(int argc, char** argv) try {
     constexpr bool eclat = FPG_VERTICAL_ALGO == 1;
     const char* impl = eclat ? "gpu_eclat" : "gpu_apriori";
-    auto args = parse_args(argc, argv, {});
+    auto args = parse_args(argc, argv, {"dfs"});
     if (args.positional.empty()) {
         std::fprintf(stderr, "uso: %s <arquivo.dat> --minsup <fração> [--out f]\n", argv[0]);
         return 1;
@@ -53,7 +53,7 @@ int main(int argc, char** argv) try {
     baselines::VerticalStats st;
     ItemsetList sets =
         eclat ? baselines::mine_eclat_gpu(pre, ranks.n_frequent(), ranks.rank_support, minsup_abs, times, st,
-                                          args.get_long("pool-slots", 0))
+                                          args.get_long("pool-slots", 0), args.has("dfs"))
               : baselines::mine_apriori_gpu(pre, ranks.n_frequent(), ranks.rank_support, minsup_abs, times, st);
 
     t.reset();

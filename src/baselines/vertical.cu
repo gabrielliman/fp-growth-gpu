@@ -240,7 +240,8 @@ ItemsetList mine_apriori_gpu(const Csr& pre, int32_t n_items, const std::vector<
 // ===========================================================================
 
 ItemsetList mine_eclat_gpu(const Csr& pre, int32_t n_items, const std::vector<int32_t>& rank_support,
-                           int32_t minsup, StageTimes& times, VerticalStats& stats, int64_t pool_slots) {
+                           int32_t minsup, StageTimes& times, VerticalStats& stats, int64_t pool_slots,
+                           bool dfs_only) {
     ItemsetList out;
     if (n_items == 0) return out;
     const size_t W = words_for(pre.n_transactions());
@@ -338,10 +339,13 @@ ItemsetList mine_eclat_gpu(const Csr& pre, int32_t n_items, const std::vector<in
             if (cls.next_j >= cls.members.size()) {
                 closed.push_back(std::move(cls.open));
                 ++cls.next;
+                cls.next_j = 0;  // o próximo membro recomeça a partir de i + 1
+                if (dfs_only) break;  // desce na filha antes do próximo membro
                 continue;
             }
             if (free_slots.empty()) {
-                if (work.empty()) throw std::runtime_error("pool de listas verticais esgotado");
+                if (work.empty())
+                    throw std::runtime_error("pool de listas verticais esgotado (aumente --pool-slots ou use o modo dfs)");
                 break;  // processa o lote; posições voltam ao pool
             }
         }

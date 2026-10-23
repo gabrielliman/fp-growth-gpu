@@ -21,6 +21,7 @@ DATASETS = ["chess", "mushroom", "accidents", "T10I4D100K", "retail", "kosarak"]
 KIND = {"chess": "denso, pequeno", "mushroom": "denso, pequeno", "accidents": "denso, grande",
         "T10I4D100K": "esparso, sintético", "retail": "esparso, real", "kosarak": "esparso, grande"}
 CORE = ["contagem", "preprocessamento", "construcao", "mineracao"]
+TIMEOUT_TXT = f"limite de {os.environ.get('FPG_TIMEOUT', '600')} s por execução"
 STAGES = ["leitura", "transferencia_h2d", "contagem", "preprocessamento", "construcao", "mineracao",
           "transferencia_d2h", "escrita"]
 MICRO = os.path.join(ROOT, "results", "micro")
@@ -78,7 +79,13 @@ def rng(xs):
 def load():
     raw = pd.read_csv(os.path.join(RESULTS_DIR, "raw.csv"))
     runs = pd.read_csv(os.path.join(RESULTS_DIR, "runs.csv"))
-    assert (raw.valido == 1).all() and (runs.valido == 1).all()
+    # As implementações do FP-Growth nunca podem falhar; os baselines (Apriori e
+    # Eclat) podem estourar o tempo limite, mas nunca dar saída diferente.
+    fp = runs[runs.impl.isin(["seq", "gpu_static", "gpu_dynamic"])]
+    assert (fp.valido == 1).all(), "execução inválida do FP-Growth"
+    if "status" in runs:
+        assert not runs.status.isin(["diferente", "erro"]).any(), "baseline com saída diferente ou erro"
+    raw = raw[raw.valido == 1]
     g = raw.groupby(["impl", "dataset", "minsup", "etapa"]).tempo_ms
     med = g.median().unstack("etapa")
     meta = runs.groupby(["impl", "dataset", "minsup"]).median(numeric_only=True)
@@ -167,7 +174,7 @@ def main(out_path):
                            "Fase 2 — Contagem de suporte", "Fase 3 — Pré-processamento",
                            "Transferência CPU → GPU", "Fase 4 — Construção da FP-tree", "Fase 5 — Mineração",
                            "Fase 6 — Retorno e escrita da saída", "Custo fixo fora das etapas medidas",
-                           "Comparação final: tudo junto", "O que falta e o ganho que ainda é possível",
+                           "Comparação com Apriori e Eclat em GPU", "Comparação final: tudo junto", "O que falta e o ganho que ainda é possível",
                            "Comparação com o relatório de suportes reduzidos", "Reprodução"], 1):
         w(f"{i}. {t}")
     w("\n---\n")
@@ -320,7 +327,7 @@ def main(out_path):
       f"{num(rd['kosarak'], 0)} ms em kosarak.\n")
     w("**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. Com os suportes "
       f"padrão ela pesa bem mais que no conjunto reduzido: até {pct(max(share['leitura']))} do tempo sequencial "
-      "e uma fração ainda maior do tempo da GPU (seção 12). Opções futuras: parsing paralelo com os 12 núcleos "
+      "e uma fração ainda maior do tempo da GPU (seção 13). Opções futuras: parsing paralelo com os 12 núcleos "
       "(ganho ideal ~12×) ou parsing na GPU com um scan sobre os separadores.\n")
     w("---\n")
 
@@ -645,11 +652,96 @@ def main(out_path):
         w("(Medições anteriores à correção não encontradas em `results/pre_fix/`.)\n")
     w("---\n")
 
+    # ---------------------------------------- 11b. Apriori e Eclat em GPU
+    base_impls = [b for b in ["gpu_apriori", "gpu_eclat"] if b in med.index.get_level_values(0)]
+    if base_impls:
+        BN = {"gpu_apriori": "Apriori GPU", "gpu_eclat": "Eclat GPU", "gpu_dynamic": "FP dinâmica",
+              "seq": "Sequencial"}
+        status = runs.groupby(["impl", "dataset", "minsup"]).status.agg(lambda x: ",".join(sorted(set(x)))) \
+            if "status" in runs else {}
+
+        def has(i, d, s):
+            return (i, d, s) in med.index
+
+        def coreb(i, d, s):
+            return sum(np.nan_to_num(M(i, d, s, c)) for c in CORE) if has(i, d, s) else np.nan
+
+        def cell(i, d, s, v):
+            return num(v) if has(i, d, s) else status.get((i, d, s), "—")
+        w("## 12. Comparação com Apriori e Eclat em GPU\n")
+        w("Para saber se o FP-Growth é a escolha certa em GPU, comparamos com as duas famílias clássicas de "
+          "mineração em GPU, ambas com representação vertical em bitset. Não há código público dos trabalhos "
+          "originais; as duas implementações são nossas, seguindo os artigos, em `src/baselines/vertical.cu`. "
+          "Usam o mesmo leitor, a mesma contagem, os mesmos ranks e a mesma saída canônica, e rodam na mesma GPU.\n")
+        w("| | Apriori GPU (estilo GPApriori, Zhang et al. 2011) | Eclat GPU (estilo Frontier Expansion, Zhang et al. 2013) |")
+        w("| --- | --- | --- |")
+        w("| Dados na GPU | um bitset por item frequente (bit t = transação t contém o item) | pool de bitsets: itens e itemsets intermediários |")
+        w("| Candidatos | gerados nível a nível na CPU, por junção de itemsets com o mesmo prefixo + poda de Apriori | classes de equivalência numa pilha na CPU; desempilha classes até juntar ε candidatos (ε = blocos residentes) |")
+        w("| Suporte | \"interseção completa\": AND dos k bitsets do candidato | AND de dois bitsets já no pool; o resultado fica no pool para os filhos |")
+        w("| Kernel | um bloco de 256 threads por candidato, uma palavra por thread, popcount e redução em shared | igual |")
+        w("| Custo típico | memória baixa; refaz k ANDs por candidato | um AND por candidato, mas muitos lançamentos pequenos e cópias de ida e volta |\n")
+        w("Pré-processamento e contagem dos dois rodam na CPU (como nos artigos), e a conversão para bitsets entra "
+          "no pré-processamento. Por isso a comparação justa é pelo **núcleo** (contagem + pré-processamento + "
+          "construção + mineração) e pelo **tempo total**. As saídas dos dois foram comparadas com a do sequencial "
+          "em todas as execuções.\n")
+        w("**Núcleo, ms** (mediana):\n")
+        w("| Dataset | minsup | " + " | ".join(BN[i] for i in ["seq", "gpu_dynamic"] + base_impls)
+          + " | Mais rápido | FP dinâmica vs. melhor baseline |")
+        w("| --- | --- | " + " | ".join("---:" for _ in ["seq", "gpu_dynamic"] + base_impls) + " | --- | ---: |")
+        wins = {}
+        ratios = []
+        for d, s in configs:
+            vals = {i: coreb(i, d, s) for i in ["seq", "gpu_dynamic"] + base_impls}
+            ok = {i: v for i, v in vals.items() if not np.isnan(v)}
+            best = min(ok, key=ok.get)
+            wins[best] = wins.get(best, []) + [(d, s)]
+            bb = [vals[b] for b in base_impls if not np.isnan(vals[b])]
+            r = min(bb) / vals["gpu_dynamic"] if bb else np.nan
+            ratios.append(((d, s), r))
+            w(f"| {d} | {sup(s)} | " + " | ".join(cell(i, d, s, vals[i]) for i in ["seq", "gpu_dynamic"] + base_impls)
+              + f" | {BN[best]} | {sp(r) if not np.isnan(r) else '—'} |")
+        w("\n**Tempo total, ms** (mediana):\n")
+        w("| Dataset | minsup | " + " | ".join(BN[i] for i in ["seq", "gpu_dynamic"] + base_impls) + " | Mais rápido |")
+        w("| --- | --- | " + " | ".join("---:" for _ in ["seq", "gpu_dynamic"] + base_impls) + " | --- |")
+        twins = {}
+        for d, s in configs:
+            vals = {i: (M(i, d, s, "total") if has(i, d, s) else np.nan) for i in ["seq", "gpu_dynamic"] + base_impls}
+            ok = {i: v for i, v in vals.items() if not np.isnan(v)}
+            best = min(ok, key=ok.get)
+            twins[best] = twins.get(best, []) + [(d, s)]
+            w(f"| {d} | {sup(s)} | " + " | ".join(cell(i, d, s, vals[i]) for i in ["seq", "gpu_dynamic"] + base_impls)
+              + f" | {BN[best]} |")
+        fp_better = [c for c, r in ratios if not np.isnan(r) and r > 1]
+        base_better = [c for c, r in ratios if not np.isnan(r) and r < 1]
+        w("\n**Leitura (núcleo).**\n")
+        for i in ["gpu_dynamic"] + base_impls + ["seq"]:
+            if i in wins:
+                w(f"- **{BN[i]}** é a mais rápida em {len(wins[i])} configurações: {lst(wins[i])}.")
+        w(f"- O FP-Growth dinâmico é mais rápido que o melhor baseline em {len(fp_better)} das "
+          f"{len([1 for _, r in ratios if not np.isnan(r)])} configurações"
+          + (f" (até {sp(max(r for _, r in ratios if not np.isnan(r)))})" if fp_better else "")
+          + f" e mais lento em {len(base_better)}"
+          + (f" (até {sp(1 / min(r for _, r in ratios if not np.isnan(r)))} mais lento)" if base_better else "")
+          + ".")
+        by_ds = {}
+        for (d, s), r in ratios:
+            if not np.isnan(r):
+                by_ds.setdefault(d, []).append(r)
+        w("- Por dataset (FP dinâmica vs. melhor baseline, faixa nos 4 suportes): "
+          + "; ".join(f"{d} {sp(min(v))}–{sp(max(v))}" for d, v in by_ds.items()) + ".")
+        to = [k for k, v in (status.items() if hasattr(status, "items") else []) if "timeout" in v]
+        if to:
+            w(f"- Timeouts ({TIMEOUT_TXT}): " + ", ".join(f"{BN.get(i, i)} {d} {sup(s)}" for i, d, s in to) + ".")
+        w("")
+        w("**Leitura (tempo total).** "
+          + "; ".join(f"{BN[i]} vence em {len(v)}" for i, v in twins.items()) + ".\n")
+        w("---\n")
+
     # ------------------------------------------------- 12. comparação final
-    w("## 12. Comparação final: tudo junto\n")
+    w("## 13. Comparação final: tudo junto\n")
     w("**Versão final:** leitura (CPU) → H2D → contagem v2 → pré-processamento por primitivas → construção por "
       "ordenação + LCP + sparse table → mineração dinâmica (`grain` 64) → D2H → escrita (CPU).\n")
-    w("### 12.1 Speedup de cada fase e total, por configuração\n")
+    w("### 13.1 Speedup de cada fase e total, por configuração\n")
     w("Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pré-processamento + "
       "construção + mineração. \"Amdahl\" é o teto do speedup ponta a ponta se o núcleo levasse tempo zero: "
       "`T_seq / (T_leitura + T_escrita)`.\n")
@@ -661,7 +753,7 @@ def main(out_path):
           + f" | {num(core('seq', d, s))} → {num(core('gpu_dynamic', d, s))} | **{sp(core_sp[k])}** | "
           f"{sp(coretr_sp[k])} | {num(M('seq', d, s, 'total'))} → {num(M('gpu_dynamic', d, s, 'total'))} | "
           f"**{sp(tot_sp[k])}** | {sp(amdahl[k])} |")
-    w("\n### 12.2 Agregado\n")
+    w("\n### 13.2 Agregado\n")
     w("| Medida | Mín. | Mediana | Máx. | Média geométrica |")
     w("| --- | ---: | ---: | ---: | ---: |")
     for label, xs in [("Contagem", phase_sp["contagem"]), ("Pré-processamento", phase_sp["preprocessamento"]),
@@ -682,7 +774,7 @@ def main(out_path):
     nz = sum(hid["gpu_dynamic"]) / 1000
     w(f"Do total somado da GPU dinâmica, {num(nz, 2)} s ({pct(100 * nz / sums['gpu_dynamic'][1])}) ficam fora "
       "das etapas medidas.\n")
-    w("### 12.3 Onde o tempo está na versão final (suporte intermediário)\n")
+    w("### 13.3 Onde o tempo está na versão final (suporte intermediário)\n")
     w("| Dataset | Leitura | H2D | Núcleo (GPU) | D2H + montagem | Escrita | Fora das etapas | Total |")
     w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for d in DATASETS:
@@ -696,7 +788,7 @@ def main(out_path):
     w("---\n")
 
     # -------------------------------------------------------- 13. o que falta
-    w("## 13. O que falta e o ganho que ainda é possível\n")
+    w("## 14. O que falta e o ganho que ainda é possível\n")
     w("Em ordem de impacto esperado no tempo total, **com os suportes padrão**:\n")
     w("| # | Melhoria | Fase | Ganho esperado |")
     w("| --- | --- | --- | --- |")
@@ -712,7 +804,7 @@ def main(out_path):
     w("---\n")
 
     # ------------------------------------------------- 14. comparação conjuntos
-    w("## 14. Comparação com o relatório de suportes reduzidos\n")
+    w("## 15. Comparação com o relatório de suportes reduzidos\n")
     low_path = os.path.join(ROOT, "results", "low_support", "raw.csv")
     if not os.path.exists(low_path):
         w("**Pendente:** as medições do conjunto reduzido com a versão corrigida ainda não foram refeitas "
@@ -747,7 +839,7 @@ def main(out_path):
     w("---\n")
 
     # ------------------------------------------------------------ 15. reprod.
-    w("## 15. Reprodução\n")
+    w("## 16. Reprodução\n")
     w("```bash")
     w("cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j")
     w("./scripts/download_data.sh")

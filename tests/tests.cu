@@ -99,10 +99,11 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
             if (g_with_eclat) {
                 expect(to_canonical_lines(baselines::mine_eclat_gpu(pre_host, pre.n_frequent, rsup, minsup, times, vs),
                                           pre.rank_to_id) == s.sets, label + ": eclat gpu");
-                // Pool no limite do pior caso: força lotes menores e expansão parcial.
+                // Busca em profundidade pura com o pool no limite do pior caso:
+                // força lotes pequenos e expansão parcial.
                 const int64_t nf = pre.n_frequent;
                 expect(to_canonical_lines(baselines::mine_eclat_gpu(pre_host, pre.n_frequent, rsup, minsup, times, vs,
-                                                                    nf * (nf + 1) / 2 + nf + 2),
+                                                                    nf * (nf + 1) / 2 + nf + 2, true),
                                           pre.rank_to_id) == s.sets, label + ": eclat gpu (pool minimo)");
             }
             for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {

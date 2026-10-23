@@ -14,6 +14,8 @@ from plotstyle import COLORS, LABELS, SERIES, setup
 
 DATASETS = ["chess", "mushroom", "accidents", "T10I4D100K", "retail", "kosarak"]
 IMPLS = ["seq", "gpu_static", "gpu_dynamic"]
+BASELINES = ["gpu_apriori", "gpu_eclat"]  # comparação com outros algoritmos em GPU
+CORE = ["contagem", "preprocessamento", "construcao", "mineracao"]
 STAGES = ["leitura", "transferencia_h2d", "contagem", "preprocessamento", "construcao", "mineracao",
           "transferencia_d2h", "escrita"]
 STAGE_LABELS = {"leitura": "leitura", "transferencia_h2d": "H2D", "contagem": "contagem",
@@ -233,14 +235,59 @@ def fig_grain(med):
 
 
 # Tabelas ------------------------------------------------------------------------
+def present(med, impls):
+    return [i for i in impls if i in med.index.get_level_values(0)]
+
+
+def core_time(med, impl, d, s):
+    if (impl, d, s) not in med.index:
+        return np.nan
+    r = med.loc[(impl, d, s)]
+    return float(sum(np.nan_to_num(r.get(c, np.nan)) for c in CORE))
+
+
+# (f) comparação com outros algoritmos em GPU -------------------------------
+def fig_compare(med):
+    impls = present(med, ["seq", "gpu_dynamic"] + BASELINES)
+    if not any(b in impls for b in BASELINES):
+        return
+    for kind, name, title in [("core", "fig_f_comparacao_nucleo.png",
+                               "(f) Núcleo (contagem → mineração) × suporte: FP-Growth GPU × Apriori e Eclat em GPU"),
+                              ("total", "fig_g_comparacao_total.png",
+                               "(g) Tempo total × suporte: FP-Growth GPU × Apriori e Eclat em GPU")]:
+        fig, axes = plt.subplots(2, 3, figsize=(12, 6.5))
+        for ax, d in zip(axes.flat, DATASETS):
+            sups = sorted(med.loc["seq"].loc[d].index)
+            for impl in impls:
+                ys = [core_time(med, impl, d, x) if kind == "core" else
+                      (med.loc[(impl, d, x), "total"] if (impl, d, x) in med.index else np.nan) for x in sups]
+                ax.plot(sups, ys, marker="o", markersize=5, color=COLORS[impl], label=LABELS[impl])
+            ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_xticks(sups, [fmt_sup(v) for v in sups], rotation=30, ha="right")
+            ax.xaxis.set_minor_formatter(NullFormatter())
+            plain_y(ax)
+            ax.invert_xaxis()
+            ax.set_title(d, loc="left")
+            ax.set_xlabel("suporte mínimo (fração, decrescente →)")
+            ax.set_ylabel("tempo (ms)")
+        axes[0, 0].legend(fontsize=8)
+        fig.suptitle(title + " (mediana, eixos log; pontos ausentes = timeout)", x=0.01, ha="left", fontsize=11)
+        fig.tight_layout()
+        save(fig, name)
+
+
 def tables(raw, runs, med, sd, blocks, grain):
     out = []
     v = runs.groupby("impl").valido.agg(["sum", "count"])
     out.append("## Validade das medidas\n")
-    out.append("| Implementação | válidas / total |\n| --- | ---: |")
-    for impl in IMPLS:
+    st = runs.groupby(["impl", "status"]).size().unstack(fill_value=0) if "status" in runs else None
+    out.append("| Implementação | válidas / total | timeouts | erros ou saída diferente |\n| --- | ---: | ---: | ---: |")
+    for impl in IMPLS + BASELINES:
         if impl in v.index:
-            out.append(f"| {LABELS[impl]} | {int(v.loc[impl, 'sum'])} / {int(v.loc[impl, 'count'])} |")
+            to = int(st.loc[impl].get("timeout", 0)) if st is not None else 0
+            bad = int(st.loc[impl].get("erro", 0) + st.loc[impl].get("diferente", 0)) if st is not None else 0
+            out.append(f"| {LABELS[impl]} | {int(v.loc[impl, 'sum'])} / {int(v.loc[impl, 'count'])} | {to} | {bad} |")
 
     meta = runs[runs.valido == 1].groupby(["impl", "dataset", "minsup"]).median(numeric_only=True)
 
@@ -323,6 +370,40 @@ def tables(raw, runs, med, sd, blocks, grain):
             out.append(f"| {r.dataset} | {LABELS[r.impl]} | {r.blocos} | {ms_fmt(r.media_ms)} | {ms_fmt(r.max_ms)} | "
                        f"{xf(r.max_sobre_media, 2)} |")
 
+    base = present(med, BASELINES)
+    if base:
+        cmp_impls = ["seq", "gpu_dynamic"] + base
+        status = runs.groupby(["impl", "dataset", "minsup"]).status.agg(lambda x: ",".join(sorted(set(x)))) \
+            if "status" in runs else None
+        for kind, title in [("core", "núcleo (contagem + pré-processamento + construção + mineração)"),
+                            ("total", "tempo total ponta a ponta")]:
+            out.append(f"\n## Comparação com Apriori e Eclat em GPU: {title}, ms\n")
+            out.append("| Dataset | minsup | " + " | ".join(LABELS[i] for i in cmp_impls) +
+                       " | mais rápido | FP dinâmica / melhor baseline |")
+            out.append("| --- | --- | " + " | ".join("---:" for _ in cmp_impls) + " | --- | ---: |")
+            for d in DATASETS:
+                for s in sorted(med.loc["seq"].loc[d].index, reverse=True):
+                    vals = {}
+                    for i in cmp_impls:
+                        if (i, d, s) in med.index:
+                            vals[i] = core_time(med, i, d, s) if kind == "core" else float(med.loc[(i, d, s), "total"])
+                        else:
+                            vals[i] = np.nan
+                    cells = []
+                    for i in cmp_impls:
+                        if np.isnan(vals[i]):
+                            stt = status.get((i, d, s), "—") if status is not None else "—"
+                            cells.append(stt if stt else "—")
+                        else:
+                            cells.append(ms_fmt(vals[i]))
+                    ok = {i: x for i, x in vals.items() if not np.isnan(x)}
+                    best = min(ok, key=ok.get)
+                    bb = [vals[b] for b in base if not np.isnan(vals[b])]
+                    ratio = xf(min(bb) / vals["gpu_dynamic"]) if bb and not np.isnan(vals["gpu_dynamic"]) else "—"
+                    out.append(f"| {d} | {fmt_sup(s)} | " + " | ".join(cells) + f" | {LABELS[best]} | {ratio} |")
+        out.append("\n\"FP dinâmica / melhor baseline\" > 1 significa que o FP-Growth dinâmico é mais rápido que o "
+                   "melhor entre Apriori e Eclat em GPU.")
+
     if grain is not None:
         out.append("\n## Efeito do grain (6.4), mineração em ms (mediana ± desvio)\n")
         gs = sorted(grain.grain.unique())
@@ -354,6 +435,7 @@ def main():
     fig_stages(med)
     blocks = fig_blocks()
     grain = fig_grain(med)
+    fig_compare(med)
     tables(raw, runs, med, sd, blocks, grain)
 
 

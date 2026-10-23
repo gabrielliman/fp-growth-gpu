@@ -45,7 +45,7 @@ fi
 
 if has tests; then
   echo "== testes"
-  systemd-run --user --scope -q -p MemoryMax=${FPG_MEM_LIMIT:-20G} ./build/tests
+  systemd-run --user --scope -q -p MemoryMax=$(fpg_mem_limit) ./build/tests
 fi
 
 if has reference; then

@@ -96,13 +96,28 @@ def parse_kv(stderr):
 
 
 MEM_LIMIT = os.environ.get("FPG_MEM_LIMIT", "20G")
+# Com FPG_MEM_LIMIT=auto o limite é a RAM disponível no momento menos esta folga.
+MEM_MARGIN_GB = float(os.environ.get("FPG_MEM_MARGIN_GB", "8"))
+
+
+def mem_limit():
+    """Limite de memória para a próxima execução (string aceita pelo systemd)."""
+    if MEM_LIMIT != "auto":
+        return MEM_LIMIT
+    with open("/proc/meminfo") as f:
+        avail_kb = next(int(line.split()[1]) for line in f if line.startswith("MemAvailable:"))
+    gb = avail_kb / 1024 ** 2 - MEM_MARGIN_GB
+    if gb < 2:
+        raise RuntimeError(f"pouca memória disponível ({avail_kb / 1024 ** 2:.1f} GB); não rodo")
+    return f"{int(gb)}G"
 
 
 def limited(cmd):
     """Roda o comando num cgroup com limite de memória. Se a execução estourar,
     só o nosso processo é morto, e o OOM killer do sistema não chega a escolher
-    processos de outros usuários."""
-    return ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={MEM_LIMIT}",
+    processos de outros usuários. FPG_MEM_LIMIT=auto usa a RAM disponível menos
+    FPG_MEM_MARGIN_GB (padrão 8)."""
+    return ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={mem_limit()}",
             "-p", "MemorySwapMax=0"] + list(cmd)
 
 
@@ -127,6 +142,11 @@ THRESHOLD_SETS = {
         "retail": [0.0002, 0.0001, 0.00005, 0.00003],
         "kosarak": [0.002, 0.001, 0.0009, 0.00085],
     },
+    # kosarak abaixo de 0,00085, sem o limite fixo de 20 GB (use FPG_MEM_LIMIT=auto):
+    # mede até onde cada implementação consegue ir (TODO 1.3).
+    "kosarak_ext": {
+        "kosarak": [0.0008, 0.00075, 0.0007, 0.00065, 0.0006],
+    },
 }
 # Suporte intermediário (o segundo menor) usado nos experimentos de grain e de
 # balanceamento por bloco.
@@ -135,9 +155,11 @@ MID_SETS = {
                "kosarak": 0.002},
     "low": {"chess": 0.45, "mushroom": 0.03, "accidents": 0.2, "T10I4D100K": 0.0001, "retail": 0.0001,
             "kosarak": 0.001},
+    "kosarak_ext": {"kosarak": 0.0008},
 }
 THRESHOLD_SET = os.environ.get("FPG_SET", "common")
 CONFIGS = THRESHOLD_SETS[THRESHOLD_SET]
 MID = MID_SETS[THRESHOLD_SET]
-RESULTS_DIR = os.path.join(ROOT, "results") if THRESHOLD_SET == "common" else \
-    os.path.join(ROOT, "results", "low_support")
+RESULTS_DIR = {"common": os.path.join(ROOT, "results"),
+               "low": os.path.join(ROOT, "results", "low_support")}.get(
+    THRESHOLD_SET, os.path.join(ROOT, "results", THRESHOLD_SET))

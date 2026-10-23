@@ -6,7 +6,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPS=${REPS:-20}
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-LIM=(systemd-run --user --scope -q -p MemoryMax=${FPG_MEM_LIMIT:-20G} -p MemorySwapMax=0)
+LIM=(systemd-run --user --scope -q -p MemoryMax=$(fpg_mem_limit) -p MemorySwapMax=0)
 total=0; bad=0
 for c in chess:0.6 mushroom:0.1 retail:0.002 T10I4D100K:0.002 kosarak:0.002 accidents:0.4 chess:0.5; do
   d=${c%%:*}; s=${c##*:}

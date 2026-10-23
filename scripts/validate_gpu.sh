@@ -9,7 +9,7 @@ fail=0
 for c in "$@"; do
   d=${c%%:*}; s=${c##*:}
   f="$ROOT/data/$d.dat"; [ -f "$f" ] || f="$ROOT/tests/data/$d.dat"
-  r=$(timeout 1200 systemd-run --user --scope -q -p MemoryMax=${FPG_MEM_LIMIT:-20G} -p MemorySwapMax=0 \
+  r=$(timeout 1200 systemd-run --user --scope -q -p MemoryMax=$(fpg_mem_limit) -p MemorySwapMax=0 \
       "$ROOT/build/fpg_gpu" "$f" --minsup "$s" --debug $EXTRA 2>&1); rc=$?
   nok=$(echo "$r" | grep -c " OK$"); nf=$(echo "$r" | grep -c "FALHOU")
   info=$(echo "$r" | grep -oE "itemsets=[0-9]+|tarefas=[0-9]+|enfileiradas=[0-9]+|estouros=[0-9]+" | tr '\n' ' ')
