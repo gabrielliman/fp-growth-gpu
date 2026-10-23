@@ -96,9 +96,11 @@ def done_keys(path, ncols):
 
 
 def reference(ds, minsup):
-    t, kv, wall, digest, _ = run_once(["fpg_seq"], ds, minsup)
+    """Hash da saída do sequencial, ou None se ele falhar (ex.: memória)."""
+    t, kv, wall, digest, status = run_once(["fpg_seq"], ds, minsup)
     if t is None:
-        raise RuntimeError(f"sequencial falhou em {ds} {minsup}: {digest}")
+        print(f"  [referência] sequencial falhou em {ds} {minsup} ({status}): {digest}", flush=True)
+        return None
     return digest
 
 
@@ -116,6 +118,12 @@ def cmd_main():
                     continue
                 if ref is None:
                     ref = reference(ds, s)
+                    if ref is None:
+                        # Sem referência não há como validar: registra e segue.
+                        for i2 in IMPLS:
+                            wruns.writerow([i2, ds, s, 0, 0, ""] + ["" for _ in META] + ["sem_referencia"])
+                        fruns.flush()
+                        break
                 for rep in range(REPS + 1):  # rep 0 = aquecimento, descartada
                     t, kv, wall, digest, status = run_once(icmd, ds, s)
                     if status == "ok" and digest != ref:

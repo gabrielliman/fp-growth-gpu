@@ -20,9 +20,11 @@
 #include <stdexcept>
 
 #include <cub/block/block_scan.cuh>
+#include <cub/device/device_segmented_reduce.cuh>
 #include <thrust/copy.h>
 #include <thrust/execution_policy.h>
 #include <thrust/fill.h>
+#include <thrust/gather.h>
 #include <thrust/scan.h>
 #include <thrust/transform.h>
 
@@ -857,8 +859,9 @@ struct DevBuf {
 
 class Miner {
 public:
-    Miner(int32_t minsup, const MineOptions& opt, const DeviceCsr& pre_db, MineStats& stats, int32_t n_items)
+    Miner(int32_t minsup, const MineOptions& opt, const DeviceCsr& pre_db, MineStats& stats, const DeviceTree& tree)
         : minsup_(minsup), opt_(opt), pre_db_(pre_db), stats_(stats) {
+        const int32_t n_items = tree.n_items;
         dynamic_ = opt.mode == MineMode::Dynamic;
         int dev = 0, sms = 0;
         CUDA_CHECK(cudaGetDevice(&dev));
@@ -875,14 +878,25 @@ public:
         CUDA_CHECK(cudaMemGetInfo(&free_b, &total_b));
         // Máquina compartilhada: usamos no máximo ~35 % da memória livre para as
         // arenas e ~15 % para o pool da fila dinâmica.
+        // Na estática, nunca há mais blocos ativos do que itens raiz.
+        if (!dynamic_) n_slots_ = std::max(1, std::min(n_slots_, n_items));
         size_t arena_total = opt.arena_bytes ? opt.arena_bytes * n_slots_
                                              : std::min<size_t>(free_b * 35 / 100, size_t(6) << 30);
         arena_bytes_ = (arena_total / n_slots_) & ~size_t(255);
+        // Dimensiona arenas e pool pela necessidade estimada da árvore, sem passar
+        // dos limites acima. Reservar 6–9 GB custava 7–14 ms por execução, a maior
+        // parte do tempo nas configurações pequenas. Uma estimativa curta não afeta
+        // a corretude: a tarefa estoura e é refeita pela projeção (4.8).
+        size_t task_need = 0, tree_sum = 0;
+        estimate_needs(tree, task_need, tree_sum);
+        if (!opt.arena_bytes) arena_bytes_ = std::min(arena_bytes_, (2 * task_need + 255) & ~size_t(255));
         // A arena precisa ao menos da pilha de quadros e do sufixo de profundidade
         // máxima (n_items + 1), mais uma folga mínima para trabalhar.
         const size_t stack_bytes = (size_t(n_items) + 2) * (sizeof(Frame) + sizeof(int32_t)) + 64;
         arena_bytes_ = std::max(arena_bytes_, (stack_bytes + (size_t(16) << 10) + 255) & ~size_t(255));
-        pool_bytes_ = dynamic_ ? (opt.pool_bytes ? opt.pool_bytes : std::min<size_t>(free_b * 15 / 100, size_t(3) << 30))
+        pool_bytes_ = dynamic_ ? (opt.pool_bytes ? opt.pool_bytes
+                                                 : std::min<size_t>(std::min<size_t>(free_b * 15 / 100, size_t(3) << 30),
+                                                                    std::max<size_t>(size_t(64) << 20, 4 * tree_sum)))
                                : 0;
         // Sem inicialização: cada arena e o pool são sempre escritos antes de lidos.
         // (Zerar 6–9 GB com device_vector::resize custava ~10–20 ms por execução.)
@@ -891,6 +905,38 @@ public:
         if (dynamic_) pool_.alloc(pool_bytes_);
         stats_.n_blocks = n_slots_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
+    }
+
+    // Estimativa da memória de uma construção condicional de primeiro nível
+    // (a maior de todas, já que as árvores mais fundas são subconjuntos) e da
+    // soma dos tamanhos dessas árvores. Para o item y, com m nós e P = soma das
+    // profundidades (itens da base): ~9P + (13 + log2 m)·m + 5y inteiros (ver
+    // build_conditional), mais a árvore guardada (até 5P + 3y).
+    static void estimate_needs(const DeviceTree& t, size_t& task_need, size_t& tree_sum) {
+        const int32_t n = t.n_items;
+        task_need = size_t(64) << 10;
+        tree_sum = 0;
+        if (n == 0 || t.n_nodes == 0) return;
+        thrust::device_vector<int32_t> d(t.n_nodes);
+        thrust::gather(thrust::device, t.header_nodes.begin(), t.header_nodes.end(), t.depth.begin(), d.begin());
+        thrust::device_vector<int64_t> P(n);
+        size_t bytes = 0;
+        CUDA_CHECK(cub::DeviceSegmentedReduce::Sum(nullptr, bytes, raw(d), raw(P), n, raw(t.header_offsets),
+                                                   raw(t.header_offsets) + 1));
+        thrust::device_vector<char> tmp(bytes);
+        CUDA_CHECK(cub::DeviceSegmentedReduce::Sum(raw(tmp), bytes, raw(d), raw(P), n, raw(t.header_offsets),
+                                                   raw(t.header_offsets) + 1));
+        std::vector<int64_t> hp(n);
+        std::vector<int32_t> off(n + 1);
+        thrust::copy(P.begin(), P.end(), hp.begin());
+        thrust::copy(t.header_offsets.begin(), t.header_offsets.end(), off.begin());
+        for (int32_t y = 0; y < n; ++y) {
+            const size_t m = size_t(off[y + 1] - off[y]), p = size_t(hp[y]);
+            const size_t lv = size_t(sparse_levels(int32_t(std::max<size_t>(m, 1))));
+            const size_t need = 4 * (9 * p + (13 + lv) * m + 5 * size_t(y)) + 64 * 16;
+            task_need = std::max(task_need, need);
+            tree_sum += 4 * (5 * p + 3 * size_t(y));
+        }
     }
 
     ItemsetList run(DeviceTree& global, StageTimes& times) {
@@ -1162,7 +1208,7 @@ ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const
     // A preparação (reserva de arenas, pool e travas) e a liberação no fim
     // também contam como mineração, na subetapa "mineracao_preparacao".
     GpuTimer prep;
-    auto m = std::make_unique<Miner>(minsup, opt, pre_db, stats, tree.n_items);
+    auto m = std::make_unique<Miner>(minsup, opt, pre_db, stats, tree);
     float setup = prep.ms();
     ItemsetList out = m->run(tree, times);
     prep.start();
