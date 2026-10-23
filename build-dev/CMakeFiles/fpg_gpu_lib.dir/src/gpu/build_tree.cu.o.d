@@ -1245,10 +1245,6 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/build_tree.cu.o : /mnt/scratch/nunes/fpgrowth
     /usr/include/thrust/system/detail/generic/sort.h \
     /usr/include/thrust/system/detail/generic/sort.inl \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/gpu/gpu.cuh \
-    /usr/include/thrust/device_vector.h \
-    /usr/include/thrust/detail/vector_base.h \
-    /usr/include/thrust/detail/vector_base.inl \
-    /usr/include/thrust/detail/overlapped_copy.h \
     /usr/include/thrust/device_allocator.h \
     /usr/include/thrust/device_ptr.h \
     /usr/include/thrust/detail/device_ptr.inl \
@@ -1273,6 +1269,10 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/build_tree.cu.o : /mnt/scratch/nunes/fpgrowth
     /usr/include/thrust/mr/new.h \
     /usr/include/thrust/system/cpp/pointer.h \
     /usr/include/thrust/system/cuda/pointer.h \
+    /usr/include/thrust/device_vector.h \
+    /usr/include/thrust/detail/vector_base.h \
+    /usr/include/thrust/detail/vector_base.inl \
+    /usr/include/thrust/detail/overlapped_copy.h \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp \

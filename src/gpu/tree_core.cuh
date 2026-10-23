@@ -68,6 +68,42 @@ __device__ __forceinline__ int32_t prev_smaller_eq(const int32_t* st, int32_t n,
     return pos - 1;
 }
 
+// Merge sort de bloco de índices de caminhos (comparação lexicográfica). Cada
+// passo posiciona cada elemento no resultado da intercalação por busca binária
+// na outra metade (estável, qualquer n). Chamado por todas as threads do bloco;
+// devolve o vetor (a ou b) que contém o resultado.
+__device__ __forceinline__ int32_t* block_merge_sort(int32_t* a, int32_t* b, int32_t n, const int32_t* items,
+                                                     const int32_t* off) {
+    for (int32_t w = 1; w < n; w *= 2) {
+        for (int32_t i = threadIdx.x; i < n; i += blockDim.x) {
+            int32_t start = (i / (2 * w)) * (2 * w);
+            int32_t mid = min(start + w, n), end = min(start + 2 * w, n);
+            int32_t x = a[i], dest;
+            if (i < mid) {
+                int32_t lo = mid, hi = end;  // elementos da direita estritamente menores
+                while (lo < hi) {
+                    int32_t m = (lo + hi) >> 1;
+                    if (path_less(items, off, a[m], x)) lo = m + 1; else hi = m;
+                }
+                dest = i + (lo - mid);
+            } else {
+                int32_t lo = start, hi = mid;  // elementos da esquerda menores ou iguais
+                while (lo < hi) {
+                    int32_t m = (lo + hi) >> 1;
+                    if (!path_less(items, off, x, a[m])) lo = m + 1; else hi = m;
+                }
+                dest = start + (i - mid) + (lo - start);
+            }
+            b[dest] = x;
+        }
+        __syncthreads();
+        int32_t* t = a;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+
 __host__ __device__ __forceinline__ int sparse_levels(int32_t n) {
     int l = 1;
     while ((int64_t(1) << l) <= n) ++l;

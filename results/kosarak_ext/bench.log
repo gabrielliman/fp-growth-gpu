@@ -1,1 +1,3 @@
 == inicio Fri Oct 23 07:07:01 PM UTC 2026
+seq          kosarak     0.0008   rep=1 total=   79052.1 ms OK
+seq          kosarak     0.0008   rep=2 total=   79248.8 ms OK

@@ -177,39 +177,6 @@ __device__ int32_t block_scan(F value, int32_t n, int32_t* out, Shared& sh) {
     return carry;
 }
 
-// Merge sort de bloco de índices de caminhos. Cada passo posiciona cada elemento
-// no resultado da intercalação por busca binária na outra metade (estável).
-__device__ int32_t* block_merge_sort(int32_t* a, int32_t* b, int32_t n, const int32_t* items, const int32_t* off) {
-    for (int32_t w = 1; w < n; w *= 2) {
-        for (int32_t i = threadIdx.x; i < n; i += kBlock) {
-            int32_t start = (i / (2 * w)) * (2 * w);
-            int32_t mid = min(start + w, n), end = min(start + 2 * w, n);
-            int32_t x = a[i], dest;
-            if (i < mid) {
-                int32_t lo = mid, hi = end;  // elementos da direita estritamente menores
-                while (lo < hi) {
-                    int32_t m = (lo + hi) >> 1;
-                    if (path_less(items, off, a[m], x)) lo = m + 1; else hi = m;
-                }
-                dest = i + (lo - mid);
-            } else {
-                int32_t lo = start, hi = mid;  // elementos da esquerda menores ou iguais
-                while (lo < hi) {
-                    int32_t m = (lo + hi) >> 1;
-                    if (!path_less(items, off, x, a[m])) lo = m + 1; else hi = m;
-                }
-                dest = start + (i - mid) + (lo - start);
-            }
-            b[dest] = x;
-        }
-        __syncthreads();
-        int32_t* t = a;
-        a = b;
-        b = t;
-    }
-    return a;
-}
-
 // ---------------------------------------------------------------------------
 // 4.2–4.4: árvore condicional de T para o item y, construída pelo bloco.
 // Devolve false se a arena estourar (nada fica alocado nesse caso).
@@ -783,7 +750,7 @@ struct IsNonEmpty {
 DeviceCsr project(const DeviceCsr& db, const std::vector<int32_t>& X, int32_t minsup, int32_t& n_items) {
     n_items = *std::min_element(X.begin(), X.end());
     const int32_t n = db.n();
-    thrust::device_vector<int32_t> dX(X.begin(), X.end()), plen(n), hist(std::max(n_items, 1), 0), flen(n + 1),
+    dvec<int32_t> dX(X.begin(), X.end()), plen(n), hist(std::max(n_items, 1), 0), flen(n + 1),
         tpos(n + 1);
     const int grid = std::max(1, std::min(div_up(n, 256), 1 << 16));
     project_len_kernel<<<grid, 256>>>(raw(db.items), raw(db.offsets), n, raw(dX), int32_t(X.size()), raw(plen),
@@ -791,11 +758,11 @@ DeviceCsr project(const DeviceCsr& db, const std::vector<int32_t>& X, int32_t mi
     CUDA_CHECK_KERNEL();
     project_count_kernel<<<grid, 256>>>(raw(db.items), raw(db.offsets), n, raw(plen), raw(hist), minsup, raw(flen));
     CUDA_CHECK_KERNEL();
-    thrust::transform(thrust::device, flen.begin(), flen.begin() + n, tpos.begin(), IsNonEmpty{});
+    thrust::transform(exec(), flen.begin(), flen.begin() + n, tpos.begin(), IsNonEmpty{});
     flen[n] = 0;
     tpos[n] = 0;
-    thrust::exclusive_scan(thrust::device, flen.begin(), flen.end(), flen.begin());
-    thrust::exclusive_scan(thrust::device, tpos.begin(), tpos.end(), tpos.begin());
+    thrust::exclusive_scan(exec(), flen.begin(), flen.end(), flen.begin());
+    thrust::exclusive_scan(exec(), tpos.begin(), tpos.end(), tpos.begin());
     const int32_t total = flen[n], n_out = tpos[n];
     DeviceCsr out;
     out.items.resize(total);
@@ -816,7 +783,7 @@ struct RootJob {
     std::vector<int32_t> prefix;
 };
 
-TreeView make_view(DeviceTree& t, thrust::device_vector<int32_t>& fitems, int32_t minsup) {
+TreeView make_view(DeviceTree& t, dvec<int32_t>& fitems, int32_t minsup) {
     std::vector<int32_t> sup(t.n_items), f;
     thrust::copy(t.item_support.begin(), t.item_support.end(), sup.begin());
     for (int32_t i = t.n_items - 1; i >= 0; --i)
@@ -838,7 +805,7 @@ TreeView make_view(DeviceTree& t, thrust::device_vector<int32_t>& fitems, int32_
 }
 
 template <typename T>
-T* dalloc(thrust::device_vector<T>& v, size_t n) {
+T* dalloc(dvec<T>& v, size_t n) {
     v.assign(std::max<size_t>(n, 1), T(0));
     return raw(v);
 }
@@ -846,7 +813,7 @@ T* dalloc(thrust::device_vector<T>& v, size_t n) {
 // Garante capacidade para n elementos sem zerar (o conteúdo é sempre escrito
 // antes de ser lido); só realoca quando precisa crescer.
 template <typename T>
-T* grow(thrust::device_vector<T>& v, size_t n) {
+T* grow(dvec<T>& v, size_t n) {
     n = std::max<size_t>(n, 1);
     if (v.size() < n) {
         v.clear();
@@ -861,13 +828,11 @@ struct BlockRecord {
     long long cycles, busy, sets;
 };
 
-// Memória de dispositivo sem inicialização.
+// Memória de dispositivo sem inicialização (do memory pool, ver gpu.cuh).
 struct DevBuf {
     char* p = nullptr;
-    void alloc(size_t bytes) { CUDA_CHECK(cudaMalloc(&p, std::max<size_t>(bytes, 1))); }
-    ~DevBuf() {
-        if (p) cudaFree(p);
-    }
+    void alloc(size_t bytes) { p = static_cast<char*>(pool_alloc(bytes)); }
+    ~DevBuf() { pool_free(p); }
 };
 
 class Miner {
@@ -930,13 +895,13 @@ public:
         task_need = size_t(64) << 10;
         tree_sum = 0;
         if (n == 0 || t.n_nodes == 0) return;
-        thrust::device_vector<int32_t> d(t.n_nodes);
-        thrust::gather(thrust::device, t.header_nodes.begin(), t.header_nodes.end(), t.depth.begin(), d.begin());
-        thrust::device_vector<int64_t> P(n);
+        dvec<int32_t> d(t.n_nodes);
+        thrust::gather(exec(), t.header_nodes.begin(), t.header_nodes.end(), t.depth.begin(), d.begin());
+        dvec<int64_t> P(n);
         size_t bytes = 0;
         CUDA_CHECK(cub::DeviceSegmentedReduce::Sum(nullptr, bytes, raw(d), raw(P), n, raw(t.header_offsets),
                                                    raw(t.header_offsets) + 1));
-        thrust::device_vector<char> tmp(bytes);
+        dvec<char> tmp(bytes);
         CUDA_CHECK(cub::DeviceSegmentedReduce::Sum(raw(tmp), bytes, raw(d), raw(P), n, raw(t.header_offsets),
                                                    raw(t.header_offsets) + 1));
         std::vector<int64_t> hp(n);
@@ -962,7 +927,7 @@ public:
             jobs.pop_back();
             DeviceTree& tree = first ? global : job.tree;
             first = false;
-            thrust::device_vector<int32_t> fitems;
+            dvec<int32_t> fitems;
             TreeView view = make_view(tree, fitems, minsup_);
             if (view.n_fitems == 0) continue;
             std::vector<std::vector<int32_t>> overflow;
@@ -988,7 +953,7 @@ public:
     }
 
 private:
-    MineCtx base_ctx(const TreeView& view, const thrust::device_vector<int32_t>& d_prefix, int32_t prefix_len) {
+    MineCtx base_ctx(const TreeView& view, const dvec<int32_t>& d_prefix, int32_t prefix_len) {
         MineCtx cx{};
         cx.root = view;
         cx.prefix = raw(d_prefix);
@@ -1075,7 +1040,7 @@ private:
 
     void run_root(const TreeView& view, const std::vector<int32_t>& prefix, ItemsetList& out,
                   std::vector<std::vector<int32_t>>& overflow, StageTimes& times) {
-        thrust::device_vector<int32_t> d_prefix(prefix.begin(), prefix.end());
+        dvec<int32_t> d_prefix(prefix.begin(), prefix.end());
         if (d_prefix.empty()) d_prefix.resize(1);
         MineCtx cx = base_ctx(view, d_prefix, int32_t(prefix.size()));
         const int32_t n_roots = view.n_fitems;
@@ -1235,12 +1200,12 @@ private:
     size_t smem_bytes_ = 0, arena_bytes_ = 0, pool_bytes_ = 0;
     int n_slots_ = 0;
     DevBuf arenas_, pool_;
-    thrust::device_vector<char> q_task_;
-    thrust::device_vector<int> slot_lock_, error_, blk_tasks_, blk_slot_, out_ovf_, ovf_count_;
-    thrust::device_vector<long long> blk_cycles_, blk_busy_, blk_sets_;
-    thrust::device_vector<unsigned long long> root_sets_, root_items_, ctr_, q_seq_, q_ctl_;
-    thrust::device_vector<int32_t> out_items_, out_len_, out_sup_, ovf_suffix_, ovf_len_;
-    thrust::device_vector<int64_t> out_start_;
+    dvec<char> q_task_;
+    dvec<int> slot_lock_, error_, blk_tasks_, blk_slot_, out_ovf_, ovf_count_;
+    dvec<long long> blk_cycles_, blk_busy_, blk_sets_;
+    dvec<unsigned long long> root_sets_, root_items_, ctr_, q_seq_, q_ctl_;
+    dvec<int32_t> out_items_, out_len_, out_sup_, ovf_suffix_, ovf_len_;
+    dvec<int64_t> out_start_;
     std::vector<BlockRecord> blocks_;
     int launch_id_ = 0;
 };

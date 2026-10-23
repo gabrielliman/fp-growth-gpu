@@ -52,6 +52,9 @@ int main(int argc, char** argv) try {
     char pci_bus[32] = {0};
     CUDA_CHECK(cudaDeviceGetPCIBusId(pci_bus, sizeof pci_bus, device));
     CUDA_CHECK(cudaFree(nullptr));  // inicializa o contexto fora das medições
+    // Inicializa o memory pool (custo único de processo, como o contexto). O
+    // crescimento do pool continua medido nas etapas que usam a memória.
+    gpu::pool_free(gpu::pool_alloc(1));
     gpu::MemTracker::init();
 
     CpuTimer total, t;

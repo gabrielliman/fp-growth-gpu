@@ -5,7 +5,9 @@
 #include <string>
 #include <vector>
 
+#include <thrust/device_allocator.h>
 #include <thrust/device_vector.h>
+#include <thrust/execution_policy.h>
 
 #include "common/cuda_check.cuh"
 #include "common/fimi.hpp"
@@ -15,12 +17,74 @@
 namespace fpg {
 namespace gpu {
 
+// ---------------------------------------------------------------------------
+// Memória: toda alocação de dispositivo do FP-Growth em GPU passa pelo memory
+// pool padrão do CUDA (cudaMallocAsync na stream padrão), com limiar de
+// liberação máximo. Assim a memória liberada volta ao pool e é reaproveitada
+// pela próxima alocação em ~1 µs, em vez de custar um cudaMalloc/cudaFree
+// (~80 µs para blocos pequenos, ~1 ms para dezenas de MB) a cada vetor ou
+// temporário do Thrust/CUB.
+
+inline void init_memory_pool() {
+    static bool done = false;
+    if (done) return;
+    int dev = 0;
+    CUDA_CHECK(cudaGetDevice(&dev));
+    cudaMemPool_t pool;
+    CUDA_CHECK(cudaDeviceGetDefaultMemPool(&pool, dev));
+    unsigned long long threshold = ~0ull;
+    CUDA_CHECK(cudaMemPoolSetAttribute(pool, cudaMemPoolAttrReleaseThreshold, &threshold));
+    done = true;
+}
+
+inline void* pool_alloc(size_t bytes) {
+    init_memory_pool();
+    void* p = nullptr;
+    CUDA_CHECK(cudaMallocAsync(&p, bytes ? bytes : 1, 0));
+    return p;
+}
+inline void pool_free(void* p) {
+    if (p) CUDA_CHECK(cudaFreeAsync(p, 0));
+}
+
 template <typename T>
-T* raw(thrust::device_vector<T>& v) {
+struct PoolAllocator : thrust::device_allocator<T> {
+    using value_type = T;
+    using pointer = thrust::device_ptr<T>;
+    template <typename U>
+    struct rebind {
+        using other = PoolAllocator<U>;
+    };
+    PoolAllocator() = default;
+    template <typename U>
+    PoolAllocator(const PoolAllocator<U>&) {}
+    pointer allocate(size_t n) { return pointer(static_cast<T*>(pool_alloc(n * sizeof(T)))); }
+    void deallocate(pointer p, size_t) { pool_free(thrust::raw_pointer_cast(p)); }
+};
+
+// Vetor de dispositivo usado em todo o código da GPU.
+template <typename T>
+using dvec = thrust::device_vector<T, PoolAllocator<T>>;
+
+// Alocador de temporários dos algoritmos do Thrust (sort, scan...).
+struct TempAllocator {
+    using value_type = char;
+    char* allocate(std::ptrdiff_t n) { return static_cast<char*>(pool_alloc(size_t(n))); }
+    void deallocate(char* p, size_t) { pool_free(p); }
+};
+
+// Política de execução do Thrust com temporários do pool.
+inline auto exec() {
+    static TempAllocator alloc;
+    return thrust::cuda::par(alloc);
+}
+
+template <typename T, typename A>
+T* raw(thrust::device_vector<T, A>& v) {
     return thrust::raw_pointer_cast(v.data());
 }
-template <typename T>
-const T* raw(const thrust::device_vector<T>& v) {
+template <typename T, typename A>
+const T* raw(const thrust::device_vector<T, A>& v) {
     return thrust::raw_pointer_cast(v.data());
 }
 
@@ -73,8 +137,8 @@ struct MemTracker {
 
 // Base em CSR na GPU.
 struct DeviceCsr {
-    thrust::device_vector<int32_t> items;
-    thrust::device_vector<int32_t> offsets;
+    dvec<int32_t> items;
+    dvec<int32_t> offsets;
     int32_t n() const { return static_cast<int32_t>(offsets.size()) - 1; }
 };
 
@@ -85,7 +149,7 @@ enum class CountKernel { V1, V2 };
 
 struct Preprocessed {
     DeviceCsr db;                       // transações filtradas, em ranks, ordenadas
-    thrust::device_vector<int32_t> rank_support;
+    dvec<int32_t> rank_support;
     std::vector<int32_t> rank_to_id;    // cópia no host, para a saída
     std::vector<int32_t> h_support;     // suporte por id (cópia no host, para depuração)
     int32_t n_frequent = 0;
@@ -95,7 +159,7 @@ struct Preprocessed {
 DeviceCsr upload(const Csr& db, StageTimes& times);
 
 // Contagem de suporte por id (2.2 / 2.3). Retorna o vetor de suportes na GPU.
-thrust::device_vector<int32_t> count_support(const DeviceCsr& db, int32_t max_id, CountKernel kernel);
+dvec<int32_t> count_support(const DeviceCsr& db, int32_t max_id, CountKernel kernel);
 
 // Pré-processamento completo (2.2–2.7). Registra "contagem" e "preprocessamento".
 Preprocessed preprocess(const DeviceCsr& db, int32_t max_id, int32_t minsup, CountKernel kernel,
@@ -107,10 +171,10 @@ Csr download(const DeviceCsr& db);
 // Fase 3: FP-tree linearizada
 
 struct DeviceTree {
-    thrust::device_vector<int32_t> item, count, parent, depth;
-    thrust::device_vector<int32_t> header_nodes;    // ids de nó agrupados por item
-    thrust::device_vector<int32_t> header_offsets;  // n_items + 1
-    thrust::device_vector<int32_t> item_support;    // suporte total por item
+    dvec<int32_t> item, count, parent, depth;
+    dvec<int32_t> header_nodes;    // ids de nó agrupados por item
+    dvec<int32_t> header_offsets;  // n_items + 1
+    dvec<int32_t> item_support;    // suporte total por item
     int32_t n_nodes = 0;
     int32_t n_items = 0;
 };
@@ -130,7 +194,7 @@ struct BuildStats {
 // Registra as subetapas "construcao_sort", "construcao_lcp", "construcao_scan",
 // "construcao_nos", "construcao_pais", "construcao_contadores",
 // "construcao_cabecalho" e o total "construcao".
-DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weights, int32_t n_items,
+DeviceTree build_tree(DeviceCsr& db, const dvec<int32_t>& weights, int32_t n_items,
                       const BuildOptions& opt, StageTimes& times, BuildStats* stats = nullptr);
 
 // Copia os vetores da árvore para o host (depuração / validação).

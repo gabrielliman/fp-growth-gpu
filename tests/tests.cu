@@ -134,7 +134,7 @@ void check_weighted(const std::string& label, const Csr& pre, const std::vector<
     auto expected = dump_tree(build_tree(expanded, n_items));
     StageTimes times("test", label, 0);
     gpu::DeviceCsr d = gpu::upload(pre, times);
-    thrust::device_vector<int32_t> dw(w.begin(), w.end());
+    gpu::dvec<int32_t> dw(w.begin(), w.end());
     gpu::BuildOptions opt;
     opt.cross_check = true;
     gpu::BuildStats st;

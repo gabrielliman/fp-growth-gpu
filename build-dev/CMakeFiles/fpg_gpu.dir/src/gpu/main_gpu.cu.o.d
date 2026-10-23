@@ -292,7 +292,7 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/c++/13/ctime \
     /usr/include/c++/13/bits/parse_numbers.h \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/gpu/gpu.cuh \
-    /usr/include/thrust/device_vector.h \
+    /usr/include/thrust/device_allocator.h \
     /usr/include/thrust/detail/config.h \
     /usr/include/thrust/detail/config/config.h \
     /usr/include/cuda/__cccl_config \
@@ -343,48 +343,11 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/detail/config/namespace.h \
     /usr/include/thrust/version.h \
     /usr/include/cuda/version \
-    /usr/include/thrust/detail/vector_base.h \
-    /usr/include/thrust/detail/contiguous_storage.h \
-    /usr/include/thrust/detail/allocator/allocator_traits.h \
-    /usr/include/thrust/detail/memory_wrapper.h \
-    /usr/include/c++/13/memory \
-    /usr/include/c++/13/bits/stl_raw_storage_iter.h \
-    /usr/include/c++/13/bits/align.h \
-    /usr/include/c++/13/bits/unique_ptr.h \
-    /usr/include/c++/13/bits/shared_ptr.h \
-    /usr/include/c++/13/bits/shared_ptr_base.h \
-    /usr/include/c++/13/bits/allocated_ptr.h \
-    /usr/include/c++/13/ext/atomicity.h \
-    /usr/include/x86_64-linux-gnu/c++/13/bits/gthr.h \
-    /usr/include/x86_64-linux-gnu/c++/13/bits/gthr-default.h \
-    /usr/include/pthread.h \
-    /usr/include/sched.h \
-    /usr/include/x86_64-linux-gnu/bits/sched.h \
-    /usr/include/linux/sched/types.h \
-    /usr/include/linux/types.h \
-    /usr/include/x86_64-linux-gnu/asm/types.h \
-    /usr/include/asm-generic/types.h \
-    /usr/include/asm-generic/int-ll64.h \
-    /usr/include/x86_64-linux-gnu/asm/bitsperlong.h \
-    /usr/include/asm-generic/bitsperlong.h \
-    /usr/include/linux/posix_types.h \
-    /usr/include/linux/stddef.h \
-    /usr/include/x86_64-linux-gnu/asm/posix_types.h \
-    /usr/include/x86_64-linux-gnu/asm/posix_types_64.h \
-    /usr/include/asm-generic/posix_types.h \
-    /usr/include/x86_64-linux-gnu/bits/types/struct_sched_param.h \
-    /usr/include/x86_64-linux-gnu/bits/cpu-set.h \
-    /usr/include/x86_64-linux-gnu/bits/setjmp.h \
-    /usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h \
-    /usr/include/x86_64-linux-gnu/c++/13/bits/atomic_word.h \
-    /usr/include/x86_64-linux-gnu/sys/single_threaded.h \
-    /usr/include/c++/13/ext/concurrence.h \
-    /usr/include/c++/13/bits/shared_ptr_atomic.h \
-    /usr/include/c++/13/bits/atomic_base.h \
-    /usr/include/c++/13/bits/atomic_lockfree_defines.h \
-    /usr/include/c++/13/backward/auto_ptr.h \
-    /usr/include/c++/13/pstl/glue_memory_defs.h \
-    /usr/include/c++/13/pstl/execution_defs.h \
+    /usr/include/thrust/device_ptr.h \
+    /usr/include/thrust/memory.h \
+    /usr/include/thrust/detail/pointer.h \
+    /usr/include/thrust/detail/reference_forward_declaration.h \
+    /usr/include/thrust/detail/use_default.h \
     /usr/include/thrust/detail/type_traits.h \
     /usr/include/cuda/std/type_traits \
     /usr/include/cuda/std/detail/libcxx/include/type_traits \
@@ -529,9 +492,8 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/cuda/std/__type_traits/result_of.h \
     /usr/include/cuda/std/__type_traits/type_identity.h \
     /usr/include/cuda/std/__utility/convert_to_integral.h \
-    /usr/include/thrust/detail/type_traits/has_member_function.h \
-    /usr/include/thrust/detail/type_traits/has_nested_type.h \
     /usr/include/thrust/detail/type_traits/pointer_traits.h \
+    /usr/include/thrust/detail/type_traits/has_nested_type.h \
     /usr/include/thrust/detail/type_traits/is_metafunction_defined.h \
     /usr/include/thrust/iterator/iterator_traits.h \
     /usr/include/thrust/type_traits/void_t.h \
@@ -540,6 +502,30 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/c++/13/bits/streambuf_iterator.h \
     /usr/include/c++/13/streambuf \
     /usr/include/c++/13/bits/ios_base.h \
+    /usr/include/c++/13/ext/atomicity.h \
+    /usr/include/x86_64-linux-gnu/c++/13/bits/gthr.h \
+    /usr/include/x86_64-linux-gnu/c++/13/bits/gthr-default.h \
+    /usr/include/pthread.h \
+    /usr/include/sched.h \
+    /usr/include/x86_64-linux-gnu/bits/sched.h \
+    /usr/include/linux/sched/types.h \
+    /usr/include/linux/types.h \
+    /usr/include/x86_64-linux-gnu/asm/types.h \
+    /usr/include/asm-generic/types.h \
+    /usr/include/asm-generic/int-ll64.h \
+    /usr/include/x86_64-linux-gnu/asm/bitsperlong.h \
+    /usr/include/asm-generic/bitsperlong.h \
+    /usr/include/linux/posix_types.h \
+    /usr/include/linux/stddef.h \
+    /usr/include/x86_64-linux-gnu/asm/posix_types.h \
+    /usr/include/x86_64-linux-gnu/asm/posix_types_64.h \
+    /usr/include/asm-generic/posix_types.h \
+    /usr/include/x86_64-linux-gnu/bits/types/struct_sched_param.h \
+    /usr/include/x86_64-linux-gnu/bits/cpu-set.h \
+    /usr/include/x86_64-linux-gnu/bits/setjmp.h \
+    /usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h \
+    /usr/include/x86_64-linux-gnu/c++/13/bits/atomic_word.h \
+    /usr/include/x86_64-linux-gnu/sys/single_threaded.h \
     /usr/include/c++/13/bits/locale_classes.h \
     /usr/include/c++/13/bits/locale_classes.tcc \
     /usr/include/c++/13/system_error \
@@ -700,54 +686,12 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/iterator/iterator_categories.h \
     /usr/include/thrust/iterator/detail/iterator_category_with_system_and_traversal.h \
     /usr/include/thrust/iterator/detail/universal_categories.h \
-    /usr/include/thrust/detail/allocator/allocator_traits.inl \
-    /usr/include/thrust/detail/integer_traits.h \
-    /usr/include/thrust/detail/type_traits/is_call_possible.h \
-    /usr/include/thrust/iterator/detail/normal_iterator.h \
     /usr/include/thrust/iterator/iterator_adaptor.h \
-    /usr/include/thrust/detail/use_default.h \
     /usr/include/thrust/iterator/detail/iterator_adaptor_base.h \
     /usr/include/thrust/iterator/iterator_facade.h \
     /usr/include/thrust/iterator/detail/distance_from_result.h \
     /usr/include/thrust/iterator/detail/iterator_facade_category.h \
     /usr/include/thrust/iterator/detail/is_iterator_category.h \
-    /usr/include/thrust/type_traits/is_contiguous_iterator.h \
-    /usr/include/thrust/detail/raw_pointer_cast.h \
-    /usr/include/thrust/detail/contiguous_storage.inl \
-    /usr/include/thrust/detail/allocator/copy_construct_range.h \
-    /usr/include/thrust/detail/allocator/copy_construct_range.inl \
-    /usr/include/thrust/advance.h \
-    /usr/include/thrust/detail/advance.inl \
-    /usr/include/thrust/system/detail/generic/advance.h \
-    /usr/include/thrust/system/detail/generic/advance.inl \
-    /usr/include/thrust/detail/copy.h \
-    /usr/include/thrust/detail/copy.inl \
-    /usr/include/thrust/system/detail/adl/copy.h \
-    /usr/include/thrust/system/detail/sequential/copy.h \
-    /usr/include/thrust/system/detail/sequential/copy.inl \
-    /usr/include/thrust/system/detail/sequential/general_copy.h \
-    /usr/include/thrust/detail/raw_reference_cast.h \
-    /usr/include/thrust/detail/tuple_transform.h \
-    /usr/include/thrust/detail/tuple_meta_transform.h \
-    /usr/include/thrust/tuple.h \
-    /usr/include/thrust/type_traits/integer_sequence.h \
-    /usr/include/thrust/system/detail/sequential/trivial_copy.h \
-    /usr/include/c++/13/cstring \
-    /usr/include/thrust/type_traits/is_trivially_relocatable.h \
-    /usr/include/thrust/detail/static_assert.h \
-    /usr/include/thrust/system/cpp/detail/copy.h \
-    /usr/include/thrust/system/cuda/detail/copy.h \
-    /usr/include/thrust/system/cuda/detail/cdp_dispatch.h \
-    /usr/include/thrust/system/cuda/detail/cross_system.h \
-    /usr/include/thrust/system/cuda/detail/internal/copy_cross_system.h \
-    /usr/include/thrust/detail/temporary_array.h \
-    /usr/include/thrust/detail/allocator/no_throw_allocator.h \
-    /usr/include/thrust/detail/allocator/temporary_allocator.h \
-    /usr/include/thrust/detail/allocator/tagged_allocator.h \
-    /usr/include/thrust/detail/allocator/tagged_allocator.inl \
-    /usr/include/thrust/memory.h \
-    /usr/include/thrust/detail/pointer.h \
-    /usr/include/thrust/detail/reference_forward_declaration.h \
     /usr/include/c++/13/ostream \
     /usr/include/c++/13/ios \
     /usr/include/c++/13/bits/basic_ios.h \
@@ -761,34 +705,68 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/c++/13/bits/basic_ios.tcc \
     /usr/include/c++/13/bits/ostream.tcc \
     /usr/include/thrust/detail/pointer.inl \
+    /usr/include/thrust/detail/raw_pointer_cast.h \
+    /usr/include/thrust/detail/raw_reference_cast.h \
+    /usr/include/thrust/detail/tuple_transform.h \
+    /usr/include/thrust/detail/tuple_meta_transform.h \
+    /usr/include/thrust/tuple.h \
+    /usr/include/thrust/type_traits/integer_sequence.h \
     /usr/include/thrust/detail/reference.h \
     /usr/include/thrust/system/detail/adl/assign_value.h \
     /usr/include/thrust/system/detail/sequential/assign_value.h \
     /usr/include/thrust/system/cpp/detail/assign_value.h \
     /usr/include/thrust/system/cuda/detail/assign_value.h \
-    /usr/include/thrust/system/detail/adl/get_value.h \
-    /usr/include/thrust/system/detail/sequential/get_value.h \
-    /usr/include/thrust/system/cpp/detail/get_value.h \
-    /usr/include/thrust/system/cuda/detail/get_value.h \
-    /usr/include/thrust/system/detail/adl/iter_swap.h \
-    /usr/include/thrust/system/detail/sequential/iter_swap.h \
-    /usr/include/thrust/detail/swap.h \
-    /usr/include/thrust/system/cpp/detail/iter_swap.h \
-    /usr/include/thrust/system/cuda/detail/iter_swap.h \
-    /usr/include/thrust/swap.h \
-    /usr/include/thrust/detail/swap.inl \
-    /usr/include/thrust/detail/swap_ranges.inl \
-    /usr/include/thrust/system/detail/adl/swap_ranges.h \
-    /usr/include/thrust/system/detail/sequential/swap_ranges.h \
-    /usr/include/thrust/system/cpp/detail/swap_ranges.h \
-    /usr/include/thrust/system/cuda/detail/swap_ranges.h \
-    /usr/include/thrust/distance.h \
-    /usr/include/thrust/detail/distance.inl \
-    /usr/include/thrust/system/detail/generic/distance.h \
-    /usr/include/thrust/system/detail/generic/distance.inl \
-    /usr/include/thrust/system/cuda/detail/par_to_seq.h \
+    /usr/include/thrust/system/cuda/detail/copy.h \
+    /usr/include/thrust/advance.h \
+    /usr/include/thrust/detail/advance.inl \
+    /usr/include/thrust/system/detail/generic/advance.h \
+    /usr/include/thrust/system/detail/generic/advance.inl \
+    /usr/include/thrust/system/cuda/detail/cdp_dispatch.h \
+    /usr/include/thrust/system/cuda/detail/cross_system.h \
+    /usr/include/thrust/system/cuda/detail/internal/copy_cross_system.h \
+    /usr/include/thrust/detail/temporary_array.h \
+    /usr/include/thrust/detail/allocator/no_throw_allocator.h \
+    /usr/include/thrust/detail/allocator/temporary_allocator.h \
+    /usr/include/thrust/detail/allocator/allocator_traits.h \
+    /usr/include/thrust/detail/memory_wrapper.h \
+    /usr/include/c++/13/memory \
+    /usr/include/c++/13/bits/stl_raw_storage_iter.h \
+    /usr/include/c++/13/bits/align.h \
+    /usr/include/c++/13/bits/unique_ptr.h \
+    /usr/include/c++/13/bits/shared_ptr.h \
+    /usr/include/c++/13/bits/shared_ptr_base.h \
+    /usr/include/c++/13/bits/allocated_ptr.h \
+    /usr/include/c++/13/ext/concurrence.h \
+    /usr/include/c++/13/bits/shared_ptr_atomic.h \
+    /usr/include/c++/13/bits/atomic_base.h \
+    /usr/include/c++/13/bits/atomic_lockfree_defines.h \
+    /usr/include/c++/13/backward/auto_ptr.h \
+    /usr/include/c++/13/pstl/glue_memory_defs.h \
+    /usr/include/c++/13/pstl/execution_defs.h \
+    /usr/include/thrust/detail/type_traits/has_member_function.h \
+    /usr/include/thrust/detail/allocator/allocator_traits.inl \
+    /usr/include/thrust/detail/integer_traits.h \
+    /usr/include/thrust/detail/type_traits/is_call_possible.h \
+    /usr/include/thrust/detail/allocator/tagged_allocator.h \
+    /usr/include/thrust/detail/allocator/tagged_allocator.inl \
+    /usr/include/thrust/pair.h \
+    /usr/include/thrust/detail/allocator/temporary_allocator.inl \
+    /usr/include/thrust/detail/temporary_buffer.h \
+    /usr/include/thrust/detail/execute_with_allocator.h \
+    /usr/include/thrust/detail/integer_math.h \
+    /usr/include/thrust/system/detail/adl/temporary_buffer.h \
+    /usr/include/thrust/system/detail/sequential/temporary_buffer.h \
+    /usr/include/thrust/system/cuda/detail/temporary_buffer.h \
+    /usr/include/thrust/system/detail/generic/temporary_buffer.h \
+    /usr/include/thrust/system/detail/generic/tag.h \
+    /usr/include/thrust/system/detail/generic/temporary_buffer.inl \
+    /usr/include/thrust/detail/malloc_and_free.h \
+    /usr/include/thrust/detail/malloc_and_free_fwd.h \
+    /usr/include/thrust/system/detail/adl/malloc_and_free.h \
+    /usr/include/thrust/system/detail/sequential/malloc_and_free.h \
+    /usr/include/thrust/system/cpp/detail/malloc_and_free.h \
+    /usr/include/thrust/system/cuda/detail/malloc_and_free.h \
     /usr/include/thrust/detail/seq.h \
-    /usr/include/thrust/system/cuda/detail/par.h \
     /usr/include/thrust/system/cuda/detail/util.h \
     /usr/include/cub/detail/device_synchronize.cuh \
     /usr/include/cub/util_device.cuh \
@@ -825,13 +803,44 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/detail/functional/operators/compound_assignment_operators.h \
     /usr/include/thrust/detail/functional/operators/logical_operators.h \
     /usr/include/thrust/detail/functional/operators/relational_operators.h \
+    /usr/include/c++/13/cstring \
     /usr/include/thrust/system/detail/error_code.inl \
     /usr/include/thrust/system/detail/error_condition.inl \
     /usr/include/thrust/system/cuda/detail/error.inl \
     /usr/include/thrust/system_error.h \
     /usr/include/thrust/system/system_error.h \
     /usr/include/thrust/system/detail/system_error.inl \
-    /usr/include/thrust/system/cuda/detail/parallel_for.h \
+    /usr/include/thrust/system/detail/bad_alloc.h \
+    /usr/include/thrust/system/detail/generic/memory.h \
+    /usr/include/thrust/system/detail/generic/memory.inl \
+    /usr/include/thrust/detail/static_assert.h \
+    /usr/include/thrust/system/cuda/detail/terminate.h \
+    /usr/include/thrust/detail/contiguous_storage.h \
+    /usr/include/thrust/iterator/detail/normal_iterator.h \
+    /usr/include/thrust/type_traits/is_contiguous_iterator.h \
+    /usr/include/thrust/detail/contiguous_storage.inl \
+    /usr/include/thrust/detail/allocator/copy_construct_range.h \
+    /usr/include/thrust/detail/allocator/copy_construct_range.inl \
+    /usr/include/thrust/detail/copy.h \
+    /usr/include/thrust/detail/copy.inl \
+    /usr/include/thrust/system/detail/adl/copy.h \
+    /usr/include/thrust/system/detail/sequential/copy.h \
+    /usr/include/thrust/system/detail/sequential/copy.inl \
+    /usr/include/thrust/system/detail/sequential/general_copy.h \
+    /usr/include/thrust/system/detail/sequential/trivial_copy.h \
+    /usr/include/thrust/type_traits/is_trivially_relocatable.h \
+    /usr/include/thrust/system/cpp/detail/copy.h \
+    /usr/include/thrust/system/detail/generic/copy.h \
+    /usr/include/thrust/system/detail/generic/copy.inl \
+    /usr/include/thrust/detail/internal_functional.h \
+    /usr/include/thrust/iterator/detail/tuple_of_iterator_references.h \
+    /usr/include/thrust/for_each.h \
+    /usr/include/thrust/detail/for_each.inl \
+    /usr/include/thrust/system/detail/adl/for_each.h \
+    /usr/include/thrust/system/detail/sequential/for_each.h \
+    /usr/include/thrust/detail/function.h \
+    /usr/include/thrust/system/cpp/detail/for_each.h \
+    /usr/include/thrust/system/cuda/detail/for_each.h \
     /usr/include/cub/device/device_for.cuh \
     /usr/include/cub/detail/nvtx.cuh \
     /usr/include/cub/detail/nvtx3.hpp \
@@ -879,6 +888,10 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/cub/util_math.cuh \
     /usr/include/thrust/system/cuda/detail/core/triple_chevron_launch.h \
     /usr/include/thrust/system/cuda/detail/core/alignment.h \
+    /usr/include/thrust/distance.h \
+    /usr/include/thrust/detail/distance.inl \
+    /usr/include/thrust/system/detail/generic/distance.h \
+    /usr/include/thrust/system/detail/generic/distance.inl \
     /usr/include/thrust/system/cuda/detail/core/util.h \
     /usr/include/cub/block/block_load.cuh \
     /usr/include/cub/block/block_exchange.cuh \
@@ -898,60 +911,23 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/cub/warp/specializations/warp_scan_smem.cuh \
     /usr/include/cub/block/specializations/block_scan_warp_scans.cuh \
     /usr/include/cub/block/block_store.cuh \
-    /usr/include/thrust/system/cuda/detail/transform.h \
+    /usr/include/thrust/system/cuda/detail/parallel_for.h \
+    /usr/include/thrust/system/detail/generic/for_each.h \
     /usr/include/thrust/system/detail/generic/select_system.h \
     /usr/include/thrust/iterator/detail/minimum_system.h \
     /usr/include/thrust/detail/type_traits/minimum_type.h \
     /usr/include/thrust/system/detail/generic/select_system.inl \
     /usr/include/thrust/system/detail/generic/select_system_exists.h \
-    /usr/include/thrust/system/detail/generic/swap_ranges.h \
-    /usr/include/thrust/system/detail/generic/tag.h \
-    /usr/include/thrust/system/detail/generic/swap_ranges.inl \
-    /usr/include/thrust/detail/internal_functional.h \
-    /usr/include/thrust/iterator/detail/tuple_of_iterator_references.h \
-    /usr/include/thrust/pair.h \
-    /usr/include/thrust/for_each.h \
-    /usr/include/thrust/detail/for_each.inl \
-    /usr/include/thrust/system/detail/adl/for_each.h \
-    /usr/include/thrust/system/detail/sequential/for_each.h \
-    /usr/include/thrust/detail/function.h \
-    /usr/include/thrust/system/cpp/detail/for_each.h \
-    /usr/include/thrust/system/cuda/detail/for_each.h \
-    /usr/include/thrust/system/detail/generic/for_each.h \
     /usr/include/thrust/iterator/zip_iterator.h \
     /usr/include/thrust/iterator/detail/zip_iterator_base.h \
     /usr/include/thrust/iterator/detail/minimum_category.h \
     /usr/include/thrust/iterator/detail/zip_iterator.inl \
-    /usr/include/thrust/system/detail/generic/memory.h \
-    /usr/include/thrust/system/detail/generic/memory.inl \
-    /usr/include/thrust/detail/malloc_and_free_fwd.h \
-    /usr/include/thrust/system/detail/adl/malloc_and_free.h \
-    /usr/include/thrust/system/detail/sequential/malloc_and_free.h \
-    /usr/include/thrust/system/cpp/detail/malloc_and_free.h \
-    /usr/include/thrust/system/cuda/detail/malloc_and_free.h \
-    /usr/include/thrust/detail/malloc_and_free.h \
-    /usr/include/thrust/system/detail/bad_alloc.h \
-    /usr/include/thrust/detail/temporary_buffer.h \
-    /usr/include/thrust/detail/execute_with_allocator.h \
-    /usr/include/thrust/detail/integer_math.h \
-    /usr/include/thrust/system/detail/adl/temporary_buffer.h \
-    /usr/include/thrust/system/detail/sequential/temporary_buffer.h \
-    /usr/include/thrust/system/cuda/detail/temporary_buffer.h \
-    /usr/include/thrust/system/detail/generic/temporary_buffer.h \
-    /usr/include/thrust/system/detail/generic/temporary_buffer.inl \
-    /usr/include/thrust/detail/allocator/temporary_allocator.inl \
-    /usr/include/thrust/system/cuda/detail/terminate.h \
-    /usr/include/thrust/iterator/detail/tagged_iterator.h \
-    /usr/include/thrust/detail/temporary_array.inl \
-    /usr/include/thrust/system/cuda/detail/uninitialized_copy.h \
-    /usr/include/thrust/system/cuda/detail/internal/copy_device_to_device.h \
-    /usr/include/thrust/system/detail/generic/copy.h \
-    /usr/include/thrust/system/detail/generic/copy.inl \
     /usr/include/thrust/transform.h \
     /usr/include/thrust/detail/transform.inl \
     /usr/include/thrust/system/detail/adl/transform.h \
     /usr/include/thrust/system/detail/sequential/transform.h \
     /usr/include/thrust/system/cpp/detail/transform.h \
+    /usr/include/thrust/system/cuda/detail/transform.h \
     /usr/include/thrust/system/detail/generic/transform.h \
     /usr/include/thrust/system/detail/generic/transform.inl \
     /usr/include/thrust/detail/allocator/default_construct_range.h \
@@ -981,6 +957,50 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/detail/allocator/destroy_range.inl \
     /usr/include/thrust/detail/allocator/fill_construct_range.h \
     /usr/include/thrust/detail/allocator/fill_construct_range.inl \
+    /usr/include/thrust/detail/swap.h \
+    /usr/include/thrust/iterator/detail/tagged_iterator.h \
+    /usr/include/thrust/detail/temporary_array.inl \
+    /usr/include/thrust/system/cuda/detail/uninitialized_copy.h \
+    /usr/include/thrust/system/cuda/detail/internal/copy_device_to_device.h \
+    /usr/include/thrust/system/cuda/detail/par_to_seq.h \
+    /usr/include/thrust/system/cuda/detail/par.h \
+    /usr/include/thrust/system/detail/adl/get_value.h \
+    /usr/include/thrust/system/detail/sequential/get_value.h \
+    /usr/include/thrust/system/cpp/detail/get_value.h \
+    /usr/include/thrust/system/cuda/detail/get_value.h \
+    /usr/include/thrust/system/detail/adl/iter_swap.h \
+    /usr/include/thrust/system/detail/sequential/iter_swap.h \
+    /usr/include/thrust/system/cpp/detail/iter_swap.h \
+    /usr/include/thrust/system/cuda/detail/iter_swap.h \
+    /usr/include/thrust/swap.h \
+    /usr/include/thrust/detail/swap.inl \
+    /usr/include/thrust/detail/swap_ranges.inl \
+    /usr/include/thrust/system/detail/adl/swap_ranges.h \
+    /usr/include/thrust/system/detail/sequential/swap_ranges.h \
+    /usr/include/thrust/system/cpp/detail/swap_ranges.h \
+    /usr/include/thrust/system/cuda/detail/swap_ranges.h \
+    /usr/include/thrust/system/detail/generic/swap_ranges.h \
+    /usr/include/thrust/system/detail/generic/swap_ranges.inl \
+    /usr/include/thrust/detail/device_ptr.inl \
+    /usr/include/thrust/device_reference.h \
+    /usr/include/thrust/mr/allocator.h \
+    /usr/include/thrust/detail/config/memory_resource.h \
+    /usr/include/thrust/mr/polymorphic_adaptor.h \
+    /usr/include/thrust/mr/memory_resource.h \
+    /usr/include/c++/13/memory_resource \
+    /usr/include/c++/13/shared_mutex \
+    /usr/include/c++/13/bits/std_mutex.h \
+    /usr/include/thrust/mr/validator.h \
+    /usr/include/thrust/mr/device_memory_resource.h \
+    /usr/include/thrust/system/cuda/memory_resource.h \
+    /usr/include/thrust/mr/host_memory_resource.h \
+    /usr/include/thrust/system/cpp/memory_resource.h \
+    /usr/include/thrust/mr/fancy_pointer_resource.h \
+    /usr/include/thrust/mr/new.h \
+    /usr/include/thrust/system/cpp/pointer.h \
+    /usr/include/thrust/system/cuda/pointer.h \
+    /usr/include/thrust/device_vector.h \
+    /usr/include/thrust/detail/vector_base.h \
     /usr/include/thrust/iterator/reverse_iterator.h \
     /usr/include/thrust/iterator/detail/reverse_iterator_base.h \
     /usr/include/thrust/iterator/detail/reverse_iterator.inl \
@@ -1133,26 +1153,85 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/detail/numeric_traits.h \
     /usr/include/thrust/iterator/transform_iterator.h \
     /usr/include/thrust/iterator/detail/transform_iterator.inl \
-    /usr/include/thrust/device_allocator.h \
-    /usr/include/thrust/device_ptr.h \
-    /usr/include/thrust/detail/device_ptr.inl \
-    /usr/include/thrust/device_reference.h \
-    /usr/include/thrust/mr/allocator.h \
-    /usr/include/thrust/detail/config/memory_resource.h \
-    /usr/include/thrust/mr/polymorphic_adaptor.h \
-    /usr/include/thrust/mr/memory_resource.h \
-    /usr/include/c++/13/memory_resource \
-    /usr/include/c++/13/shared_mutex \
-    /usr/include/c++/13/bits/std_mutex.h \
-    /usr/include/thrust/mr/validator.h \
-    /usr/include/thrust/mr/device_memory_resource.h \
-    /usr/include/thrust/system/cuda/memory_resource.h \
-    /usr/include/thrust/mr/host_memory_resource.h \
-    /usr/include/thrust/system/cpp/memory_resource.h \
-    /usr/include/thrust/mr/fancy_pointer_resource.h \
-    /usr/include/thrust/mr/new.h \
-    /usr/include/thrust/system/cpp/pointer.h \
-    /usr/include/thrust/system/cuda/pointer.h \
+    /usr/include/thrust/execution_policy.h \
+    /usr/include/thrust/system/cpp/execution_policy.h \
+    /usr/include/thrust/system/cpp/detail/par.h \
+    /usr/include/thrust/system/cpp/detail/adjacent_difference.h \
+    /usr/include/thrust/system/detail/sequential/adjacent_difference.h \
+    /usr/include/thrust/system/cpp/detail/binary_search.h \
+    /usr/include/thrust/system/detail/sequential/binary_search.h \
+    /usr/include/thrust/system/cpp/detail/copy_if.h \
+    /usr/include/thrust/system/detail/sequential/copy_if.h \
+    /usr/include/thrust/system/cpp/detail/extrema.h \
+    /usr/include/thrust/system/detail/sequential/extrema.h \
+    /usr/include/thrust/system/cpp/detail/merge.h \
+    /usr/include/thrust/system/detail/sequential/merge.h \
+    /usr/include/thrust/system/detail/sequential/merge.inl \
+    /usr/include/thrust/system/cpp/detail/partition.h \
+    /usr/include/thrust/system/detail/sequential/partition.h \
+    /usr/include/thrust/system/cpp/detail/remove.h \
+    /usr/include/thrust/system/detail/sequential/remove.h \
+    /usr/include/thrust/system/cpp/detail/set_operations.h \
+    /usr/include/thrust/system/detail/sequential/set_operations.h \
+    /usr/include/thrust/system/cpp/detail/sort.h \
+    /usr/include/thrust/system/detail/sequential/sort.h \
+    /usr/include/thrust/system/detail/sequential/sort.inl \
+    /usr/include/thrust/reverse.h \
+    /usr/include/thrust/detail/reverse.inl \
+    /usr/include/thrust/system/detail/adl/reverse.h \
+    /usr/include/thrust/system/detail/sequential/reverse.h \
+    /usr/include/thrust/system/cuda/detail/reverse.h \
+    /usr/include/thrust/system/detail/generic/reverse.h \
+    /usr/include/thrust/system/detail/generic/reverse.inl \
+    /usr/include/thrust/system/detail/sequential/stable_merge_sort.h \
+    /usr/include/thrust/system/detail/sequential/stable_merge_sort.inl \
+    /usr/include/thrust/merge.h \
+    /usr/include/thrust/detail/merge.inl \
+    /usr/include/thrust/system/detail/adl/merge.h \
+    /usr/include/thrust/system/cuda/detail/merge.h \
+    /usr/include/thrust/extrema.h \
+    /usr/include/thrust/detail/extrema.inl \
+    /usr/include/thrust/system/detail/adl/extrema.h \
+    /usr/include/thrust/system/cuda/detail/extrema.h \
+    /usr/include/thrust/system/detail/generic/extrema.h \
+    /usr/include/thrust/system/detail/generic/extrema.inl \
+    /usr/include/thrust/detail/get_iterator_value.h \
+    /usr/include/thrust/transform_reduce.h \
+    /usr/include/thrust/detail/transform_reduce.inl \
+    /usr/include/thrust/system/detail/adl/transform_reduce.h \
+    /usr/include/thrust/system/detail/sequential/transform_reduce.h \
+    /usr/include/thrust/system/cuda/detail/transform_reduce.h \
+    /usr/include/thrust/system/detail/generic/transform_reduce.h \
+    /usr/include/thrust/system/detail/generic/transform_reduce.inl \
+    /usr/include/thrust/system/detail/generic/merge.h \
+    /usr/include/thrust/system/detail/generic/merge.inl \
+    /usr/include/thrust/system/detail/sequential/insertion_sort.h \
+    /usr/include/thrust/system/detail/sequential/copy_backward.h \
+    /usr/include/thrust/system/detail/sequential/stable_primitive_sort.h \
+    /usr/include/thrust/system/detail/sequential/stable_primitive_sort.inl \
+    /usr/include/thrust/system/detail/sequential/stable_radix_sort.h \
+    /usr/include/thrust/system/detail/sequential/stable_radix_sort.inl \
+    /usr/include/thrust/copy.h \
+    /usr/include/thrust/detail/copy_if.h \
+    /usr/include/thrust/detail/copy_if.inl \
+    /usr/include/thrust/system/detail/adl/copy_if.h \
+    /usr/include/thrust/system/detail/generic/copy_if.h \
+    /usr/include/thrust/system/detail/generic/copy_if.inl \
+    /usr/include/thrust/system/cuda/detail/copy_if.h \
+    /usr/include/cub/device/device_select.cuh \
+    /usr/include/cub/device/dispatch/dispatch_select_if.cuh \
+    /usr/include/cub/agent/agent_select_if.cuh \
+    /usr/include/cub/device/dispatch/tuning/tuning_select_if.cuh \
+    /usr/include/cub/util_vsmem.cuh \
+    /usr/include/cuda/discard_memory \
+    /usr/include/cub/device/dispatch/dispatch_unique_by_key.cuh \
+    /usr/include/cub/agent/agent_unique_by_key.cuh \
+    /usr/include/cub/device/dispatch/tuning/tuning_unique_by_key.cuh \
+    /usr/include/thrust/system/cpp/detail/unique.h \
+    /usr/include/thrust/system/detail/sequential/unique.h \
+    /usr/include/thrust/system/cpp/detail/unique_by_key.h \
+    /usr/include/thrust/system/detail/sequential/unique_by_key.h \
+    /usr/include/thrust/system/cuda/execution_policy.h \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/seq/fpgrowth_seq.hpp

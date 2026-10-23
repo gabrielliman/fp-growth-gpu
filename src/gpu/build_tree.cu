@@ -28,6 +28,19 @@ __device__ __forceinline__ int64_t grid_threads() { return int64_t(gridDim.x) * 
 
 int grid_for(int64_t n) { return static_cast<int>(std::max<int64_t>(1, std::min<int64_t>(div_up(n, kThreads), 1 << 20))); }
 
+// Até este número de transações a ordenação lexicográfica usa um único bloco.
+constexpr int32_t kSmallSort = 16384;
+constexpr int kSmallSortThreads = 1024;
+
+__global__ void __launch_bounds__(kSmallSortThreads)
+    small_sort_kernel(const int32_t* items, const int32_t* off, int32_t n, int32_t* order, int32_t* tmp) {
+    for (int32_t i = threadIdx.x; i < n; i += blockDim.x) order[i] = i;
+    __syncthreads();
+    int32_t* res = block_merge_sort(order, tmp, n, items, off);
+    if (res != order)
+        for (int32_t i = threadIdx.x; i < n; i += blockDim.x) order[i] = res[i];
+}
+
 struct PathLess {
     const int32_t* items;
     const int32_t* off;
@@ -102,7 +115,7 @@ struct MemProbe {
 
 }  // namespace
 
-DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weights, int32_t n_items,
+DeviceTree build_tree(DeviceCsr& db, const dvec<int32_t>& weights, int32_t n_items,
                       const BuildOptions& opt, StageTimes& times, BuildStats* stats) {
     DeviceTree tree;
     tree.n_items = n_items;
@@ -126,25 +139,33 @@ DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weigh
     GpuTimer t;
 
     // 3.1 Ordenação lexicográfica dos caminhos e reescrita do CSR.
-    thrust::device_vector<int32_t> order(n);
-    thrust::sequence(thrust::device, order.begin(), order.end());
-    thrust::sort(thrust::device, order.begin(), order.end(), PathLess{raw(db.items), raw(db.offsets)});
-    thrust::device_vector<int32_t> new_off(n + 1);
+    dvec<int32_t> order(n);
+    thrust::sequence(exec(), order.begin(), order.end());
+    if (n <= kSmallSort) {
+        // Poucas transações: um único bloco ordena, sem os lançamentos e
+        // temporários do merge sort do Thrust (~2 ms fixos).
+        dvec<int32_t> tmp(n);
+        small_sort_kernel<<<1, kSmallSortThreads>>>(raw(db.items), raw(db.offsets), n, raw(order), raw(tmp));
+        CUDA_CHECK_KERNEL();
+    } else {
+        thrust::sort(exec(), order.begin(), order.end(), PathLess{raw(db.items), raw(db.offsets)});
+    }
+    dvec<int32_t> new_off(n + 1);
     {
-        thrust::device_vector<int32_t> lens(n);
+        dvec<int32_t> lens(n);
         gather_lens_kernel<<<grid_for(n), kThreads>>>(raw(order), raw(db.offsets), n, raw(lens));
         CUDA_CHECK_KERNEL();
         new_off[0] = 0;
-        thrust::inclusive_scan(thrust::device, lens.begin(), lens.end(), new_off.begin() + 1);
+        thrust::inclusive_scan(exec(), lens.begin(), lens.end(), new_off.begin() + 1);
     }
-    thrust::device_vector<int32_t> new_items(db.items.size());
+    dvec<int32_t> new_items(db.items.size());
     permute_kernel<<<grid_for(n), kThreads>>>(raw(db.items), raw(db.offsets), raw(order), raw(new_off), n,
                                               raw(new_items));
     CUDA_CHECK_KERNEL();
-    thrust::device_vector<int32_t> w_sorted;
+    dvec<int32_t> w_sorted;
     if (weighted) {
         w_sorted.resize(n);
-        thrust::gather(thrust::device, order.begin(), order.end(), weights.begin(), w_sorted.begin());
+        thrust::gather(exec(), order.begin(), order.end(), weights.begin(), w_sorted.begin());
     }
     mem.sample();
     db.items.swap(new_items);
@@ -160,20 +181,20 @@ DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weigh
     stage("construcao_sort", t);
 
     // 3.2 LCP.
-    thrust::device_vector<int32_t> lcp(n), base(n + 1);
+    dvec<int32_t> lcp(n), base(n + 1);
     lcp_kernel<<<grid_for(n), kThreads>>>(items, off, n, raw(lcp), raw(base));
     CUDA_CHECK_KERNEL();
     stage("construcao_lcp", t);
 
     // 3.3 Nós novos: node_base = scan exclusivo; base[n] = N. Pesos: W = scan exclusivo.
-    thrust::exclusive_scan(thrust::device, base.begin(), base.end(), base.begin());
+    thrust::exclusive_scan(exec(), base.begin(), base.end(), base.begin());
     const int32_t N = base[n];
-    thrust::device_vector<int32_t> W;
+    dvec<int32_t> W;
     if (weighted) {
         W.resize(n + 1);
         W[n] = 0;  // valor neutro na última posição antes do scan
         thrust::copy(w_sorted.begin(), w_sorted.end(), W.begin());
-        thrust::exclusive_scan(thrust::device, W.begin(), W.end(), W.begin());
+        thrust::exclusive_scan(exec(), W.begin(), W.end(), W.begin());
     }
     tree.n_nodes = N;
     stage("construcao_scan", t);
@@ -183,7 +204,7 @@ DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weigh
     tree.depth.resize(N);
     tree.parent.resize(N);
     tree.count.resize(N);
-    thrust::device_vector<int32_t> node_tx(N);
+    dvec<int32_t> node_tx(N);
     write_nodes_kernel<<<grid_for(n), kThreads>>>(items, off, raw(lcp), raw(base), n, raw(tree.item), raw(tree.depth),
                                                   raw(node_tx));
     CUDA_CHECK_KERNEL();
@@ -191,7 +212,7 @@ DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weigh
 
     // Sparse table de mínimos sobre o LCP: log n passos paralelos.
     const int levels = sparse_levels(n);
-    thrust::device_vector<int32_t> st(int64_t(n) * levels);
+    dvec<int32_t> st(int64_t(n) * levels);
     thrust::copy(lcp.begin(), lcp.end(), st.begin());
     for (int j = 1; j < levels; ++j) {
         sparse_level_kernel<<<grid_for(n), kThreads>>>(raw(st), n, j);
@@ -213,20 +234,20 @@ DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weigh
 
     // 3.8 Tabela de cabeçalho.
     {
-        thrust::device_vector<int32_t> keys = tree.item;
+        dvec<int32_t> keys = tree.item;
         tree.header_nodes.resize(N);
-        thrust::sequence(thrust::device, tree.header_nodes.begin(), tree.header_nodes.end());
-        thrust::stable_sort_by_key(thrust::device, keys.begin(), keys.end(), tree.header_nodes.begin());
+        thrust::sequence(exec(), tree.header_nodes.begin(), tree.header_nodes.end());
+        thrust::stable_sort_by_key(exec(), keys.begin(), keys.end(), tree.header_nodes.begin());
         tree.header_offsets.resize(n_items + 1);
-        thrust::lower_bound(thrust::device, keys.begin(), keys.end(), thrust::counting_iterator<int32_t>(0),
+        thrust::lower_bound(exec(), keys.begin(), keys.end(), thrust::counting_iterator<int32_t>(0),
                             thrust::counting_iterator<int32_t>(n_items + 1), tree.header_offsets.begin());
-        thrust::device_vector<int32_t> cnt(N), ukeys(n_items), sums(n_items);
-        thrust::gather(thrust::device, tree.header_nodes.begin(), tree.header_nodes.end(), tree.count.begin(),
+        dvec<int32_t> cnt(N), ukeys(n_items), sums(n_items);
+        thrust::gather(exec(), tree.header_nodes.begin(), tree.header_nodes.end(), tree.count.begin(),
                        cnt.begin());
-        auto ends = thrust::reduce_by_key(thrust::device, keys.begin(), keys.end(), cnt.begin(), ukeys.begin(),
+        auto ends = thrust::reduce_by_key(exec(), keys.begin(), keys.end(), cnt.begin(), ukeys.begin(),
                                           sums.begin());
         tree.item_support.assign(n_items, 0);
-        thrust::scatter(thrust::device, sums.begin(), ends.second, ukeys.begin(), tree.item_support.begin());
+        thrust::scatter(exec(), sums.begin(), ends.second, ukeys.begin(), tree.item_support.begin());
         mem.sample();
     }
     stage("construcao_cabecalho", t);
@@ -235,15 +256,15 @@ DeviceTree build_tree(DeviceCsr& db, const thrust::device_vector<int32_t>& weigh
     // 3.7 Verificação cruzada dos contadores (fora da medição da construção).
     if (opt.cross_check) {
         const int64_t nnz = static_cast<int64_t>(db.items.size());
-        thrust::device_vector<int32_t> key(nnz), val(nnz), ukey(N), usum(N);
+        dvec<int32_t> key(nnz), val(nnz), ukey(N), usum(N);
         traversal_kernel<<<grid_for(n), kThreads>>>(raw(st), levels, off, raw(lcp), raw(base),
                                                     weighted ? raw(w_sorted) : nullptr, n, raw(key), raw(val));
         CUDA_CHECK_KERNEL();
-        thrust::sort_by_key(thrust::device, key.begin(), key.end(), val.begin());
-        auto ends = thrust::reduce_by_key(thrust::device, key.begin(), key.end(), val.begin(), ukey.begin(),
+        thrust::sort_by_key(exec(), key.begin(), key.end(), val.begin());
+        auto ends = thrust::reduce_by_key(exec(), key.begin(), key.end(), val.begin(), ukey.begin(),
                                           usum.begin());
         bool ok = (ends.first - ukey.begin()) == N &&
-                  thrust::equal(thrust::device, usum.begin(), usum.end(), tree.count.begin());
+                  thrust::equal(exec(), usum.begin(), usum.end(), tree.count.begin());
         if (stats) stats->counts_match = ok;
         mem.sample();
     }

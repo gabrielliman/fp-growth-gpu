@@ -1186,30 +1186,6 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/system/detail/generic/gather.h \
     /usr/include/thrust/system/detail/generic/gather.inl \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/gpu/gpu.cuh \
-    /usr/include/thrust/device_vector.h \
-    /usr/include/thrust/detail/vector_base.h \
-    /usr/include/thrust/detail/vector_base.inl \
-    /usr/include/thrust/detail/overlapped_copy.h \
-    /usr/include/thrust/equal.h \
-    /usr/include/thrust/detail/equal.inl \
-    /usr/include/thrust/system/detail/adl/equal.h \
-    /usr/include/thrust/system/detail/sequential/equal.h \
-    /usr/include/thrust/system/cuda/detail/equal.h \
-    /usr/include/thrust/system/cuda/detail/mismatch.h \
-    /usr/include/thrust/system/cuda/detail/find.h \
-    /usr/include/thrust/system/detail/generic/equal.h \
-    /usr/include/thrust/system/detail/generic/equal.inl \
-    /usr/include/thrust/mismatch.h \
-    /usr/include/thrust/detail/mismatch.inl \
-    /usr/include/thrust/system/detail/adl/mismatch.h \
-    /usr/include/thrust/system/detail/sequential/mismatch.h \
-    /usr/include/thrust/system/detail/generic/mismatch.h \
-    /usr/include/thrust/system/detail/generic/mismatch.inl \
-    /usr/include/thrust/find.h \
-    /usr/include/thrust/detail/find.inl \
-    /usr/include/thrust/system/detail/adl/find.h \
-    /usr/include/thrust/system/detail/generic/find.h \
-    /usr/include/thrust/system/detail/generic/find.inl \
     /usr/include/thrust/device_allocator.h \
     /usr/include/thrust/device_ptr.h \
     /usr/include/thrust/detail/device_ptr.inl \
@@ -1234,6 +1210,30 @@ CMakeFiles/fpg_gpu_lib.dir/src/gpu/mine.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/mr/new.h \
     /usr/include/thrust/system/cpp/pointer.h \
     /usr/include/thrust/system/cuda/pointer.h \
+    /usr/include/thrust/device_vector.h \
+    /usr/include/thrust/detail/vector_base.h \
+    /usr/include/thrust/detail/vector_base.inl \
+    /usr/include/thrust/detail/overlapped_copy.h \
+    /usr/include/thrust/equal.h \
+    /usr/include/thrust/detail/equal.inl \
+    /usr/include/thrust/system/detail/adl/equal.h \
+    /usr/include/thrust/system/detail/sequential/equal.h \
+    /usr/include/thrust/system/cuda/detail/equal.h \
+    /usr/include/thrust/system/cuda/detail/mismatch.h \
+    /usr/include/thrust/system/cuda/detail/find.h \
+    /usr/include/thrust/system/detail/generic/equal.h \
+    /usr/include/thrust/system/detail/generic/equal.inl \
+    /usr/include/thrust/mismatch.h \
+    /usr/include/thrust/detail/mismatch.inl \
+    /usr/include/thrust/system/detail/adl/mismatch.h \
+    /usr/include/thrust/system/detail/sequential/mismatch.h \
+    /usr/include/thrust/system/detail/generic/mismatch.h \
+    /usr/include/thrust/system/detail/generic/mismatch.inl \
+    /usr/include/thrust/find.h \
+    /usr/include/thrust/detail/find.inl \
+    /usr/include/thrust/system/detail/adl/find.h \
+    /usr/include/thrust/system/detail/generic/find.h \
+    /usr/include/thrust/system/detail/generic/find.inl \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/fimi.hpp \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp \

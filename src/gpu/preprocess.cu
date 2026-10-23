@@ -92,10 +92,10 @@ DeviceCsr upload(const Csr& db, StageTimes& times) {
     return d;
 }
 
-thrust::device_vector<int32_t> count_support(const DeviceCsr& db, int32_t max_id, CountKernel kernel) {
+dvec<int32_t> count_support(const DeviceCsr& db, int32_t max_id, CountKernel kernel) {
     const int32_t n_ids = max_id + 1;
     const int64_t nnz = static_cast<int64_t>(db.items.size());
-    thrust::device_vector<int32_t> support(n_ids, 0);
+    dvec<int32_t> support(n_ids, 0);
     if (nnz == 0) return support;
     if (kernel == CountKernel::V1) {
         count_v1_kernel<<<grid_for(nnz), kThreads>>>(raw(db.items), nnz, raw(support));
@@ -119,26 +119,26 @@ Preprocessed preprocess(const DeviceCsr& db, int32_t max_id, int32_t minsup, Cou
     const int64_t nnz = static_cast<int64_t>(db.items.size());
 
     GpuTimer t;
-    thrust::device_vector<int32_t> support = count_support(db, max_id, kernel);
+    dvec<int32_t> support = count_support(db, max_id, kernel);
     times.add("contagem", t.ms());
 
     t.start();
     // 2.4 Tabela de ranks: ids frequentes ordenados por (suporte desc, id asc).
-    thrust::device_vector<int32_t> ids(n_ids);
-    auto ids_end = thrust::copy_if(thrust::device, thrust::counting_iterator<int32_t>(0),
+    dvec<int32_t> ids(n_ids);
+    auto ids_end = thrust::copy_if(exec(), thrust::counting_iterator<int32_t>(0),
                                    thrust::counting_iterator<int32_t>(n_ids), support.begin(), ids.begin(),
                                    [minsup] __device__(int32_t s) { return s >= minsup; });
     ids.resize(ids_end - ids.begin());
     out.n_frequent = static_cast<int32_t>(ids.size());
-    thrust::sort(thrust::device, ids.begin(), ids.end(), SupportRankLess{raw(support)});
-    thrust::device_vector<int32_t> id_to_rank(n_ids, -1);
-    thrust::scatter(thrust::device, thrust::counting_iterator<int32_t>(0),
+    thrust::sort(exec(), ids.begin(), ids.end(), SupportRankLess{raw(support)});
+    dvec<int32_t> id_to_rank(n_ids, -1);
+    thrust::scatter(exec(), thrust::counting_iterator<int32_t>(0),
                     thrust::counting_iterator<int32_t>(out.n_frequent), ids.begin(), id_to_rank.begin());
     out.rank_support.resize(out.n_frequent);
-    thrust::gather(thrust::device, ids.begin(), ids.end(), support.begin(), out.rank_support.begin());
+    thrust::gather(exec(), ids.begin(), ids.end(), support.begin(), out.rank_support.begin());
 
     // 2.5 Filtragem e remapeamento.
-    thrust::device_vector<int32_t> mapped(nnz), flag(nnz), pos(nnz);
+    dvec<int32_t> mapped(nnz), flag(nnz), pos(nnz);
     if (nnz > 0) {
         filter_remap_kernel<<<div_up(nnz, kThreads), kThreads>>>(raw(db.items), nnz, raw(id_to_rank), raw(mapped),
                                                                   raw(flag));
@@ -146,30 +146,30 @@ Preprocessed preprocess(const DeviceCsr& db, int32_t max_id, int32_t minsup, Cou
     }
 
     // 2.6 Compactação: posição de cada item mantido e novo tamanho de cada transação.
-    thrust::exclusive_scan(thrust::device, flag.begin(), flag.end(), pos.begin());
-    thrust::device_vector<int32_t> new_len(n_tx);
+    thrust::exclusive_scan(exec(), flag.begin(), flag.end(), pos.begin());
+    dvec<int32_t> new_len(n_tx);
     {
         size_t bytes = 0;
         CUDA_CHECK(cub::DeviceSegmentedReduce::Sum(nullptr, bytes, raw(flag), raw(new_len), n_tx, raw(db.offsets),
                                                    raw(db.offsets) + 1));
-        thrust::device_vector<char> tmp(bytes);
+        dvec<char> tmp(bytes);
         CUDA_CHECK(cub::DeviceSegmentedReduce::Sum(raw(tmp), bytes, raw(flag), raw(new_len), n_tx, raw(db.offsets),
                                                    raw(db.offsets) + 1));
     }
     const int32_t kept = nnz ? pos.back() + flag.back() : 0;
-    thrust::device_vector<int32_t> filtered(kept);
+    dvec<int32_t> filtered(kept);
     if (nnz > 0) {
         scatter_flagged_kernel<<<div_up(nnz, kThreads), kThreads>>>(raw(mapped), raw(flag), raw(pos), nnz,
                                                                      raw(filtered));
         CUDA_CHECK_KERNEL();
     }
     // Descarta transações vazias: offsets = scan dos tamanhos não nulos.
-    thrust::device_vector<int32_t> lens(n_tx);
-    auto lens_end = thrust::copy_if(thrust::device, new_len.begin(), new_len.end(), lens.begin(), IsPositive{});
+    dvec<int32_t> lens(n_tx);
+    auto lens_end = thrust::copy_if(exec(), new_len.begin(), new_len.end(), lens.begin(), IsPositive{});
     const int32_t n_out = static_cast<int32_t>(lens_end - lens.begin());
     out.db.offsets.resize(n_out + 1);
     out.db.offsets[0] = 0;
-    thrust::inclusive_scan(thrust::device, lens.begin(), lens_end, out.db.offsets.begin() + 1);
+    thrust::inclusive_scan(exec(), lens.begin(), lens_end, out.db.offsets.begin() + 1);
 
     // 2.7 Ordena cada transação por rank.
     out.db.items.resize(kept);
@@ -177,7 +177,7 @@ Preprocessed preprocess(const DeviceCsr& db, int32_t max_id, int32_t minsup, Cou
         size_t bytes = 0;
         CUDA_CHECK(cub::DeviceSegmentedSort::SortKeys(nullptr, bytes, raw(filtered), raw(out.db.items), kept, n_out,
                                                       raw(out.db.offsets), raw(out.db.offsets) + 1));
-        thrust::device_vector<char> tmp(bytes);
+        dvec<char> tmp(bytes);
         CUDA_CHECK(cub::DeviceSegmentedSort::SortKeys(raw(tmp), bytes, raw(filtered), raw(out.db.items), kept, n_out,
                                                       raw(out.db.offsets), raw(out.db.offsets) + 1));
     }
