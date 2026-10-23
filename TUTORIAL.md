@@ -140,6 +140,11 @@ suporte mínimo como **fração**; a contagem absoluta é `ceil(minsup · n)`.
   `_sparse`, `_pais`, `_contadores`, `_cabecalho`), `mineracao` (e
   `mineracao_preparacao`, `_passada1`, `_passada2`), `transferencia_d2h`,
   `escrita` e `total`.
+- `inicializacao_gpu` (só nos binários de GPU): criação do contexto, carregamento
+  dos kernels e do memory pool. É medida à parte e **não entra no `total`**. Os
+  binários exportam `CUDA_MODULE_LOADING=EAGER` (a menos que você defina outro
+  valor), para que os kernels sejam carregados aqui e não no primeiro
+  lançamento, dentro das etapas.
 - **stderr**: resumo `chave=valor` (itens frequentes, nós da árvore, itemsets,
   tarefas, estouros, desbalanceamento, memória, barramento PCI).
 

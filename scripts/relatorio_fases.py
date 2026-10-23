@@ -266,6 +266,13 @@ def main(out_path):
     w("\nComparado ao conjunto reduzido, as saídas são de 10× a 1.000× menores (no máximo "
       f"{big(max(meta.loc[('seq', d, s), 'itemsets'] for d, s in configs))} itemsets) e várias árvores são "
       "pequenas: o regime em que custos fixos da GPU importam.\n")
+    init = raw[raw.etapa == "inicializacao_gpu"].tempo_ms if "etapa" in raw else []
+    if len(init):
+        w(f"**Inicialização da GPU.** Criação do contexto, carregamento dos kernels "
+          f"(`CUDA_MODULE_LOADING=EAGER`) e do memory pool custam {num(init.min(), 0)}–{num(init.max(), 0)} ms por "
+          "processo. São medidos à parte (`inicializacao_gpu`) e ficam **fora do total**, como custo único de "
+          "processo; um serviço que minera várias vezes os pagaria uma vez só. Com o carregamento preguiçoso "
+          "padrão do CUDA 12, ~3 ms desse custo caíam dentro das etapas, no primeiro lançamento de cada kernel.\n")
     w("**Corretude.** A saída é canônica (itens em ordem crescente, linhas ordenadas), então comparar duas "
       "saídas é um `cmp`.\n")
     w("- O sequencial é idêntico ao `fpgrowth` 6.21 de Christian Borgelt em 12 casos e às saídas calculadas "

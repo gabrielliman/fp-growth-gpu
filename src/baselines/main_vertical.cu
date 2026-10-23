@@ -10,6 +10,7 @@
 #include "common/args.hpp"
 #include "common/cuda_check.cuh"
 #include "common/fimi.hpp"
+#include "common/gpu_init.cuh"
 #include "common/timer.hpp"
 #include "seq/fpgrowth_seq.hpp"
 
@@ -31,8 +32,7 @@ int main(int argc, char** argv) try {
     const std::string name = args.get("name", dataset_name(path));
     const double minsup = args.get_double("minsup", 0.01);
     const int device = static_cast<int>(args.get_long("device", 0));
-    CUDA_CHECK(cudaSetDevice(device));
-    CUDA_CHECK(cudaFree(nullptr));  // contexto fora das medições
+    const double init_ms = init_gpu(device);  // contexto e módulos, fora do total
     char pci_bus[32] = {0};
     CUDA_CHECK(cudaDeviceGetPCIBusId(pci_bus, sizeof pci_bus, device));
 
@@ -41,6 +41,7 @@ int main(int argc, char** argv) try {
     const int32_t minsup_abs = minsup_count(minsup, db.n_transactions());
     StageTimes times(impl, name, minsup);
     times.add("leitura", t.ms());
+    times.add("inicializacao_gpu", init_ms);
 
     t.reset();
     auto support = count_support(db);

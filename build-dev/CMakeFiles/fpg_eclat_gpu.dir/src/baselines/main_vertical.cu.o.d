@@ -294,4 +294,5 @@ CMakeFiles/fpg_eclat_gpu.dir/src/baselines/main_vertical.cu.o : /mnt/scratch/nun
     /usr/include/c++/13/bits/stl_map.h \
     /usr/include/c++/13/bits/stl_multimap.h \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
+    /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/seq/fpgrowth_seq.hpp

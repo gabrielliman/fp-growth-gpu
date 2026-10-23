@@ -285,6 +285,8 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/stdint.h \
     /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
     /usr/include/x86_64-linux-gnu/bits/stdint-least.h \
+    /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/gpu_init.cuh \
+    /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/timer.hpp \
     /usr/include/c++/13/chrono \
     /usr/include/c++/13/bits/chrono.h \
@@ -1232,6 +1234,5 @@ CMakeFiles/fpg_gpu.dir/src/gpu/main_gpu.cu.o : /mnt/scratch/nunes/fpgrowth/fp-gr
     /usr/include/thrust/system/cpp/detail/unique_by_key.h \
     /usr/include/thrust/system/detail/sequential/unique_by_key.h \
     /usr/include/thrust/system/cuda/execution_policy.h \
-    /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/cuda_check.cuh \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/common/output.hpp \
     /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/src/seq/fpgrowth_seq.hpp

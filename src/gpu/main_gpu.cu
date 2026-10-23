@@ -9,6 +9,7 @@
 
 #include "common/args.hpp"
 #include "common/fimi.hpp"
+#include "common/gpu_init.cuh"
 #include "common/timer.hpp"
 #include "gpu/gpu.cuh"
 #include "seq/fpgrowth_seq.hpp"
@@ -48,13 +49,15 @@ int main(int argc, char** argv) try {
     const auto count_kernel = args.get("count", "v2") == "v1" ? gpu::CountKernel::V1 : gpu::CountKernel::V2;
 
     const int device = static_cast<int>(args.get_long("device", 0));
-    CUDA_CHECK(cudaSetDevice(device));
+    // Contexto, módulos e memory pool: custo único de processo, medido à parte
+    // (inicializacao_gpu, fora do total). O crescimento do pool continua medido
+    // nas etapas que usam a memória.
+    CpuTimer t_init;
+    init_gpu(device);
+    gpu::pool_free(gpu::pool_alloc(1));
+    const double init_ms = t_init.ms();
     char pci_bus[32] = {0};
     CUDA_CHECK(cudaDeviceGetPCIBusId(pci_bus, sizeof pci_bus, device));
-    CUDA_CHECK(cudaFree(nullptr));  // inicializa o contexto fora das medições
-    // Inicializa o memory pool (custo único de processo, como o contexto). O
-    // crescimento do pool continua medido nas etapas que usam a memória.
-    gpu::pool_free(gpu::pool_alloc(1));
     gpu::MemTracker::init();
 
     CpuTimer total, t;
@@ -64,6 +67,7 @@ int main(int argc, char** argv) try {
     for (int32_t x : db.items) max_id = std::max(max_id, x);
     StageTimes times(impl, name, minsup);
     times.add("leitura", t.ms());
+    times.add("inicializacao_gpu", init_ms);
 
     gpu::DeviceCsr d_db = gpu::upload(db, times);
     if (args.has("count-bench")) {
