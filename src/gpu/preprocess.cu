@@ -23,6 +23,9 @@ namespace {
 constexpr int kThreads = 256;
 // Itens por faixa no histograma em memória compartilhada (48 KB = 12 K contadores).
 constexpr int kSharedBins = 12 * 1024;
+// Medido na RTX 4090: kosarak (41 k ids, 4 faixas) v2 0,12 ms e v1 1,0 ms;
+// webdocs (5,3 M ids, 432 faixas) v2 621 ms e v1 12 ms.
+constexpr int kMaxSharedRanges = 8;
 
 // 2.2 Contagem v1: um atomicAdd global por ocorrência de item.
 __global__ void count_v1_kernel(const int32_t* __restrict__ items, int64_t nnz, int32_t* __restrict__ support) {
@@ -97,6 +100,8 @@ dvec<int32_t> count_support(const DeviceCsr& db, int32_t max_id, CountKernel ker
     const int64_t nnz = static_cast<int64_t>(db.items.size());
     dvec<int32_t> support(n_ids, 0);
     if (nnz == 0) return support;
+    if (kernel == CountKernel::Auto)
+        kernel = div_up(n_ids, kSharedBins) <= kMaxSharedRanges ? CountKernel::V2 : CountKernel::V1;
     if (kernel == CountKernel::V1) {
         count_v1_kernel<<<grid_for(nnz), kThreads>>>(raw(db.items), nnz, raw(support));
     } else {

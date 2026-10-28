@@ -145,7 +145,9 @@ struct DeviceCsr {
 // ---------------------------------------------------------------------------
 // Fase 2: contagem e pré-processamento
 
-enum class CountKernel { V1, V2 };
+// Auto: v2 quando os ids cabem em até kMaxSharedRanges faixas do histograma em
+// memória compartilhada, v1 acima disso (o v2 relê a base uma vez por faixa).
+enum class CountKernel { V1, V2, Auto };
 
 struct Preprocessed {
     DeviceCsr db;                       // transações filtradas, em ranks, ordenadas

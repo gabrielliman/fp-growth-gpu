@@ -49,7 +49,12 @@ int main(int argc, char** argv) try {
     const std::string name = args.get("name", dataset_name(path));
     const double minsup = args.get_double("minsup", 0.01);
     const bool debug = args.has("debug");
-    const auto count_kernel = args.get("count", "v2") == "v1" ? gpu::CountKernel::V1 : gpu::CountKernel::V2;
+    const std::string count_arg = args.get("count", "auto");
+    if (count_arg != "v1" && count_arg != "v2" && count_arg != "auto")
+        throw std::runtime_error("--count deve ser v1, v2 ou auto");
+    const auto count_kernel = count_arg == "v1"   ? gpu::CountKernel::V1
+                              : count_arg == "v2" ? gpu::CountKernel::V2
+                                                  : gpu::CountKernel::Auto;
 
     const int device = static_cast<int>(args.get_long("device", 0));
     // Contexto, módulos e memory pool: custo único de processo, medido à parte

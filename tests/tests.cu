@@ -323,6 +323,22 @@ int main(int argc, char** argv) {
         expect(summary_of_lines({"4 3 2 (3)", "1 (7)", "2 1 (5)"}) == b, "resumo: ordem nao importa");
     }
 
+    std::printf("[7] contagem v1, v2 e auto com muitos ids (varias faixas do histograma)\n");
+    for (int n_items : {1000, 12 * 1024 * 8, 12 * 1024 * 8 + 1, 300000}) {
+        Csr db = random_db(rng, 20000, n_items, 30, 2.0);
+        db.items.push_back(n_items);  // garante o maior id (e o número de faixas) pedido
+        db.offsets.push_back(int32_t(db.items.size()));
+        std::vector<int32_t> want = count_support(db);
+        StageTimes times("test", "contagem", 0);
+        gpu::DeviceCsr d = gpu::upload(db, times);
+        for (auto k : {gpu::CountKernel::V1, gpu::CountKernel::V2, gpu::CountKernel::Auto}) {
+            gpu::dvec<int32_t> got = gpu::count_support(d, n_items, k);
+            std::vector<int32_t> h(got.size());
+            thrust::copy(got.begin(), got.end(), h.begin());
+            expect(h == want, "contagem " + std::to_string(n_items) + " ids, kernel " + std::to_string(int(k)));
+        }
+    }
+
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }
