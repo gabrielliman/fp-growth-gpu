@@ -89,6 +89,7 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | 2.9 | escrita | ~~buffer único de texto~~ **feito** (`write_canonical`: buffer único, chave de 8 bytes, sem snprintf; 1,5–2× mais rápido, saída idêntica); falta a ordenação paralela | até ~12× na escrita (mudaria a escrita de todas as implementações) |
 | 2.10 | leitura | parsing paralelo nos 12 núcleos ou na GPU | leitura é a maior fase restante em kosarak e accidents |
 | 2.11 | H2D | memória *pinned* e cópia sobreposta à contagem | ~1–3 ms |
+| 2.12 | mineração | caminhos únicos em O(1) amortizado por itemset: percorrer as 2^L combinações em código Gray (ou em profundidade, reaproveitando o prefixo) em vez de refazer O(L) por máscara; no modo resumo, atualizar a soma dos hashes dos itens com um item por passo | kosarak 0,00075 sem saída: GPU 48,8 s contra 12,9 s do Borgelt (NOTES, 2026-10-28) |
 
 ## 3. Melhorias de método
 

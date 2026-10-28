@@ -115,12 +115,19 @@ def done_keys(path, ncols):
 
 
 def reference(ds, minsup):
-    """Hash da saída do sequencial, ou None se ele falhar (ex.: memória)."""
+    """(hash da saída de referência, status do sequencial). A referência é o
+    sequencial; se ele falhar (tempo ou memória), o OpenMP, cuja saída é
+    idêntica à do sequencial (validado byte a byte nas 48 configurações). Hash
+    None se os dois falharem."""
     t, kv, wall, digest, status = run_once(["fpg_seq"], ds, minsup)
+    if t is not None:
+        return digest, "ok"
+    print(f"  [referência] sequencial falhou em {ds} {minsup} ({status}): {digest}; tentando o OpenMP", flush=True)
+    t, kv, wall, d2, st2 = run_once(["fpg_omp"], ds, minsup)
     if t is None:
-        print(f"  [referência] sequencial falhou em {ds} {minsup} ({status}): {digest}", flush=True)
-        return None
-    return digest
+        print(f"  [referência] OpenMP também falhou ({st2}): {d2}", flush=True)
+        return None, status
+    return d2, status
 
 
 def cmd_main():
@@ -132,17 +139,24 @@ def cmd_main():
     for ds, sups in CONFIGS.items():
         for s in sups:
             ref = None
+            seq_status = "ok"
             for impl, icmd in IMPLS.items():
                 if (impl, ds, str(s)) in done:
                     continue
                 if ref is None:
-                    ref = reference(ds, s)
+                    ref, seq_status = reference(ds, s)
                     if ref is None:
                         # Sem referência não há como validar: registra e segue.
                         for i2 in IMPLS:
                             wruns.writerow([i2, ds, s, 0, 0, ""] + ["" for _ in META] + ["sem_referencia"])
                         fruns.flush()
                         break
+                if impl == "seq" and seq_status != "ok":
+                    # O sequencial já falhou como referência; não repete o mesmo timeout.
+                    wruns.writerow([impl, ds, s, 0, 0, ""] + ["" for _ in META] + [seq_status])
+                    fruns.flush()
+                    print(f"{impl:12s} {ds:11s} {s:<8g} {seq_status.upper()} (na referência)", flush=True)
+                    continue
                 for rep in range(REPS + 1):  # rep 0 = aquecimento, descartada
                     t, kv, wall, digest, status = run_once(icmd, ds, s)
                     if status == "ok" and not same_output(impl, digest, ref):
@@ -174,7 +188,7 @@ def cmd_grain():
             if (ds, str(s), str(g)) in done:
                 continue
             if ref is None:
-                ref = reference(ds, s)
+                ref = reference(ds, s)[0]
             for rep in range(REPS + 1):
                 t, kv, wall, digest, _ = run_once(["fpg_gpu", "--mine=dynamic"], ds, s, ["--grain", str(g)])
                 valid = int(t is not None and digest == ref)
@@ -200,7 +214,7 @@ def cmd_threads():
             if (ds, str(s), str(th)) in done:
                 continue
             if ref is None:
-                ref = reference(ds, s)
+                ref = reference(ds, s)[0]
             for rep in range(REPS + 1):
                 load = os.getloadavg()[0]
                 t, kv, wall, digest, _ = run_once(["fpg_omp"], ds, s, ["--threads", str(th)])
@@ -218,7 +232,7 @@ def cmd_threads():
 def cmd_blocks():
     os.makedirs(os.path.join(RESULTS_DIR, "blocks"), exist_ok=True)
     for ds, s in MID.items():
-        ref = reference(ds, s)
+        ref = reference(ds, s)[0]
         for impl in ["gpu_static", "gpu_dynamic"]:
             path = os.path.join(RESULTS_DIR, "blocks", f"{impl}_{ds}.csv")
             t, kv, wall, digest, _ = run_once(["fpg_gpu", "--mine=" + impl.split("_")[1]], ds, s,

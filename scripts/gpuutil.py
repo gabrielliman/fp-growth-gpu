@@ -151,14 +151,16 @@ THRESHOLD_SETS = {
     },
     # Modo só-mineração (--no-output, etapa 2.1): as configurações mais pesadas
     # do conjunto reduzido (comparáveis com as rodadas com saída) e kosarak
-    # abaixo de 0,0008, onde a saída não cabe na RAM do host.
+    # 0,00075 (596 M itemsets), onde a saída não cabe na RAM do host. Em 0,0007
+    # (6,7 bilhões de itemsets) a GPU leva ~8 min e o sequencial ~1,5 h por
+    # execução: fica fora do benchmark.
     "no_output": {
         "chess": [0.35],
         "mushroom": [0.01],
         "accidents": [0.1],
         "T10I4D100K": [0.00003],
         "retail": [0.00003],
-        "kosarak": [0.00085, 0.0008, 0.0007, 0.0006, 0.0005],
+        "kosarak": [0.00085, 0.0008, 0.00075],
     },
 }
 # Suporte intermediário (o segundo menor) usado nos experimentos de grain e de
@@ -169,7 +171,7 @@ MID_SETS = {
     "low": {"chess": 0.45, "mushroom": 0.03, "accidents": 0.2, "T10I4D100K": 0.0001, "retail": 0.0001,
             "kosarak": 0.001},
     "kosarak_ext": {"kosarak": 0.0008},
-    "no_output": {"kosarak": 0.0007},
+    "no_output": {"kosarak": 0.0008},
 }
 # Modo só-mineração: as implementações rodam com --no-output e a validade vem do
 # resumo da saída (contagem, soma dos suportes e hash), não do arquivo.

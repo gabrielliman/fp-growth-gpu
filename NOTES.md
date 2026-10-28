@@ -563,3 +563,43 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   saída (etapa 2.1, `--no-output`); (2) a forma canônica é um requisito nosso
   de validação, não do problema: a etapa 3.2 deve escrever numa ordem qualquer
   (como o Borgelt) e deixar a forma canônica e o hash para a validação.
+
+## 2026-10-28 — Etapa 2.1: modo só-mineração e o Borgelt
+
+- **Resumo da saída** (`src/common/summary.hpp`): contagem, soma dos suportes e
+  soma de um hash de 64 bits por itemset (ids originais combinados por soma,
+  tamanho e suporte). Não depende da ordem dos itemsets nem dos itens, então
+  cada thread/bloco acumula o seu e as somas se juntam no fim. Validado em 48
+  configurações reais (sequencial, OpenMP, GPU estática e dinâmica idênticos ao
+  resumo da saída canônica do sequencial) e na suíte (seção 6, 675 verificações).
+- **Armadilha 1, Borgelt sem arquivo de saída:** não enumera os itemsets. Com a
+  poda de extensões perfeitas, soma 2^k subconjuntos de uma vez (mushroom 0,01,
+  90 M itemsets, em 13 ms). Não se compara com o nosso `--no-output`, que
+  calcula o hash de cada itemset. O equivalente justo é escrever em
+  `/dev/null` (`fpg_borgelt --no-output`): formata cada itemset, sem disco. O
+  modo sem arquivo ficou como `--count-only` (`cpu_borgelt_contagem`).
+- **Armadilha 2, conjunto vazio:** com arquivo de saída o Borgelt às vezes
+  escreve o conjunto vazio (mushroom sim, kosarak não; `-m1` não muda). A
+  contagem do modo `/dev/null` vem agora de uma execução sem arquivo, fora do
+  tempo medido, com a diferença verificada (0 ou 1).
+- **Referência quando o sequencial não termina:** a referência passa a ser o
+  OpenMP (saída idêntica); o sequencial fica registrado como timeout, sem
+  repetir. Em kosarak 0,0007 nem o OpenMP termina em 10 min.
+- **kosarak 0,0007:** 6,7 bilhões de itemsets. A GPU dinâmica minera em 499 s
+  (sem estouros); o sequencial levaria ~1,5 h por execução (extrapolado de
+  0,0008). Fica fora do benchmark; 0,00075 (596 M itemsets) entra no lugar.
+- **Achado: com saídas enormes, a mineração do Borgelt é mais rápida que a da
+  GPU.** kosarak 0,00075: Borgelt em `/dev/null` 12,9 s, GPU dinâmica 48,8 s
+  (~12 M itemsets/s). Quase todos os itemsets saem de caminhos únicos: a GPU
+  gera cada combinação de um caminho de L itens refazendo O(L) trabalho por
+  itemset (máscara de bits), enquanto o Borgelt percorre os subconjuntos em
+  profundidade e reaproveita o prefixo, O(1) amortizado por itemset. Abre o
+  TODO 2.12 (enumeração de caminhos únicos em O(1) amortizado).
+- **Resultado final (rodada `no_output`, 8 configurações × 5 implementações, 5
+  repetições, todas válidas; `reports/relatorio_so_mineracao.md`).** Núcleo da
+  GPU dinâmica, média geométrica: 16× sobre o sequencial (8,2–46×), 3,0× sobre
+  o OpenMP (1,8–8,0×, nunca mais lenta) e 3,0× sobre o Borgelt (0,3–13×, mais
+  lenta só em kosarak 0,00075: 49,1 s contra 12,7 s). A GPU estática chega a
+  579 s nessa configuração (um bloco carrega o item mais pesado). Sem a saída,
+  a mineração da GPU cai pela metade ou mais em relação à mineração com saída
+  (mushroom 0,01: 68 contra 230 ms), e D2H + escrita custavam 4–37 s.
