@@ -2,6 +2,8 @@
 
 Lista do que falta, em ordem de prioridade. Cada item diz o estado atual, o que
 fazer e como verificar. Os comandos estão detalhados em [TUTORIAL.md](TUTORIAL.md).
+O plano das próximas etapas, com protocolo de testes e registro de cada
+mudança, está em [docs/plano_proximos_passos.md](docs/plano_proximos_passos.md).
 
 Legenda: **[exp]** experimento a rodar · **[bug]** correção · **[impl]**
 implementação nova · **[doc]** documentação · **[perf]** otimização.
