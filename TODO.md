@@ -68,7 +68,7 @@ implementação nova · **[doc]** documentação · **[perf]** otimização.
 ## 2. Otimizações identificadas (headroom)
 
 Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
-(seções 8.5, 9.5, 12 e 13).
+(seções 8.5, 9.5, 12, 13 e 14).
 
 | # | Fase | Melhoria | Ganho esperado |
 | --- | --- | --- | --- |

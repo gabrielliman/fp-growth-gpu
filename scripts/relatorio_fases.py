@@ -79,9 +79,9 @@ def rng(xs):
 def load():
     raw = pd.read_csv(os.path.join(RESULTS_DIR, "raw.csv"))
     runs = pd.read_csv(os.path.join(RESULTS_DIR, "runs.csv"))
-    # As implementações do FP-Growth nunca podem falhar; os baselines (Apriori e
-    # Eclat) podem estourar o tempo limite, mas nunca dar saída diferente.
-    fp = runs[runs.impl.isin(["seq", "gpu_static", "gpu_dynamic"])]
+    # As implementações do FP-Growth (nossas e as de CPU) nunca podem falhar; os
+    # baselines em GPU (Apriori e Eclat) podem estourar o tempo limite, mas nunca dar saída diferente.
+    fp = runs[runs.impl.isin(["seq", "gpu_static", "gpu_dynamic", "cpu_borgelt", "cpu_omp"])]
     assert (fp.valido == 1).all(), "execução inválida do FP-Growth"
     if "status" in runs:
         assert not runs.status.isin(["diferente", "erro"]).any(), "baseline com saída diferente ou erro"
@@ -174,7 +174,8 @@ def main(out_path):
                            "Fase 2 — Contagem de suporte", "Fase 3 — Pré-processamento",
                            "Transferência CPU → GPU", "Fase 4 — Construção da FP-tree", "Fase 5 — Mineração",
                            "Fase 6 — Retorno e escrita da saída", "Custo fixo fora das etapas medidas",
-                           "Comparação com Apriori e Eclat em GPU", "Comparação final: tudo junto", "O que falta e o ganho que ainda é possível",
+                           "Comparação com Apriori e Eclat em GPU", "Comparação com a CPU: Borgelt e OpenMP",
+                           "Comparação final: tudo junto", "O que falta e o ganho que ainda é possível",
                            "Comparação com o relatório de suportes reduzidos", "Reprodução"], 1):
         w(f"{i}. {t}")
     w("\n---\n")
@@ -334,7 +335,7 @@ def main(out_path):
       f"{num(rd['kosarak'], 0)} ms em kosarak.\n")
     w("**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. Com os suportes "
       f"padrão ela pesa bem mais que no conjunto reduzido: até {pct(max(share['leitura']))} do tempo sequencial "
-      "e uma fração ainda maior do tempo da GPU (seção 13). Opções futuras: parsing paralelo com os 12 núcleos "
+      "e uma fração ainda maior do tempo da GPU (seção 14). Opções futuras: parsing paralelo com os 12 núcleos "
       "(ganho ideal ~12×) ou parsing na GPU com um scan sobre os separadores.\n")
     w("---\n")
 
@@ -806,11 +807,89 @@ def main(out_path):
           + "; ".join(f"{BN[i]} vence em {len(v)}" for i, v in twins.items()) + ".\n")
         w("---\n")
 
-    # ------------------------------------------------- 12. comparação final
-    w("## 13. Comparação final: tudo junto\n")
+    # ------------------------------------------- 13. baselines de CPU
+    w("## 13. Comparação com a CPU: Borgelt e OpenMP\n")
+    cpu_impls = [i for i in ["cpu_borgelt", "cpu_omp"] if i in med.index.get_level_values(0)]
+    if not cpu_impls:
+        w("(Ainda sem medições de `cpu_borgelt` e `cpu_omp` neste conjunto: "
+          "`FPG_IMPLS=cpu_borgelt,cpu_omp $PY scripts/bench.py main`.)\n")
+    else:
+        CN = {"seq": "Sequencial", "cpu_borgelt": "Borgelt", "cpu_omp": "OpenMP", "gpu_dynamic": "GPU dinâmica"}
+        cpus = ["seq"] + cpu_impls
+        valid_cfg = [(d, s) for d, s in configs if all((i, d, s) in med.index for i in cpus)]
+        w("O speedup das seções anteriores é sobre o **nosso** sequencial, que usa 1 dos 24 threads da CPU. "
+          "Esta seção mede a GPU contra duas referências mais fortes:\n")
+        w("- **Borgelt** (`cpu_borgelt`): o `fpgrowth` de Christian Borgelt, versão 6.21, a implementação de CPU "
+          "de referência na área (`third_party/borgelt/`), compilado com as flags do autor mais "
+          "`-march=native`. Um patch só de medição troca o `clock()` por relógio de parede e imprime as fases "
+          "com resolução de 1 µs. O Borgelt escreve cada itemset durante a mineração e não ordena a saída, "
+          "então a fase de mineração e escrita dele não se separa, e a escrita dele faz menos trabalho que a "
+          "nossa, que ordena as linhas para a forma canônica (a saída é convertida para a forma canônica fora do "
+          "tempo medido, só para validar). Por isso a comparação com ele é pelo **tempo total**.")
+        w("- **OpenMP** (`cpu_omp`, `src/seq/main_omp.cpp`): o nosso sequencial com contagem, pré-processamento "
+          "e mineração em paralelo, com as 24 threads da CPU (Ryzen 9 7900, 12 núcleos físicos com SMT). A "
+          "mineração dá um item do cabeçalho por vez a cada thread, em ordem de custo estimado decrescente. "
+          "Leitura, construção e escrita são as do sequencial. A saída é idêntica, byte a byte.\n")
+
+        def T(i, d, s):
+            return M(i, d, s, "total") if (i, d, s) in med.index else np.nan
+        w("**Tempo total, ms** (mediana):\n")
+        w("| Dataset | minsup | " + " | ".join(CN[i] for i in cpus + ["gpu_dynamic"]) + " | "
+          + " | ".join(f"GPU vs. {CN[i]}" for i in cpus) + " |")
+        w("| --- | --- | " + " | ".join("---:" for _ in range(2 * len(cpus) + 1)) + " |")
+        for d, s in configs:
+            g = T("gpu_dynamic", d, s)
+            vals = [T(i, d, s) for i in cpus]
+            w(f"| {d} | {sup(s)} | " + " | ".join(num(x) for x in vals + [g]) + " | "
+              + " | ".join("—" if np.isnan(x) else sp(x / g) for x in vals) + " |")
+        tot_by = {i: [T(i, d, s) / T("gpu_dynamic", d, s) for d, s in valid_cfg] for i in cpus}
+        best_cpu = [min(cpus, key=lambda i: T(i, d, s)) for d, s in valid_cfg]
+        w("")
+        w("| Speedup do tempo total da GPU dinâmica sobre | mín. | mediano | máx. | média geométrica | GPU mais lenta em |")
+        w("| --- | ---: | ---: | ---: | ---: | ---: |")
+        for i in cpus:
+            a, b, c, gm = rng(tot_by[i])
+            w(f"| {CN[i]} | {sp(a)} | {sp(b)} | {sp(c)} | {sp(gm)} | {sum(x < 1 for x in tot_by[i])} de {len(valid_cfg)} |")
+        w("")
+        w("A CPU mais rápida em cada configuração: " + "; ".join(
+            f"{CN[i]} em {best_cpu.count(i)}" for i in cpus if best_cpu.count(i)) + ".\n")
+        if "cpu_omp" in cpu_impls:
+            w("**Núcleo (contagem → mineração), ms** (mediana), sequencial e OpenMP:\n")
+            w("| Dataset | minsup | Sequencial | OpenMP | GPU dinâmica | OpenMP vs. seq. | GPU vs. OpenMP |")
+            w("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
+            core_omp = []
+            for d, s in configs:
+                a, o, g = core("seq", d, s), core("cpu_omp", d, s), core("gpu_dynamic", d, s)
+                core_omp.append(o / g)
+                w(f"| {d} | {sup(s)} | {num(a)} | {num(o)} | {num(g)} | {sp(a / o)} | {sp(o / g)} |")
+            a, b, c, gm = rng(core_omp)
+            w(f"\nNo núcleo, a GPU dinâmica fica {sp(a)}–{sp(c)} em relação ao OpenMP (média geométrica {sp(gm)}); "
+              f"o OpenMP sozinho fica {sp(geo([core('seq', d, s) / core('cpu_omp', d, s) for d, s in configs]))} "
+              "mais rápido que o sequencial (média geométrica).\n")
+        tpath = os.path.join(RESULTS_DIR, "threads.csv")
+        if os.path.exists(tpath):
+            th = pd.read_csv(tpath)
+            th = th[th.valido == 1].groupby(["dataset", "minsup", "threads"]).median(numeric_only=True)
+            ts = sorted(th.index.get_level_values(2).unique())
+            w("**Escalabilidade do OpenMP** (mineração, suporte intermediário, speedup sobre 1 thread; "
+              "figura `fig_i_threads.png`):\n")
+            w("| Dataset | minsup | " + " | ".join(f"{t} thr." for t in ts) + " | carga média da máquina |")
+            w("| --- | --- | " + " | ".join("---:" for _ in ts) + " | ---: |")
+            for d in DATASETS:
+                if (d, MID[d], 1) not in th.index:
+                    continue
+                b1 = th.loc[(d, MID[d], 1), "mineracao_ms"]
+                w(f"| {d} | {sup(MID[d])} | " + " | ".join(
+                    sp(b1 / th.loc[(d, MID[d], t), "mineracao_ms"]) if (d, MID[d], t) in th.index else "—"
+                    for t in ts) + f" | {num(th.loc[(d, MID[d])].carga_1min.mean(), 1)} |")
+            w("")
+    w("---\n")
+
+    # ------------------------------------------------- 14. comparação final
+    w("## 14. Comparação final: tudo junto\n")
     w("**Versão final:** leitura (CPU) → H2D → contagem v2 → pré-processamento por primitivas → construção por "
       "ordenação + LCP + sparse table → mineração dinâmica (`grain` 64) → D2H → escrita (CPU).\n")
-    w("### 13.1 Speedup de cada fase e total, por configuração\n")
+    w("### 14.1 Speedup de cada fase e total, por configuração\n")
     w("Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pré-processamento + "
       "construção + mineração. \"Amdahl\" é o teto do speedup ponta a ponta se o núcleo levasse tempo zero: "
       "`T_seq / (T_leitura + T_escrita)`.\n")
@@ -822,7 +901,7 @@ def main(out_path):
           + f" | {num(core('seq', d, s))} → {num(core('gpu_dynamic', d, s))} | **{sp(core_sp[k])}** | "
           f"{sp(coretr_sp[k])} | {num(M('seq', d, s, 'total'))} → {num(M('gpu_dynamic', d, s, 'total'))} | "
           f"**{sp(tot_sp[k])}** | {sp(amdahl[k])} |")
-    w("\n### 13.2 Agregado\n")
+    w("\n### 14.2 Agregado\n")
     w("| Medida | Mín. | Mediana | Máx. | Média geométrica |")
     w("| --- | ---: | ---: | ---: | ---: |")
     for label, xs in [("Contagem", phase_sp["contagem"]), ("Pré-processamento", phase_sp["preprocessamento"]),
@@ -843,7 +922,7 @@ def main(out_path):
     nz = sum(hid["gpu_dynamic"]) / 1000
     w(f"Do total somado da GPU dinâmica, {num(nz, 2)} s ({pct(100 * nz / sums['gpu_dynamic'][1])}) ficam fora "
       "das etapas medidas.\n")
-    w("### 13.3 Onde o tempo está na versão final (suporte intermediário)\n")
+    w("### 14.3 Onde o tempo está na versão final (suporte intermediário)\n")
     w("| Dataset | Leitura | H2D | Núcleo (GPU) | D2H | Escrita | Fora das etapas | Total |")
     w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for d in DATASETS:
@@ -857,7 +936,7 @@ def main(out_path):
     w("---\n")
 
     # -------------------------------------------------------- 13. o que falta
-    w("## 14. O que falta e o ganho que ainda é possível\n")
+    w("## 15. O que falta e o ganho que ainda é possível\n")
     w("Em ordem de impacto esperado no tempo total, **com os suportes padrão**:\n")
     w("| # | Melhoria | Fase | Ganho esperado |")
     w("| --- | --- | --- | --- |")
@@ -875,7 +954,7 @@ def main(out_path):
     w("---\n")
 
     # ------------------------------------------------- 14. comparação conjuntos
-    w("## 15. Comparação com o relatório de suportes reduzidos\n")
+    w("## 16. Comparação com o relatório de suportes reduzidos\n")
     low_path = os.path.join(ROOT, "results", "low_support", "raw.csv")
     if not os.path.exists(low_path):
         w("**Pendente:** as medições do conjunto reduzido com a versão corrigida ainda não foram refeitas "
@@ -916,7 +995,7 @@ def main(out_path):
     w("---\n")
 
     # ------------------------------------------------------------ 15. reprod.
-    w("## 16. Reprodução\n")
+    w("## 17. Reprodução\n")
     w("```bash")
     w("cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j")
     w("./scripts/download_data.sh")

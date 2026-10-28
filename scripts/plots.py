@@ -15,6 +15,7 @@ from plotstyle import COLORS, LABELS, SERIES, setup
 DATASETS = ["chess", "mushroom", "accidents", "T10I4D100K", "retail", "kosarak"]
 IMPLS = ["seq", "gpu_static", "gpu_dynamic"]
 BASELINES = ["gpu_apriori", "gpu_eclat"]  # comparação com outros algoritmos em GPU
+CPU_BASELINES = ["cpu_borgelt", "cpu_omp"]  # comparação com CPU otimizada e multi-thread
 CORE = ["contagem", "preprocessamento", "construcao", "mineracao"]
 STAGES = ["leitura", "transferencia_h2d", "contagem", "preprocessamento", "construcao", "mineracao",
           "transferencia_d2h", "escrita"]
@@ -277,13 +278,74 @@ def fig_compare(med):
         save(fig, name)
 
 
-def tables(raw, runs, med, sd, blocks, grain):
+# (h) comparação com a CPU ----------------------------------------------------
+def fig_cpu(med):
+    impls = present(med, ["seq"] + CPU_BASELINES + ["gpu_dynamic"])
+    if not any(b in impls for b in CPU_BASELINES):
+        return
+    fig, axes = plt.subplots(2, 3, figsize=(12, 6.5))
+    for ax, d in zip(axes.flat, DATASETS):
+        sups = sorted(med.loc["seq"].loc[d].index)
+        for impl in impls:
+            ys = [med.loc[(impl, d, x), "total"] if (impl, d, x) in med.index else np.nan for x in sups]
+            ax.plot(sups, ys, marker="o", markersize=5, color=COLORS[impl], label=LABELS[impl])
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xticks(sups, [fmt_sup(v) for v in sups], rotation=30, ha="right")
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        plain_y(ax)
+        ax.invert_xaxis()
+        ax.set_title(d, loc="left")
+        ax.set_xlabel("suporte mínimo (fração, decrescente →)")
+        ax.set_ylabel("tempo (ms)")
+    axes[0, 0].legend(fontsize=8)
+    fig.suptitle("(h) Tempo total × suporte: GPU dinâmica × sequencial, Borgelt e OpenMP na CPU "
+                 "(mediana, eixos log)", x=0.01, ha="left", fontsize=11)
+    fig.tight_layout()
+    save(fig, "fig_h_comparacao_cpu.png")
+
+
+# (i) escalabilidade do OpenMP -----------------------------------------------
+def fig_threads():
+    path = os.path.join(RES, "threads.csv")
+    if not os.path.exists(path):
+        return None
+    th = pd.read_csv(path)
+    th = th[th.valido == 1].groupby(["dataset", "minsup", "threads"]).median(numeric_only=True).reset_index()
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    for ax, col, title in [(axes[0], "mineracao_ms", "mineração"), (axes[1], "total_ms", "total")]:
+        for k, d in enumerate(DATASETS):
+            sub = th[th.dataset == d].set_index("threads").sort_index()
+            if not len(sub) or 1 not in sub.index:
+                continue
+            ax.plot(sub.index, sub.loc[1, col] / sub[col], marker="o", markersize=5, color=SERIES[k], label=d)
+        ts = sorted(th.threads.unique())
+        ax.plot(ts, ts, color="#b5b4ad", linestyle="--", linewidth=1, label="ideal")
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log", base=2)
+        ax.set_xticks(ts, [str(t) for t in ts])
+        ax.set_yticks(ts, [str(t) for t in ts])
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.yaxis.set_minor_formatter(NullFormatter())
+        ax.axvline(12, color="#b5b4ad", linewidth=0.8)
+        ax.set_title(f"speedup da {title} sobre 1 thread", loc="left")
+        ax.set_xlabel("threads (12 núcleos físicos, 24 com SMT)")
+        ax.set_ylabel("speedup")
+    axes[0].legend(fontsize=8)
+    fig.suptitle("(i) Escalabilidade do FP-Growth OpenMP (suporte intermediário, mediana)", x=0.01, ha="left",
+                 fontsize=11)
+    fig.tight_layout()
+    save(fig, "fig_i_threads.png")
+    return th
+
+
+def tables(raw, runs, med, sd, blocks, grain, threads=None):
     out = []
     v = runs.groupby("impl").valido.agg(["sum", "count"])
     out.append("## Validade das medidas\n")
     st = runs.groupby(["impl", "status"]).size().unstack(fill_value=0) if "status" in runs else None
     out.append("| Implementação | válidas / total | timeouts | erros ou saída diferente |\n| --- | ---: | ---: | ---: |")
-    for impl in IMPLS + BASELINES:
+    for impl in IMPLS + CPU_BASELINES + BASELINES:
         if impl in v.index:
             to = int(st.loc[impl].get("timeout", 0)) if st is not None else 0
             bad = int(st.loc[impl].get("erro", 0) + st.loc[impl].get("diferente", 0)) if st is not None else 0
@@ -404,6 +466,44 @@ def tables(raw, runs, med, sd, blocks, grain):
         out.append("\n\"FP dinâmica / melhor baseline\" > 1 significa que o FP-Growth dinâmico é mais rápido que o "
                    "melhor entre Apriori e Eclat em GPU.")
 
+    cpu = present(med, CPU_BASELINES)
+    if cpu:
+        cpus = ["seq"] + cpu
+        out.append("\n## Comparação com a CPU: tempo total ponta a ponta, ms\n")
+        out.append("| Dataset | minsup | " + " | ".join(LABELS[i] for i in cpus + ["gpu_dynamic"]) + " | " +
+                   " | ".join(f"GPU sobre {LABELS[i]}" for i in cpus) + " |")
+        out.append("| --- | --- | " + " | ".join("---:" for _ in range(2 * len(cpus) + 1)) + " |")
+        for d in DATASETS:
+            for s in sorted(med.loc["seq"].loc[d].index, reverse=True):
+                g = float(med.loc[("gpu_dynamic", d, s), "total"]) if ("gpu_dynamic", d, s) in med.index else np.nan
+                vals = [float(med.loc[(i, d, s), "total"]) if (i, d, s) in med.index else np.nan for i in cpus]
+                out.append(f"| {d} | {fmt_sup(s)} | " + " | ".join(ms_fmt(x) for x in vals + [g]) + " | " +
+                           " | ".join("—" if np.isnan(x) or np.isnan(g) else xf(x / g) for x in vals) + " |")
+        if "cpu_omp" in cpu:
+            out.append("\n## Comparação com a CPU: núcleo (contagem → mineração), ms\n")
+            out.append("O Borgelt escreve a saída durante a mineração, então o núcleo dele não se separa; a "
+                       "comparação do núcleo é só com o sequencial e o OpenMP.\n")
+            out.append("| Dataset | minsup | Sequencial | OpenMP | GPU dinâmica | GPU sobre seq. | GPU sobre OpenMP |")
+            out.append("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
+            for d in DATASETS:
+                for s in sorted(med.loc["seq"].loc[d].index, reverse=True):
+                    a, o, g = (core_time(med, i, d, s) for i in ("seq", "cpu_omp", "gpu_dynamic"))
+                    out.append(f"| {d} | {fmt_sup(s)} | {ms_fmt(a)} | {ms_fmt(o)} | {ms_fmt(g)} | "
+                               f"{'—' if np.isnan(a / g) else xf(a / g)} | {'—' if np.isnan(o / g) else xf(o / g)} |")
+    if threads is not None and len(threads):
+        out.append("\n## Escalabilidade do OpenMP: mineração em ms (speedup sobre 1 thread)\n")
+        ts = sorted(threads.threads.unique())
+        out.append("| Dataset | minsup | " + " | ".join(f"{t} thr." for t in ts) + " |")
+        out.append("| --- | --- | " + " | ".join("---:" for _ in ts) + " |")
+        for d in DATASETS:
+            sub = threads[threads.dataset == d].set_index("threads")
+            if not len(sub) or 1 not in sub.index:
+                continue
+            base1 = sub.loc[1, "mineracao_ms"]
+            out.append(f"| {d} | {fmt_sup(MID[d])} | " + " | ".join(
+                f"{ms_fmt(sub.loc[t, 'mineracao_ms'])} ({xf(base1 / sub.loc[t, 'mineracao_ms'])})"
+                if t in sub.index else "—" for t in ts) + " |")
+
     if grain is not None:
         out.append("\n## Efeito do grain (6.4), mineração em ms (mediana ± desvio)\n")
         gs = sorted(grain.grain.unique())
@@ -436,7 +536,9 @@ def main():
     blocks = fig_blocks()
     grain = fig_grain(med)
     fig_compare(med)
-    tables(raw, runs, med, sd, blocks, grain)
+    fig_cpu(med)
+    threads = fig_threads()
+    tables(raw, runs, med, sd, blocks, grain, threads)
 
 
 if __name__ == "__main__":

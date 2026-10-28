@@ -65,6 +65,12 @@ FPTree build_tree(const Csr& pre, int32_t n_items);
 // 1.5 Mineração. Itens dos itemsets retornados estão em ranks.
 ItemsetList mine(const FPTree& tree, int32_t minsup);
 
+// Parte de mine() que cabe ao item y da árvore (usada pela versão OpenMP):
+// {y} e todas as suas extensões, acrescentados a out. Para uma árvore que não
+// é um caminho único, mine(tree) é a concatenação de mine_item(tree, y) para y
+// de n_items - 1 até 0. Não altera a árvore; pode rodar em paralelo.
+void mine_item(const FPTree& tree, int32_t y, int32_t minsup, ItemsetList& out);
+
 // Minera a partir de um sufixo X (ranks): todos os itemsets X ∪ Z, Z não vazio,
 // com Z formado por itens de rank menor que min(X). Usa a base projetada
 // {t ∩ [0, min X) : t ⊇ X}. Usado para processar tarefas que estouram a

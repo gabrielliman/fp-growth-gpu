@@ -1,1 +1,0 @@
-/usr/bin/g++-13 -O3 -Wl,--dependency-file=CMakeFiles/fpg_seq.dir/link.d CMakeFiles/fpg_seq.dir/src/seq/main_seq.cpp.o -o fpg_seq  libfpg_seq_lib.a libfpg_common.a

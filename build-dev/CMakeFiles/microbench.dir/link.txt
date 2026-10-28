@@ -1,1 +1,0 @@
-/usr/bin/g++-13 -O3 -Wl,--dependency-file=CMakeFiles/microbench.dir/link.d CMakeFiles/microbench.dir/tests/microbench.cu.o -o microbench   -L/usr/lib/x86_64-linux-gnu/stubs  libfpg_common.a /usr/lib/x86_64-linux-gnu/libcudart.so -ldl /usr/lib/x86_64-linux-gnu/librt.a -lcudadevrt -lcudart_static -lrt -lpthread -ldl

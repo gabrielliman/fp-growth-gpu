@@ -181,14 +181,17 @@ struct Miner {
             emit_single_path(t);
             return;
         }
-        for (int32_t y = t.n_items() - 1; y >= 0; --y) {
-            if (t.support_[y] < minsup) continue;
-            suffix.push_back(y);
-            out.add(suffix.data(), int(suffix.size()), t.support_[y]);
-            FPTree c = conditional(t, y);
-            mine_tree(c);
-            suffix.pop_back();
-        }
+        for (int32_t y = t.n_items() - 1; y >= 0; --y) mine_item(t, y);
+    }
+
+    // Itemset suffix ∪ {y} e todas as suas extensões (base condicional de y).
+    void mine_item(const FPTree& t, int32_t y) {
+        if (t.support_[y] < minsup) return;
+        suffix.push_back(y);
+        out.add(suffix.data(), int(suffix.size()), t.support_[y]);
+        FPTree c = conditional(t, y);
+        mine_tree(c);
+        suffix.pop_back();
     }
 };
 
@@ -199,6 +202,11 @@ ItemsetList mine(const FPTree& tree, int32_t minsup) {
     Miner m{minsup, out, {}, {}};
     m.mine_tree(tree);
     return out;
+}
+
+void mine_item(const FPTree& tree, int32_t y, int32_t minsup, ItemsetList& out) {
+    Miner m{minsup, out, {}, {}};
+    m.mine_item(tree, y);
 }
 
 ItemsetList mine_extensions(const Csr& pre, const std::vector<int32_t>& suffix, int32_t minsup) {

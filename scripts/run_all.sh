@@ -8,7 +8,8 @@
 #   STEPS          etapas a rodar, separadas por espaço (padrão: todas)
 #                  build data tests reference validate stress bench micro report
 #   PY             interpretador Python com pandas e matplotlib (padrão: python3)
-#   BORGELT        binário fpgrowth de C. Borgelt (etapa "reference"; pulada se ausente)
+#   BORGELT        binário fpgrowth de C. Borgelt (etapa "reference"; padrão
+#                  build/fpgrowth_borgelt, de scripts/build_borgelt.sh)
 #   REPS           medidas por configuração (padrão 5, mais 1 de aquecimento)
 #   FPG_MEM_LIMIT  limite de memória por processo (padrão 20G)
 #   FPG_GPU_BUS    barramento PCI da GPU usada em todas as medições
@@ -32,6 +33,7 @@ if has build; then
   echo "== build"
   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release > /dev/null
   cmake --build build -j
+  ./scripts/build_borgelt.sh build
 fi
 
 # A partir daqui tudo usa a GPU fixa (FPG_GPU_BUS).
@@ -48,11 +50,12 @@ if has tests; then
 fi
 
 if has reference; then
-  if [ -n "${BORGELT:-}" ] && [ -x "$BORGELT" ]; then
+  BORGELT=${BORGELT:-$ROOT/build/fpgrowth_borgelt}
+  if [ -x "$BORGELT" ]; then
     echo "== validação do sequencial contra Borgelt"
     ./scripts/check_reference.sh "$BORGELT"
   else
-    echo "== validação contra Borgelt pulada (defina BORGELT)"
+    echo "== validação contra Borgelt pulada ($BORGELT não existe)"
   fi
 fi
 

@@ -4,7 +4,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REF="${1:?informe o binário de referência}"
-TMP="$(mktemp -d)"
+# Temporários no disco (em /tmp, que costuma ser tmpfs, consumiriam RAM).
+mkdir -p "$ROOT/results/tmp"
+TMP="$(mktemp -d -p "$ROOT/results/tmp")"
 trap 'rm -rf "$TMP"' EXIT
 fail=0
 check() {  # dataset minsup

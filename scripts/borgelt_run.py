@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Roda o fpgrowth de Borgelt com a mesma interface dos nossos binários.
+
+uso: fpg_borgelt <arquivo.dat> --minsup <fração> [--out saida.txt] [--name dataset]
+
+Instalado em build/fpg_borgelt por scripts/build_borgelt.sh, ao lado de
+build/fpgrowth_borgelt e build/fpg_canon. Imprime no stdout as linhas
+impl,dataset,minsup,etapa,tempo_ms, a partir dos tempos que o próprio Borgelt
+mede (patch de build_borgelt.sh: relógio de parede, resolução de 1 µs):
+
+  leitura             "reading ..." (leitura e contagem dos itens)
+  preprocessamento    "filtering, sorting and recoding items" + "sorting and reducing transactions"
+  mineracao_escrita   "writing ...": o Borgelt escreve cada itemset durante a
+                      mineração, então as duas fases não se separam
+  total               soma das anteriores
+
+O suporte absoluto segue a nossa regra, ceil(minsup * n - 1e-9) com n contando
+as transações vazias. Depois do tempo medido, a saída é convertida para a forma
+canônica com fpg_canon, para que o benchmark compare o hash com o sequencial.
+"""
+import math
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PHASES = [("reading", "leitura"), ("filtering", "preprocessamento"), ("sorting and reducing", "preprocessamento"),
+          ("writing", "mineracao_escrita")]
+
+
+def n_transactions(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    n = data.count(b"\n")
+    if data and not data.endswith(b"\n") and data[data.rfind(b"\n") + 1:].strip():
+        n += 1
+    return n
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        print(__doc__, file=sys.stderr)
+        return 1
+    path = args[0]
+    opt = {args[i]: args[i + 1] for i in range(1, len(args) - 1, 2)}
+    minsup = float(opt.get("--minsup", "0.01"))
+    name = opt.get("--name", os.path.splitext(os.path.basename(path))[0])
+    out = opt.get("--out")
+    n = n_transactions(path)
+    abs_sup = max(1, math.ceil(minsup * n - 1e-9))
+
+    raw = out + ".borgelt" if out else None
+    cmd = [os.path.join(HERE, "fpgrowth_borgelt"), "-ts", f"-s-{abs_sup}", "-v (%a)", path] + ([raw] if raw else [])
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode != 0:
+        sys.stderr.write(p.stderr)
+        return p.returncode
+    times, n_sets = {}, None
+    for line in p.stderr.splitlines():
+        for key, stage in PHASES:
+            if line.startswith(key):
+                m = re.search(r"done \[([0-9.]+)s\]", line)
+                if not m:
+                    print(f"erro: fase sem tempo: {line}", file=sys.stderr)
+                    return 1
+                times[stage] = times.get(stage, 0.0) + float(m.group(1)) * 1e3
+                if key == "writing":
+                    n_sets = int(re.search(r"\[(\d+) set", line).group(1))
+    if len(times) != 3 or n_sets is None:
+        print("erro: fases do Borgelt não reconhecidas\n" + p.stderr, file=sys.stderr)
+        return 1
+    times["total"] = sum(times.values())
+
+    itemsets = n_sets
+    if raw:
+        c = subprocess.run([os.path.join(HERE, "fpg_canon"), raw, out], capture_output=True, text=True)
+        os.remove(raw)
+        if c.returncode != 0:
+            sys.stderr.write(c.stderr)
+            return c.returncode
+        itemsets = int(re.search(r"itemsets=(\d+)", c.stderr).group(1))
+    for stage, ms in times.items():
+        print(f"cpu_borgelt,{name},{minsup:g},{stage},{ms:.4f}")
+    print(f"[borgelt] {name} minsup={minsup:g} ({abs_sup}) itemsets={itemsets}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

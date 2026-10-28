@@ -1,1 +1,0 @@
-/usr/bin/g++-13 -O3 -Wl,--dependency-file=CMakeFiles/fpg_eclat_gpu.dir/link.d CMakeFiles/fpg_eclat_gpu.dir/src/baselines/main_vertical.cu.o -o fpg_eclat_gpu   -L/usr/lib/x86_64-linux-gnu/stubs  libfpg_vertical_lib.a libfpg_seq_lib.a /usr/lib/x86_64-linux-gnu/libcudart.so -ldl /usr/lib/x86_64-linux-gnu/librt.a libfpg_common.a -lcudadevrt -lcudart_static -lrt -lpthread -ldl

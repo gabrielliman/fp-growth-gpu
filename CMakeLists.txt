@@ -55,6 +55,15 @@ set_target_properties(fpg_gpu_lib PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
 add_executable(fpg_seq src/seq/main_seq.cpp)
 target_link_libraries(fpg_seq PRIVATE fpg_seq_lib)
 
+# Baseline multi-thread na CPU (OpenMP).
+find_package(OpenMP REQUIRED COMPONENTS CXX)
+add_executable(fpg_omp src/seq/main_omp.cpp)
+target_link_libraries(fpg_omp PRIVATE fpg_seq_lib OpenMP::OpenMP_CXX)
+
+# Conversor para a saída canônica (usado para validar o fpgrowth de Borgelt).
+add_executable(fpg_canon src/tools/canon_main.cpp)
+target_link_libraries(fpg_canon PRIVATE fpg_common)
+
 add_executable(fpg_gpu src/gpu/main_gpu.cu)
 target_link_libraries(fpg_gpu PRIVATE fpg_gpu_lib fpg_seq_lib)
 

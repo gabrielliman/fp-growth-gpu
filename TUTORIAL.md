@@ -101,6 +101,7 @@ for f in data/*.dat; do ./build/fpg_seq $f --stats; done
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
+./scripts/build_borgelt.sh build     # baseline de CPU de Borgelt (opcional)
 ```
 
 Alvos gerados em `build/`:
@@ -108,11 +109,14 @@ Alvos gerados em `build/`:
 | Binário | O que é |
 | --- | --- |
 | `fpg_seq` | FP-Growth sequencial em C++ |
+| `fpg_omp` | FP-Growth multi-thread na CPU (OpenMP), baseline justa para a GPU |
 | `fpg_gpu` | FP-Growth com contagem, pré-processamento, construção e mineração na GPU |
 | `fpg_apriori_gpu` | Apriori em GPU (estilo GPApriori) |
 | `fpg_eclat_gpu` | Eclat em GPU (estilo Frontier Expansion) |
 | `tests` | suíte de testes de corretude |
 | `microbench` | banda D2D, banda H2D e radix sort de referência |
+| `fpg_canon` | converte uma saída `itens (suporte)` em qualquer ordem para a forma canônica |
+| `fpgrowth_borgelt`, `fpg_borgelt` | `build_borgelt.sh`: fpgrowth de Borgelt 6.21 e o wrapper com a nossa interface |
 
 Para outro compilador host: `-DCMAKE_CUDA_HOST_COMPILER=/caminho/g++`. O build
 usa `-O3` e `-Wall -Wextra` e deve sair sem warnings.
@@ -187,6 +191,23 @@ Exemplo de verificação completa de uma configuração:
 
 Mesmo formato de saída e de CSV; as saídas são idênticas à do sequencial.
 
+### 4.5 Baselines de CPU: OpenMP e Borgelt
+
+```bash
+./build/fpg_omp data/kosarak.dat --minsup 0.001 --threads 24 --out omp.txt
+./build/fpg_borgelt data/kosarak.dat --minsup 0.001 --out borgelt.txt
+```
+
+- `fpg_omp`: mesmas etapas e mesma saída do `fpg_seq`, com contagem,
+  pré-processamento e mineração em paralelo. Sem `--threads`, usa
+  `OMP_NUM_THREADS` ou todas as threads.
+- `fpg_borgelt`: roda `build/fpgrowth_borgelt` com o suporte absoluto da nossa
+  regra e imprime as fases medidas pelo próprio Borgelt (`leitura`,
+  `preprocessamento`, `mineracao_escrita`, `total`). A saída é convertida para a
+  forma canônica com `fpg_canon` depois do tempo medido. O Borgelt original
+  (`third_party/borgelt/`) recebe só um patch de medição em `build_borgelt.sh`
+  (relógio de parede, resolução de 1 µs).
+
 ## 5. Testes e validação
 
 ### 5.1 Suíte de testes
@@ -212,7 +233,7 @@ use `FPG_BUILD_DIR=build-dev`.
 ### 5.3 Sequencial × Borgelt
 
 ```bash
-./scripts/check_reference.sh ../ref/fpgrowth/src/fpgrowth
+./scripts/build_borgelt.sh build && ./scripts/check_reference.sh build/fpgrowth_borgelt
 ```
 
 Compara 12 configurações (chess, mushroom, retail, T10I4D100K). Usa
@@ -274,7 +295,8 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | Comando | O que mede | Gera |
 | --- | --- | --- |
 | `$PY scripts/bench_build.py` | construção da árvore GPU × sequencial, com subetapas (`--no-mine`) | `build.csv` |
-| `$PY scripts/bench.py main` | as 3 implementações (`seq`, `gpu_static`, `gpu_dynamic`) em todas as configurações | `raw.csv`, `runs.csv` |
+| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe) em todas as configurações | `raw.csv`, `runs.csv` |
+| `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
 | `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 no suporte `MID` | `grain.csv` |
 | `$PY scripts/bench.py blocks` | instrumentação por bloco, estática e dinâmica, no `MID` | `blocks/*.csv` |
 | `./scripts/config_stats.sh` | itens frequentes, transações, itens pré-processados e nós por configuração | `results/micro/config_stats_<set>.csv` |
@@ -295,6 +317,7 @@ presentes em `runs.csv` são puladas. Para refazer do zero, apague os CSVs.
 | `raw.csv` | `impl,dataset,minsup,rep,etapa,tempo_ms,valido` (uma linha por etapa e execução) |
 | `runs.csv` | `impl,dataset,minsup,rep,valido,wall_s,pci,itemsets,nos,estouros,enfileiradas,tarefas,desbalanceamento,mem_construcao_MB,mem_mineracao_MB,mem_gpu_pico_MB,blocos` |
 | `grain.csv` | `dataset,minsup,grain,rep,valido,mineracao_ms,total_ms,enfileiradas,desbalanceamento` |
+| `threads.csv` | `dataset,minsup,threads,rep,valido,contagem_ms,preprocessamento_ms,construcao_ms,mineracao_ms,total_ms,carga_1min` |
 | `build.csv` | `dataset,minsup,rep,nos,mem_MB,seq_construcao_ms,` + subetapas da construção |
 | `blocks/<impl>_<dataset>.csv` | `mode,launch,block,slot,tasks,itemsets,cycles,busy_cycles,ms,busy_ms` |
 

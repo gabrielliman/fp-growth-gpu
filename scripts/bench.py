@@ -30,11 +30,16 @@ REPS = int(os.environ.get("REPS", "5"))
 GRAINS = [0, 16, 64, 256, 1024, 4096]
 IMPLS = {
     "seq": ["fpg_seq"],
+    "cpu_borgelt": ["fpg_borgelt"],       # baseline de CPU: fpgrowth de Borgelt (third_party/borgelt)
+    "cpu_omp": ["fpg_omp"],               # baseline de CPU multi-thread (OpenMP, todas as threads)
     "gpu_static": ["fpg_gpu", "--mine=static"],
     "gpu_dynamic": ["fpg_gpu", "--mine=dynamic"],
     "gpu_apriori": ["fpg_apriori_gpu"],   # baseline: Apriori em GPU (estilo GPApriori)
     "gpu_eclat": ["fpg_eclat_gpu"],       # baseline: Eclat em GPU (estilo Frontier Expansion)
 }
+# Binários que só usam a CPU (não esperam a GPU ficar livre).
+CPU_BINS = {"fpg_seq", "fpg_borgelt", "fpg_omp"}
+THREADS = [1, 2, 4, 8, 12, 24]
 # FPG_IMPLS=seq,gpu_dynamic,... restringe as implementações do "main".
 if os.environ.get("FPG_IMPLS"):
     IMPLS = {k: IMPLS[k] for k in os.environ["FPG_IMPLS"].split(",")}
@@ -62,7 +67,7 @@ def run_once(impl_cmd, ds, minsup, extra=()):
     cmd = [os.path.join(ROOT, "build", impl_cmd[0]), os.path.join(ROOT, "data", ds + ".dat"),
            "--minsup", str(minsup), "--out", out] + impl_cmd[1:] + list(extra)
     env = dict(os.environ)
-    if impl_cmd[0] != "fpg_seq":
+    if impl_cmd[0] not in CPU_BINS:
         env["CUDA_VISIBLE_DEVICES"] = wait_gpu()
     t0 = time.time()
     # O timeout fica dentro do cgroup, para matar o processo de fato.
@@ -169,6 +174,33 @@ def cmd_grain():
                       f"{'OK' if valid else 'INVALIDO'}", flush=True)
 
 
+def cmd_threads():
+    """Escalabilidade do fpg_omp com o número de threads, nas configurações MID."""
+    path = os.path.join(RESULTS_DIR, "threads.csv")
+    done = done_keys(path, 3)
+    f, w = open_csv(path, ["dataset", "minsup", "threads", "rep", "valido", "contagem_ms", "preprocessamento_ms",
+                           "construcao_ms", "mineracao_ms", "total_ms", "carga_1min"])
+    for ds, s in MID.items():
+        ref = None
+        for th in THREADS:
+            if (ds, str(s), str(th)) in done:
+                continue
+            if ref is None:
+                ref = reference(ds, s)
+            for rep in range(REPS + 1):
+                load = os.getloadavg()[0]
+                t, kv, wall, digest, _ = run_once(["fpg_omp"], ds, s, ["--threads", str(th)])
+                valid = int(t is not None and digest == ref)
+                if rep == 0:
+                    continue
+                t = t or {}
+                w.writerow([ds, s, th, rep, valid] + [t.get(e, "") for e in
+                           ("contagem", "preprocessamento", "construcao", "mineracao", "total")] + [f"{load:.2f}"])
+                f.flush()
+                print(f"threads {ds:11s} {s:<8g} t={th:<3d} rep={rep} mine={t.get('mineracao', float('nan')):9.2f} ms "
+                      f"{'OK' if valid else 'INVALIDO'}", flush=True)
+
+
 def cmd_blocks():
     os.makedirs(os.path.join(RESULTS_DIR, "blocks"), exist_ok=True)
     for ds, s in MID.items():
@@ -182,4 +214,4 @@ def cmd_blocks():
 
 
 if __name__ == "__main__":
-    {"main": cmd_main, "grain": cmd_grain, "blocks": cmd_blocks}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
+    {"main": cmd_main, "grain": cmd_grain, "blocks": cmd_blocks, "threads": cmd_threads}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
