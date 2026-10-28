@@ -4,7 +4,7 @@ Lista do que falta, em ordem de prioridade. Cada item diz o estado atual, o que
 fazer e como verificar. Os comandos estão detalhados em [TUTORIAL.md](TUTORIAL.md).
 
 Legenda: **[exp]** experimento a rodar · **[bug]** correção · **[impl]**
-implementação nova · **[doc]** documentação/artigo · **[perf]** otimização.
+implementação nova · **[doc]** documentação · **[perf]** otimização.
 
 ---
 
@@ -27,12 +27,11 @@ implementação nova · **[doc]** documentação/artigo · **[perf]** otimizaç�
   foi escrito à mão com os números anteriores à correção. Decidir se ele é
   atualizado ou substituído pelo gerado.
 
-### 1.2 [exp] Refazer o teste de estresse da dinâmica
+### 1.2 [exp] Refazer o teste de estresse da dinâmica — feito
 
-- **Estado:** `results/stress_dynamic.txt` (420 execuções, 0 problemas) é de
-  antes das mudanças de memória e da passada única. O critério de aceite da
-  Fase 5 pede o teste na versão final.
-- **Fazer:** `STEPS="stress" ./scripts/run_all.sh` (~20–30 min).
+- **Resultado:** `results/stress_dynamic.txt`, versão final (commit 34f1970,
+  com a saída ordenada na GPU): 420 execuções, 0 problemas (GPU x4, só
+  corretude).
 
 ### 1.3 [exp] kosarak sem o limite de 20 GB de RAM — rodado; limite é a RAM da saída
 
@@ -67,7 +66,7 @@ implementação nova · **[doc]** documentação/artigo · **[perf]** otimizaç�
 ## 2. Otimizações identificadas (headroom)
 
 Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
-(seções 8.5, 9.5, 12 e 13) e no artigo (seção "Headroom").
+(seções 8.5, 9.5, 12 e 13).
 
 | # | Fase | Melhoria | Ganho esperado |
 | --- | --- | --- | --- |
@@ -77,7 +76,7 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | 2.4 | mineração | investigar `grain` 64 em mushroom 0,1, que fica 6× pior que `grain` 16 | — |
 | 2.5 | construção | ordenação lexicográfica por radix híbrido (radix pelos primeiros ranks ou hash do prefixo + comparador nos empates) | construção até ~100–160× sobre o sequencial; deixa de perder em árvores pequenas |
 | 2.6 | construção | escrita dos nós coalescida (warp por transação longa ou expansão por scan) | essa subetapa usa 10 % da banda |
-| 2.7 | contagem, pré-proc., construção | ~~alocador com cache~~ **feito** (memory pool do CUDA); falta testar `CUDA_MODULE_LOADING=EAGER` (a contagem ainda oscila entre 0,03 e 0,8 ms, provavelmente pelo carregamento do módulo no primeiro lançamento) | até ~0,8 ms |
+| 2.7 | contagem, pré-proc., construção | ~~alocador com cache~~ **feito** (memory pool do CUDA); ~~carregamento dos módulos~~ **feito** (`CUDA_MODULE_LOADING=EAGER` em `init_gpu`, medido em `inicializacao_gpu`, fora do total) | — |
 | 2.8 | saída | ~~montar o CSR de itemsets em bloco~~ **feito**: a saída é compactada na GPU (scan + gather) e copiada direto para o `ItemsetList` | — |
 | 2.9 | escrita | ~~buffer único de texto~~ **feito** (`write_canonical`: buffer único, chave de 8 bytes, sem snprintf; 1,5–2× mais rápido, saída idêntica); falta a ordenação paralela | até ~12× na escrita (mudaria a escrita de todas as implementações) |
 | 2.10 | leitura | parsing paralelo nos 12 núcleos ou na GPU | leitura é a maior fase restante em kosarak e accidents |
