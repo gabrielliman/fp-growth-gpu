@@ -89,7 +89,29 @@ Nos exemplos abaixo, `PY` é esse interpretador: `PY=$PWD/../.venv/bin/python3`.
 Baixa chess, mushroom, retail, T10I4D100K, kosarak e accidents para `data/`.
 O site FIMI original está fora do ar; o script usa o espelho da Wayback
 Machine (kosarak e accidents vêm como `.gz`, porque o `.dat` do espelho vem
-truncado). Para conferir as estatísticas:
+truncado). Também baixa o webdocs (1,7 M transações, 1,4 GB descompactado),
+usado só no conjunto `large`.
+
+Bases grandes do conjunto `large` (etapa 2.2 do plano; não vão para o git):
+
+```bash
+./scripts/build_ibmgen.sh            # gerador IBM Quest -> data/T10I4D10M.dat e data/T40I10D1M.dat
+for k in 2 4 8; do $PY scripts/replicate.py data/kosarak.dat $k data/kosarak_x$k.dat; done
+```
+
+O gerador IBM Quest (versão de M. Zaki) não tem licença declarada, então o
+script o baixa num commit fixo para `build/ibmgen_src` e compila lá. A semente
+é fixa: rodar de novo gera bytes idênticos. As bases replicadas têm um teste
+de corretude barato: no mesmo suporte relativo, os itemsets são os mesmos e os
+suportes ficam multiplicados por k:
+
+```bash
+./build/fpg_seq data/kosarak.dat    --minsup 0.002 --out results/tmp/k1.txt
+./build/fpg_seq data/kosarak_x4.dat --minsup 0.002 --out results/tmp/k4.txt
+$PY scripts/check_replicated.py results/tmp/k1.txt results/tmp/k4.txt 4   # OK 39464 itemsets, suportes x4
+```
+
+Para conferir as estatísticas:
 
 ```bash
 for f in data/*.dat; do ./build/fpg_seq $f --stats; done
@@ -164,7 +186,7 @@ cmp seq.txt gpu.txt && echo idênticas
 | --- | --- |
 | `--mine=static\|dynamic` | mineração estática (um bloco por item) ou dinâmica (fila global); padrão `static` |
 | `--grain N` | na dinâmica, árvores condicionais com base ≥ N itens vão para a fila (padrão 64) |
-| `--count=v1\|v2` | contagem com atômicos globais (v1) ou histograma em memória compartilhada (v2, padrão) |
+| `--count=v1\|v2\|auto` | contagem com atômicos globais (v1), histograma em memória compartilhada (v2) ou automático (padrão: v2 se os ids cabem em até 8 faixas de 12 k, v1 acima disso; no webdocs, com 5,3 M ids, o v2 relê a base 432 vezes e leva 621 ms contra 12 ms do v1) |
 | `--debug` | compara suportes, CSR, árvore e itemsets com o sequencial e imprime OK/FALHOU |
 | `--dump-tree f` | FP-tree global no mesmo formato do sequencial |
 | `--no-mine` | para após a construção |
@@ -235,7 +257,7 @@ cuja saída não cabe na RAM (kosarak abaixo de 0,0008).
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 596 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros
+./build/tests                 # 687 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```
@@ -304,7 +326,8 @@ Definidos em `scripts/gpuutil.py` e escolhidos por `FPG_SET`:
 | --- | --- | --- |
 | `common` (padrão) | os mais usados na literatura FIMI: chess 0,8–0,5; mushroom 0,3–0,05; accidents 0,8–0,3; T10I4D100K, retail, kosarak 0,01–0,001 | `results/` |
 | `low` | reduzidos, para o sequencial levar de 0,16 s a ~50 s | `results/low_support/` |
-| `no_output` | só mineração (`--no-output`): as configurações mais pesadas do `low` e kosarak de 0,00085 a 0,0005 | `results/no_output/` |
+| `no_output` | só mineração (`--no-output`): as configurações mais pesadas do `low` e kosarak 0,00085, 0,0008 e 0,00075 | `results/no_output/` |
+| `large` | bases grandes (etapa 2.2): webdocs 0,2–0,08; T10I4D10M 0,001–0,0001; T40I10D1M 0,01–0,0025; kosarak ×1, ×2, ×4 e ×8 em 0,002, 0,001 e 0,00085 | `results/large/` |
 
 `MID` (no mesmo arquivo) é o suporte intermediário usado nos experimentos de
 grain e de blocos.
@@ -318,7 +341,7 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | Comando | O que mede | Gera |
 | --- | --- | --- |
 | `$PY scripts/bench_build.py` | construção da árvore GPU × sequencial, com subetapas (`--no-mine`) | `build.csv` |
-| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe) em todas as configurações | `raw.csv`, `runs.csv` |
+| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório, para o "depois" de uma mudança) em todas as configurações | `raw.csv`, `runs.csv` |
 | `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
 | `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 no suporte `MID` | `grain.csv` |
 | `$PY scripts/bench.py blocks` | instrumentação por bloco, estática e dinâmica, no `MID` | `blocks/*.csv` |

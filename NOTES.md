@@ -603,3 +603,45 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   579 s nessa configuração (um bloco carrega o item mais pesado). Sem a saída,
   a mineração da GPU cai pela metade ou mais em relação à mineração com saída
   (mushroom 0,01: 68 contra 230 ms), e D2H + escrita custavam 4–37 s.
+
+## 2026-10-28 — Etapa 2.2: bases grandes
+
+- **Bases:** webdocs (FIMI, 1,69 M transações, 5,3 M ids, 1,4 GB; só existe o
+  `.gz` no espelho), T10I4D10M e T40I10D1M do gerador IBM Quest (versão de M.
+  Zaki, commit fixo, baixado e compilado por `scripts/build_ibmgen.sh`; sem
+  licença e com rotinas do Numerical Recipes, por isso fora do git; semente
+  fixa, bytes idênticos a cada geração, tamanho médio 10,13 contra 10,10 do
+  T10I4D100K do FIMI) e kosarak ×2, ×4 e ×8 (`scripts/replicate.py`).
+- **Corretude:** `--debug` OK em todas as etapas nas bases novas; kosarak_x4 dá
+  os mesmos 39.464 itemsets do kosarak com suportes ×4; 147 de 147
+  combinações (implementação, configuração) válidas no benchmark.
+- **Bug de desempenho achado: contagem v2 com muitos ids.** O histograma em
+  memória compartilhada divide os ids em faixas de 12 k e cada faixa relê a
+  base inteira: no webdocs são 432 releituras, 623 ms contra 12 ms do v1 (e
+  195 ms do sequencial). Novo `--count=auto` (padrão): v2 com até 8 faixas, v1
+  acima. Efeito medido (antes em `results/pre_count_auto/`): contagem 50× mais
+  rápida no webdocs, núcleo da dinâmica 2,9× (0,2), 1,16× (0,1) e 1,07×
+  (0,08); nenhuma outra base muda (todas têm menos de 98 k ids). Teste novo na
+  seção 7 da suíte (687 verificações).
+- **A hipótese do plano não se confirmou: o speedup não cresce com o tamanho.**
+  No kosarak ×k cada etapa da GPU cresce ~linearmente, como no sequencial
+  (pré-processamento ~30×, construção de 49–76× para 32–53×, núcleo ~30× em 0,002,
+  quase plano de ×1 a ×8). A GPU já está em regime de banda no ×1; o custo
+  fixo que sobra é pequeno. O total cai de 4,2× para 2,5× (0,002) porque a
+  leitura (CPU, uma thread) cresce 8× e chega a 88–94 % do total da GPU.
+  Detalhe importante: as réplicas têm a **mesma FP-tree** (contadores ×k), então
+  a mineração e a escrita não mudam com k; a curva mede só leitura → construção.
+  Consequência: a leitura (etapa 3.1) é o gargalo ponta a ponta nas bases grandes.
+- **Speedups nas bases grandes (núcleo, GPU dinâmica):** 30× sobre o
+  sequencial (9,4–123×, T10I4D10M 0,001 é o máximo), 9,6× sobre o OpenMP
+  (nunca mais lenta), 6,2× sobre o Apriori em GPU e 9,4× sobre o Eclat em GPU.
+- **Achado: no webdocs (e no T40I10D1M 0,005) o Apriori em GPU minera mais
+  rápido.** webdocs 0,08: Apriori 3,1 s, FP-Growth dinâmica 11,5 s no núcleo,
+  com 757 estouros de arena e desbalanceamento 17. Transações longas (média
+  177) dão árvores condicionais grandes que estouram a arena e caem na
+  projeção + construção de grade; o Apriori com bitsets verticais sobre ~100
+  itens frequentes não sofre com isso. Abre o TODO 2.13.
+- **Ferramentas:** `FPG_DATASETS` e `FPG_RESULTS_DIR` no `bench.py`/`gpuutil.py`
+  para medir só o que uma mudança afeta; `scripts/relatorio_bases_grandes.py`
+  gera `reports/relatorio_fases_bases_grandes.md` e
+  `results/large/fig_escala_kosarak.png`.

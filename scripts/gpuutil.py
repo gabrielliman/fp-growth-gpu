@@ -162,6 +162,19 @@ THRESHOLD_SETS = {
         "retail": [0.00003],
         "kosarak": [0.00085, 0.0008, 0.00075],
     },
+    # Bases grandes (etapa 2.2): webdocs (FIMI), sintéticas do gerador IBM Quest
+    # (scripts/build_ibmgen.sh) e kosarak replicado k vezes (scripts/replicate.py),
+    # com os mesmos suportes em todas as réplicas para a curva de escalabilidade.
+    # Suportes calibrados para o sequencial levar de ~3 s (kosarak ×1) a ~2 min.
+    "large": {
+        "webdocs": [0.2, 0.1, 0.08],
+        "T10I4D10M": [0.001, 0.0002, 0.0001],
+        "T40I10D1M": [0.01, 0.005, 0.0025],
+        "kosarak": [0.002, 0.001, 0.00085],
+        "kosarak_x2": [0.002, 0.001, 0.00085],
+        "kosarak_x4": [0.002, 0.001, 0.00085],
+        "kosarak_x8": [0.002, 0.001, 0.00085],
+    },
 }
 # Suporte intermediário (o segundo menor) usado nos experimentos de grain e de
 # balanceamento por bloco.
@@ -172,6 +185,7 @@ MID_SETS = {
             "kosarak": 0.001},
     "kosarak_ext": {"kosarak": 0.0008},
     "no_output": {"kosarak": 0.0008},
+    "large": {"webdocs": 0.1, "T10I4D10M": 0.0002, "T40I10D1M": 0.005, "kosarak_x8": 0.001},
 }
 # Modo só-mineração: as implementações rodam com --no-output e a validade vem do
 # resumo da saída (contagem, soma dos suportes e hash), não do arquivo.
@@ -179,6 +193,14 @@ NO_OUTPUT = os.environ.get("FPG_NO_OUTPUT") == "1" or THRESHOLD_SET_ENV == "no_o
 THRESHOLD_SET = THRESHOLD_SET_ENV
 CONFIGS = THRESHOLD_SETS[THRESHOLD_SET]
 MID = MID_SETS[THRESHOLD_SET]
-RESULTS_DIR = {"common": os.path.join(ROOT, "results"),
-               "low": os.path.join(ROOT, "results", "low_support")}.get(
+# FPG_DATASETS=webdocs,kosarak restringe o conjunto a esses datasets (para medir
+# só o que uma mudança afeta, protocolo 0.1 do plano).
+if os.environ.get("FPG_DATASETS"):
+    _keep = os.environ["FPG_DATASETS"].split(",")
+    CONFIGS = {d: v for d, v in CONFIGS.items() if d in _keep}
+    MID = {d: v for d, v in MID.items() if d in _keep}
+# FPG_RESULTS_DIR grava a rodada noutro diretório (o "depois" de uma mudança).
+RESULTS_DIR = os.environ.get("FPG_RESULTS_DIR") or {
+    "common": os.path.join(ROOT, "results"),
+    "low": os.path.join(ROOT, "results", "low_support")}.get(
     THRESHOLD_SET, os.path.join(ROOT, "results", THRESHOLD_SET))

@@ -100,6 +100,7 @@ def same_output(impl, digest, ref):
 
 def open_csv(path, header):
     new = not os.path.exists(path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     f = open(path, "a", newline="")
     w = csv.writer(f)
     if new:

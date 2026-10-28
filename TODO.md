@@ -87,8 +87,9 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | 2.7 | contagem, pré-proc., construção | ~~alocador com cache~~ **feito** (memory pool do CUDA); ~~carregamento dos módulos~~ **feito** (`CUDA_MODULE_LOADING=EAGER` em `init_gpu`, medido em `inicializacao_gpu`, fora do total) | — |
 | 2.8 | saída | ~~montar o CSR de itemsets em bloco~~ **feito**: a saída é compactada na GPU (scan + gather) e copiada direto para o `ItemsetList` | — |
 | 2.9 | escrita | ~~buffer único de texto~~ **feito** (`write_canonical`: buffer único, chave de 8 bytes, sem snprintf; 1,5–2× mais rápido, saída idêntica); falta a ordenação paralela | até ~12× na escrita (mudaria a escrita de todas as implementações) |
-| 2.10 | leitura | parsing paralelo nos 12 núcleos ou na GPU | leitura é a maior fase restante em kosarak e accidents |
+| 2.10 | leitura | parsing paralelo nos 12 núcleos ou na GPU | leitura é a maior fase restante em kosarak e accidents; nas bases grandes é 88–94 % do total da GPU no kosarak ×k e 2,9 de 3,3 s no webdocs 0,2 (etapa 3.1) |
 | 2.11 | H2D | memória *pinned* e cópia sobreposta à contagem | ~1–3 ms |
+| 2.13 | mineração | bases densas e grandes (webdocs, T40I10D1M): o Apriori em GPU minera mais rápido que o FP-Growth em GPU (webdocs 0,08: 3,1 s contra 11,5 s no núcleo; T40I10D1M 0,005: 1,4 contra 1,9 s), com centenas de estouros de arena e desbalanceamento de 17–24 no webdocs. Investigar se o custo está nos estouros (projeção + construção de grade) ou nas árvores condicionais largas | — (`reports/relatorio_fases_bases_grandes.md`) |
 | 2.12 | mineração | caminhos únicos em O(1) amortizado por itemset: percorrer as 2^L combinações em código Gray (ou em profundidade, reaproveitando o prefixo) em vez de refazer O(L) por máscara; no modo resumo, atualizar a soma dos hashes dos itens com um item por passo | kosarak 0,00075 sem saída: GPU 48,8 s contra 12,9 s do Borgelt (NOTES, 2026-10-28) |
 
 ## 3. Melhorias de método
