@@ -21,7 +21,7 @@ using namespace fpg;
 namespace {
 
 int g_failures = 0, g_checks = 0;
-// O Eclat em GPU tem um bug conhecido (ver TODO.md); seus testes só rodam com --with-eclat.
+// Os testes do Eclat em GPU são lentos; só rodam com --with-eclat.
 bool g_with_eclat = false;
 
 void expect(bool ok, const std::string& what) {
@@ -145,6 +145,55 @@ void check_weighted(const std::string& label, const Csr& pre, const std::vector<
     expect(st.counts_match, label + ": contadores ponderados 3.6 == 3.7");
 }
 
+// Resumo (summary.hpp) de linhas canônicas "i1 i2 ... (sup)".
+OutputSummary summary_of_lines(const std::vector<std::string>& lines) {
+    OutputSummary r;
+    std::vector<int32_t> ids;
+    for (const auto& l : lines) {
+        ids.clear();
+        std::istringstream in(l.substr(0, l.rfind('(')));
+        for (int32_t x; in >> x;) ids.push_back(x);
+        r.add(ids.data(), int32_t(ids.size()), std::stoi(l.substr(l.rfind('(') + 1)));
+    }
+    return r;
+}
+
+// Etapa 2.1: o resumo do --no-output (sequencial e GPU) é igual ao resumo
+// calculado a partir da saída canônica.
+void check_summary(const std::string& label, const Csr& db, int32_t minsup) {
+    SeqResult s = run_seq(db, minsup);
+    const OutputSummary expected = summary_of_lines(s.sets);
+    {
+        FPTree t = build_tree(s.pre, s.ranks.n_frequent());
+        OutputSummary got;
+        ItemsetList acc;
+        acc.summary = &got;
+        acc.summary_ids = s.ranks.rank_to_id.data();
+        mine(t, minsup, acc);
+        expect(got == expected && acc.size() == 0, label + ": resumo sequencial");
+    }
+    int32_t max_id = -1;
+    for (int32_t x : db.items) max_id = std::max(max_id, x);
+    StageTimes times("test", label, 0);
+    gpu::DeviceCsr d = gpu::upload(db, times);
+    gpu::Preprocessed pre = gpu::preprocess(d, max_id, minsup, gpu::CountKernel::V2, times);
+    gpu::DeviceTree tree = gpu::build_tree(pre.db, {}, pre.n_frequent, gpu::BuildOptions{}, times);
+    for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
+        for (size_t arena : {size_t(0), size_t(32) << 10}) {  // 32 KB força estouros (projeção)
+            gpu::MineOptions mo;
+            mo.mode = mode;
+            mo.no_output = true;
+            mo.rank_to_id = pre.rank_to_id;
+            mo.arena_bytes = arena;
+            gpu::MineStats ms;
+            ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+            expect(ms.summary == expected && sets.size() == 0,
+                   label + (mode == gpu::MineMode::Static ? ": resumo static" : ": resumo dynamic") +
+                       (arena ? " (arena 32 KB)" : ""));
+        }
+    }
+}
+
 Csr random_db(std::mt19937& rng, int n_tx, int n_items, int max_len, double skew) {
     std::vector<std::vector<int32_t>> txs(n_tx);
     std::uniform_int_distribution<int> len(0, max_len);
@@ -250,6 +299,28 @@ int main(int argc, char** argv) {
                 expect(ms.n_overflow_tasks == 0, tag + ": sem estouros (" + std::to_string(ms.n_overflow_tasks) + ")");
             }
         }
+    }
+
+    if (with_mining) {
+        std::printf("[6] modo --no-output: resumo da saida (etapa 2.1)\n");
+        for (Hand h : {Hand{"han", 0.6}, Hand{"small", 0.4}, Hand{"edges", 0.25}, Hand{"identical", 0.5},
+                       Hand{"singletons", 0.4}}) {
+            Csr db = read_fimi(dir + "/" + h.name + ".dat");
+            check_summary(std::string(h.name) + " resumo", db, minsup_count(h.minsup, db.n_transactions()));
+        }
+        for (int it = 0; it < 10; ++it) {
+            int n_tx = 1 + int(rng() % 3000), n_items = 2 + int(rng() % 80), max_len = 1 + int(rng() % 20);
+            Csr db = random_db(rng, n_tx, n_items, max_len, 1.0 + (rng() % 4));
+            check_summary("aleatoria resumo " + std::to_string(it), db, 1 + int32_t(rng() % std::max(1, n_tx / 20)));
+        }
+        // Sensibilidade: um suporte a mais, um item trocado ou um itemset a menos
+        // mudam o resumo; a ordem das linhas e dos itens não muda.
+        const std::vector<std::string> base = {"1 2 (5)", "1 (7)", "2 3 4 (3)"};
+        const OutputSummary b = summary_of_lines(base);
+        expect(!(summary_of_lines({"1 2 (6)", "1 (7)", "2 3 4 (3)"}) == b), "resumo: suporte alterado");
+        expect(!(summary_of_lines({"1 2 (5)", "1 (7)", "2 3 5 (3)"}) == b), "resumo: item trocado");
+        expect(!(summary_of_lines({"1 2 (5)", "1 (7)"}) == b), "resumo: itemset a menos");
+        expect(summary_of_lines({"4 3 2 (3)", "1 (7)", "2 1 (5)"}) == b, "resumo: ordem nao importa");
     }
 
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);

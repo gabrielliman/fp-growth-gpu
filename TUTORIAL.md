@@ -191,7 +191,29 @@ Exemplo de verificação completa de uma configuração:
 
 Mesmo formato de saída e de CSV; as saídas são idênticas à do sequencial.
 
-### 4.5 Baselines de CPU: OpenMP e Borgelt
+### 4.5 Modo só-mineração (`--no-output`)
+
+`fpg_seq`, `fpg_omp`, `fpg_gpu` e `fpg_borgelt` aceitam `--no-output`: os
+itemsets não são guardados nem escritos (sem a etapa `escrita` e, na GPU, sem
+D2H dos itemsets), e o stderr traz o resumo da saída:
+
+```
+itemsets=574431 soma_suportes=... hash_saida=3f2a...
+```
+
+O hash é a soma de um hash por itemset (ids originais, tamanho e suporte), então
+não depende da ordem dos itemsets nem dos itens: duas implementações certas dão
+o mesmo resumo. Para obter o resumo de um arquivo de saída qualquer:
+
+```bash
+./build/fpg_canon --summary saida.txt
+```
+
+O Borgelt sem saída só informa a contagem de itemsets. Serve para medir a
+mineração sem o custo de guardar e escrever a saída e para rodar configurações
+cuja saída não cabe na RAM (kosarak abaixo de 0,0008).
+
+### 4.6 Baselines de CPU: OpenMP e Borgelt
 
 ```bash
 ./build/fpg_omp data/kosarak.dat --minsup 0.001 --threads 24 --out omp.txt
@@ -281,7 +303,8 @@ Definidos em `scripts/gpuutil.py` e escolhidos por `FPG_SET`:
 | `FPG_SET` | Suportes | Saídas em |
 | --- | --- | --- |
 | `common` (padrão) | os mais usados na literatura FIMI: chess 0,8–0,5; mushroom 0,3–0,05; accidents 0,8–0,3; T10I4D100K, retail, kosarak 0,01–0,001 | `results/` |
-| `low` | reduzidos, para o sequencial levar de 0,17 s a 80 s | `results/low_support/` |
+| `low` | reduzidos, para o sequencial levar de 0,16 s a ~50 s | `results/low_support/` |
+| `no_output` | só mineração (`--no-output`): as configurações mais pesadas do `low` e kosarak de 0,00085 a 0,0005 | `results/no_output/` |
 
 `MID` (no mesmo arquivo) é o suporte intermediário usado nos experimentos de
 grain e de blocos.
@@ -306,6 +329,10 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 Os quatro primeiros comandos juntos levaram 8 min com `FPG_SET=common` na RTX
 4090. Com `FPG_SET=low`, a rodada anterior levou ~2 h (mushroom 0,01 escreve
 90 M itemsets por execução).
+
+Com `FPG_SET=no_output` (ou `FPG_NO_OUTPUT=1` com outro conjunto), `bench.py`
+roda tudo com `--no-output` e a validade vem do resumo da saída comparado com o
+do sequencial (o Borgelt, só pela contagem).
 
 `bench.py main` é retomável: configurações (impl, dataset, suporte) já
 presentes em `runs.csv` são puladas. Para refazer do zero, apague os CSVs.

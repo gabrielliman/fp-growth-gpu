@@ -44,7 +44,18 @@ prova de que a saída continua correta.
    segue. Nunca ajuste um teste para passar.
 4. **Instalar em `build/` e medir o "depois"** com o mesmo comando do "antes",
    na mesma GPU (x16, `FPG_GPU_BUS`) e com a máquina sem outros jobs pesados
-   (o benchmark espera a GPU, mas não a CPU: confira `uptime` antes).
+   (o benchmark espera a GPU, mas não a CPU: confira `uptime` antes). **Não
+   compile nem rode testes durante uma medição**: a CPU disputada contamina a
+   leitura, a escrita e as implementações de CPU.
+
+   > **Deriva entre rodadas.** A máquina é compartilhada: rodadas em momentos
+   > diferentes variam ~5–15% mesmo sem mudança de código (medido em
+   > 2026-10-28, ver `NOTES.md`). Diferenças desse tamanho entre rodadas não
+   > são efeito. Para mudanças de efeito pequeno, meça o "antes" e o "depois"
+   > na mesma rodada, intercalados: guarde o binário antigo em
+   > `build-antes/` e rode as duas versões configuração a configuração.
+   > Comparações entre implementações (GPU × Borgelt × OpenMP) só valem dentro
+   > de uma mesma rodada.
 5. **Comparar** com `scripts/compare_runs.py` (0.3) e conferir se o efeito
    bate com a explicação esperada. Um ganho sem explicação é tão suspeito
    quanto uma perda.
@@ -361,8 +372,20 @@ de threads.
 em kosarak 0,0008, porque a ordenação no host não aproveita a chave de 16
 bytes quando os prefixos comuns são longos.
 
+> **Revisto em 2026-10-28** (resultado da etapa 1): o Borgelt escreve 90 M
+> itemsets (mushroom 0,01) em menos de 1,8 s, junto com a mineração, porque
+> escreve na ordem da busca e reaproveita o texto do prefixo; a nossa escrita
+> canônica leva 25,6 s e decide o ponta a ponta. A forma canônica é um
+> requisito nosso de validação. A prioridade passa a ser o passo 0 abaixo.
+
 **Como fazer.**
 
+0. **Saída em qualquer ordem:** `--out` escreve os itemsets na ordem em que
+   saem (sem ordenar as linhas, itens na ordem da busca), como o Borgelt; a
+   validação usa o resumo da saída (`fpg_canon --summary`, etapa 2.1) ou
+   converte para a forma canônica fora do tempo medido. Na GPU, gerar o texto
+   no dispositivo (formatação paralela por itemset) e copiar o texto pronto.
+   Medir contra o Borgelt com saída.
 1. **Ordem completa na GPU:** ordenar os itemsets na GPU com um comparador
    sobre a sequência de ids que reproduza a ordem do texto (`LC_ALL=C sort` das
    linhas, ou seja, ordem lexicográfica dos dígitos decimais). Com a ordem

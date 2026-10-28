@@ -75,7 +75,9 @@ struct MineCtx {
     int32_t max_depth;
     int32_t minsup;
     int32_t grain;
-    int32_t write;  // 0: passada de contagem, 1: passada de escrita
+    int32_t write;  // 0: passada de contagem, 1: passada de escrita, 2: só o resumo (--no-output)
+    const int32_t* ids;            // write == 2: rank -> id original
+    unsigned long long* summary;   // write == 2: n, soma dos suportes, hash (summary.hpp)
 
     // Contagem por raiz (passada 1) e reserva global (passada 2).
     unsigned long long *root_sets, *root_items;
@@ -346,8 +348,14 @@ __device__ __forceinline__ unsigned long long popcount_prefix(unsigned long long
 
 // Thread 0: emite suffix[0..len) com suporte sup.
 __device__ void emit_one(const MineCtx& cx, int32_t root, const int32_t* suffix, int32_t len, int32_t sup,
-                         long long& sets) {
+                         long long& sets, OutputSummary& sum) {
     ++sets;
+    if (cx.write == 2) {
+        uint64_t h = 0;
+        for (int32_t k = 0; k < len; ++k) h += item_mix(cx.ids[suffix[k]]);
+        sum.add_set(h, len, sup);
+        return;
+    }
     if (!cx.write) {
         atomicAdd(&cx.root_sets[root], 1ull);
         atomicAdd(&cx.root_items[root], (unsigned long long)len);
@@ -369,7 +377,7 @@ __device__ void emit_one(const MineCtx& cx, int32_t root, const int32_t* suffix,
 // com suporte do nó mais profundo escolhido. Em C.single os ids dos nós
 // coincidem com a profundidade.
 __device__ void emit_single_path(const MineCtx& cx, int32_t root, const int32_t* suffix, int32_t k, const TreeView& C,
-                                 long long& sets, Shared& sh) {
+                                 long long& sets, OutputSummary& sum, Shared& sh) {
     const int32_t L = C.n_nodes;
     if (L > 40) {  // 2^40 itemsets: não cabe em lugar nenhum
         if (threadIdx.x == 0) atomicExch(cx.error_flag, 1);
@@ -378,6 +386,17 @@ __device__ void emit_single_path(const MineCtx& cx, int32_t root, const int32_t*
     const unsigned long long total = (1ull << L) - 1;
     const unsigned long long total_items = total * k + (unsigned long long)L * (1ull << (L - 1));
     if (threadIdx.x == 0) sets += total;
+    if (cx.write == 2) {  // cada thread acumula as máscaras que gera
+        uint64_t hs = 0;
+        for (int32_t j = 0; j < k; ++j) hs += item_mix(cx.ids[suffix[j]]);
+        for (unsigned long long mask = threadIdx.x + 1; mask <= total; mask += kBlock) {
+            uint64_t h = hs;
+            for (int32_t b = 0; b < L; ++b)
+                if (mask >> b & 1) h += item_mix(cx.ids[C.item[b]]);
+            sum.add_set(h, k + __popcll(mask), C.count[63 - __clzll(mask)]);
+        }
+        return;
+    }
     if (!cx.write) {
         if (threadIdx.x == 0) {
             atomicAdd(&cx.root_sets[root], total);
@@ -512,6 +531,15 @@ __device__ bool publish_subtree(const MineCtx& cx, const TreeView& C, const int3
 struct BlockWork {
     long long sets = 0;  // significativo só na thread 0
     int tasks = 0;
+    OutputSummary sum;   // write == 2: resumo dos itemsets emitidos por esta thread
+
+    // Soma o resumo desta thread ao global (fim do kernel, todas as threads).
+    __device__ void flush(const MineCtx& cx) const {
+        if (cx.write != 2 || sum.n == 0) return;
+        atomicAdd(&cx.summary[0], (unsigned long long)sum.n);
+        atomicAdd(&cx.summary[1], (unsigned long long)sum.sum_sup);
+        atomicAdd(&cx.summary[2], (unsigned long long)sum.hash);
+    }
 };
 
 // Expande o item y da árvore T (sufixo com depth itens já em suffix): emite
@@ -522,7 +550,7 @@ __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t 
                        Shared& sh) {
     if (threadIdx.x == 0) {
         suffix[depth] = y;
-        emit_one(cx, root, suffix, depth + 1, T.support[y], bw.sets);
+        emit_one(cx, root, suffix, depth + 1, T.support[y], bw.sets, bw.sum);
     }
     __syncthreads();
     const size_t mark = ar.bottom;
@@ -547,7 +575,7 @@ __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t 
         return false;
     }
     if (C.single) {
-        emit_single_path(cx, root, suffix, depth + 1, C, bw.sets, sh);
+        emit_single_path(cx, root, suffix, depth + 1, C, bw.sets, bw.sum, sh);
         __syncthreads();
         ar.bottom = mark;
         return false;
@@ -620,6 +648,7 @@ __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
     expand(cx, cx.root, cx.root.fitems[root], cx.prefix_len, root, suffix, frames, n_frames, ar, smem_hist, false, bw,
            sh);
     run_stack(cx, root, suffix, frames, n_frames, ar, smem_hist, false, bw, sh);
+    bw.flush(cx);
 
     __syncthreads();
     if (threadIdx.x == 0) {
@@ -686,6 +715,7 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
             atomicAdd(cx.pending, ~0ull);  // 5.5: tarefa concluída
         }
     }
+    bw.flush(cx);
     if (threadIdx.x == 0) {
         cx.blk_cycles[slot] = clock64() - t0;
         cx.blk_busy[slot] = busy;
@@ -966,6 +996,8 @@ public:
         arenas_.alloc(arena_bytes_ * n_slots_);
         slot_lock_.assign(n_slots_, 0);
         if (dynamic_) pool_.alloc(pool_bytes_);
+        if (opt.no_output && opt.rank_to_id.empty())
+            throw std::invalid_argument("no_output exige rank_to_id (o resumo usa os ids originais)");
         if (!opt.rank_to_id.empty()) rank_to_id_.assign(opt.rank_to_id.begin(), opt.rank_to_id.end());
         stats_.n_blocks = n_slots_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
@@ -1006,6 +1038,10 @@ public:
 
     ItemsetList run(DeviceTree& global, StageTimes& times) {
         ItemsetList out;
+        if (opt_.no_output) {  // o que for emitido no host (split_min) entra no mesmo resumo
+            out.summary = &stats_.summary;
+            out.summary_ids = opt_.rank_to_id.data();
+        }
         std::vector<RootJob> jobs;
         jobs.push_back(RootJob{});
         bool first = true;
@@ -1054,6 +1090,8 @@ public:
         }
         if (!opt_.block_stats_path.empty()) write_block_stats();
         stats_.max_over_mean_block_time = imbalance();
+        out.summary = nullptr;  // aponta para dados do Miner, que vai ser destruído
+        out.summary_ids = nullptr;
         return out;
     }
 
@@ -1151,6 +1189,11 @@ private:
         const int32_t n_roots = view.n_fitems;
         const unsigned long long budget_items = 256ull << 20, budget_sets = 64ull << 20;
 
+        if (opt_.no_output) {
+            run_summary_pass(cx, n_roots, overflow, times);
+            return;
+        }
+
         if (!opt_.two_pass) {
             // Passada única otimista. Os contadores globais continuam somando depois
             // que o buffer enche, então uma tentativa que estoura sai com o tamanho
@@ -1210,6 +1253,41 @@ private:
             }
             lo = hi;
         }
+    }
+
+    // Modo só-mineração: uma passada sobre todas as raízes que só acumula o resumo
+    // da saída; as tarefas estouradas voltam ao host para a projeção, como na
+    // passada de escrita.
+    void run_summary_pass(MineCtx cx, int32_t n_roots, std::vector<std::vector<int32_t>>& overflow,
+                          StageTimes& times) {
+        cx.write = 2;
+        cx.ids = raw(rank_to_id_);
+        cx.summary = dalloc(summary_, 3);
+        cx.ovf_count = dalloc(ovf_count_, 1);
+        cx.ovf_suffix = grow(ovf_suffix_, size_t(cx.max_ovf) * cx.max_depth);
+        cx.ovf_len = grow(ovf_len_, cx.max_ovf);
+        const float ms = launch(cx, 0, n_roots);
+        times.add("mineracao_resumo", ms);
+        times.add("mineracao", ms);
+        record_blocks(dynamic_ ? n_slots_ : n_roots);
+        std::vector<unsigned long long> sm(3);
+        thrust::copy(summary_.begin(), summary_.end(), sm.begin());
+        OutputSummary part;
+        part.n = sm[0];
+        part.sum_sup = sm[1];
+        part.hash = sm[2];
+        stats_.summary.merge(part);
+        stats_.n_itemsets_gpu += (long long)part.n;
+        int n_ovf = ovf_count_[0];
+        std::vector<int32_t> osuf(size_t(n_ovf) * cx.max_depth), olen(n_ovf);
+        if (n_ovf) {
+            CUDA_CHECK(cudaMemcpy(osuf.data(), raw(ovf_suffix_), osuf.size() * 4, cudaMemcpyDeviceToHost));
+            CUDA_CHECK(cudaMemcpy(olen.data(), raw(ovf_len_), n_ovf * 4, cudaMemcpyDeviceToHost));
+        }
+        stats_.n_overflow_tasks += n_ovf;
+        for (int k = 0; k < n_ovf; ++k)
+            overflow.emplace_back(osuf.begin() + int64_t(k) * cx.max_depth,
+                                  osuf.begin() + int64_t(k) * cx.max_depth + olen[k]);
     }
 
     // Passada de escrita sobre as raízes [lo, hi) com buffers de cap_s itemsets e
@@ -1353,6 +1431,7 @@ private:
     DevBuf arenas_, pool_;
     dvec<char> q_task_;
     dvec<int> slot_lock_, error_, blk_tasks_, blk_slot_, out_ovf_, ovf_count_;
+    dvec<unsigned long long> summary_;
     dvec<long long> blk_cycles_, blk_busy_, blk_sets_;
     dvec<unsigned long long> root_sets_, root_items_, ctr_, q_seq_, q_ctl_;
     dvec<int32_t> out_items_, out_len_, out_sup_, ovf_suffix_, ovf_len_;

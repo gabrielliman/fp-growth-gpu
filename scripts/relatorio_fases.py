@@ -230,14 +230,16 @@ def main(out_path):
       + ("" if LOW else " Nessa escala, custos fixos da GPU (lançamentos, alocações, sincronizações) pesam "
          "tanto quanto o trabalho."))
     w(f"- **Construção:** ganha {sp(min(cons_sp[c] for c in big_tree))}–{sp(max(cons_sp[c] for c in big_tree))} "
-      f"nas árvores com 100 mil nós ou mais ({len(big_tree)} configurações) e perde "
-      f"({sp(min(cons_sp[c] for c in cons_lose))}–{sp(max(cons_sp[c] for c in cons_lose))}) nas "
-      f"{len(cons_lose)} configurações de chess e mushroom, cujas árvores têm até "
-      f"{big(max(cfg.loc[c, 'nos'] for c in cons_lose))} nós.")
+      f"nas árvores com 100 mil nós ou mais ({len(big_tree)} configurações)"
+      + (f" e perde ({sp(min(cons_sp[c] for c in cons_lose))}–{sp(max(cons_sp[c] for c in cons_lose))}) nas "
+         f"{len(cons_lose)} configurações de chess e mushroom, cujas árvores têm até "
+         f"{big(max(cfg.loc[c, 'nos'] for c in cons_lose))} nós." if cons_lose else "; não perde em nenhuma."))
     w(f"- **Mineração:** a dinâmica é mais rápida que a CPU em {len(configs) - len(mine_dyn_slower)} das "
-      f"{len(configs)} configurações. Perde nas {len(mine_dyn_slower)} em que a mineração sequencial inteira "
-      f"leva no máximo {num(max(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms "
-      f"({lst(mine_dyn_slower)}). A fila dinâmica só faz diferença onde há carga grande e desigual: "
+      f"{len(configs)} configurações."
+      + (f" Perde nas {len(mine_dyn_slower)} em que a mineração sequencial inteira "
+         f"leva no máximo {num(max(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms "
+         f"({lst(mine_dyn_slower)})." if mine_dyn_slower else "")
+      + " A fila dinâmica só faz diferença onde há carga grande e desigual: "
       f"até {sp(max(dyn_vs_st))} sobre a estática; nas configurações leves fica empatada ou um pouco atrás "
       f"(em {len(dyn_worse_st)} delas).")
     prep_all = [M("gpu_dynamic", d, s, "mineracao_preparacao") for d, s in configs]
@@ -246,9 +248,11 @@ def main(out_path):
       "A memória deixou de ser zerada e a preparação passou a ser medida dentro da mineração: agora custa "
       f"{num(min(prep_all), 1)}–{num(max(prep_all), 1)} ms (seção 11).")
     a, b, c, g = rng(tot_sp)
-    w(f"- **Ponta a ponta:** {sp(a)}–{sp(c)}. A GPU fica mais lenta que a CPU em {len(tot_slower)} configurações "
-      f"({lst(tot_slower)}), todas com tempo sequencial total de no máximo "
-      f"{num(max(M('seq', d, s, 'total') for d, s in tot_slower), 0)} ms.\n")
+    w(f"- **Ponta a ponta:** {sp(a)}–{sp(c)}. "
+      + (f"A GPU fica mais lenta que a CPU em {len(tot_slower)} configurações "
+         f"({lst(tot_slower)}), todas com tempo sequencial total de no máximo "
+         f"{num(max(M('seq', d, s, 'total') for d, s in tot_slower), 0)} ms.\n" if tot_slower
+         else "A GPU é mais rápida que o sequencial em todas as configurações.\n"))
     w("---\n")
 
     # ---------------------------------------------------------- 2. ambiente
@@ -470,11 +474,11 @@ def main(out_path):
       f"{sp(cons_sp[('kosarak', hi['kosarak'])])} com {big(cfg.loc[('kosarak', hi['kosarak']), 'nos'])} nós a "
       f"{sp(cons_sp[('kosarak', lo['kosarak'])])} com {big(cfg.loc[('kosarak', lo['kosarak']), 'nos'])}).")
     w(f"- **Árvores pequenas** (abaixo de 100 mil nós, {len(small_tree)} configurações): "
-      f"{sp(min(cons_sp[c] for c in small_tree))}–{sp(max(cons_sp[c] for c in small_tree))}. A GPU perde em "
-      f"{len(cons_lose)} delas ({lst(cons_lose)}): a construção sequencial leva "
-      f"{num(min(M('seq', d, s, 'construcao') for d, s in cons_lose))}–"
-      f"{num(max(M('seq', d, s, 'construcao') for d, s in cons_lose))} ms, menos que o custo fixo da ordenação "
-      "na GPU (~2–3 ms).")
+      f"{sp(min(cons_sp[c] for c in small_tree))}–{sp(max(cons_sp[c] for c in small_tree))}."
+      + (f" A GPU perde em {len(cons_lose)} delas ({lst(cons_lose)}): a construção sequencial leva "
+         f"{num(min(M('seq', d, s, 'construcao') for d, s in cons_lose))}–"
+         f"{num(max(M('seq', d, s, 'construcao') for d, s in cons_lose))} ms, menos que o custo fixo da "
+         "ordenação na GPU (~2–3 ms)." if cons_lose else " A GPU não perde em nenhuma."))
     w(f"- **A ordenação lexicográfica domina**: {pct(min(sortfrac))}–{pct(max(sortfrac))} do tempo da fase. Sem "
       f"ela, o resto seria {sp(min(nosort))}–{sp(max(nosort))} mais rápido que o sequencial.")
     w(f"- **Pais e contadores** custam no máximo "
@@ -557,19 +561,21 @@ def main(out_path):
       f"{len(configs)} configurações ({sp(a)}–{sp(c)}, média geométrica {sp(g)}) e "
       f"{sp(min(dyn_vs_st))}–{sp(max(dyn_vs_st))} em relação à estática.\n")
     w("**Por regime:**\n")
-    w(f"- **Configurações minúsculas** ({lst(mine_dyn_slower)}): a mineração sequencial leva "
-      f"{num(min(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))}–"
-      f"{num(max(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms e a dinâmica "
-      f"{num(min(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))}–"
-      f"{num(max(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms, dos quais "
-      f"{num(min(M('gpu_dynamic', d, s, 'mineracao_preparacao') for d, s in mine_dyn_slower))}–"
-      f"{num(max(M('gpu_dynamic', d, s, 'mineracao_preparacao') for d, s in mine_dyn_slower))} ms são a preparação "
-      "(reserva de arenas e pool); o resto é lançamento, sincronização e árvores condicionais construídas por um "
-      "bloco com dezenas de barreiras.")
-    w(f"- **Carga leve** (esparsos em suporte alto, accidents): dinâmica e estática ficam próximas; a dinâmica "
-      f"perde por pouco em {len(dyn_worse_st)} configurações ({lst(dyn_worse_st)}), por "
-      f"{sp(min(dyn_vs_st))}–{sp(max(x for x in dyn_vs_st if x < 1))}. Sem tarefas grandes, a fila só "
-      "acrescenta o custo de cópia e de sincronização.")
+    if mine_dyn_slower:
+        w(f"- **Configurações minúsculas** ({lst(mine_dyn_slower)}): a mineração sequencial leva "
+          f"{num(min(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))}–"
+          f"{num(max(M('seq', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms e a dinâmica "
+          f"{num(min(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))}–"
+          f"{num(max(M('gpu_dynamic', d, s, 'mineracao') for d, s in mine_dyn_slower))} ms, dos quais "
+          f"{num(min(M('gpu_dynamic', d, s, 'mineracao_preparacao') for d, s in mine_dyn_slower))}–"
+          f"{num(max(M('gpu_dynamic', d, s, 'mineracao_preparacao') for d, s in mine_dyn_slower))} ms são a preparação "
+          "(reserva de arenas e pool); o resto é lançamento, sincronização e árvores condicionais construídas por um "
+          "bloco com dezenas de barreiras.")
+    if dyn_worse_st:
+        w(f"- **Carga leve** (esparsos em suporte alto, accidents): dinâmica e estática ficam próximas; a "
+          f"dinâmica perde por pouco em {len(dyn_worse_st)} configurações ({lst(dyn_worse_st)}), por "
+          f"{sp(min(dyn_vs_st))}–{sp(max(x for x in dyn_vs_st if x < 1))}. Sem tarefas grandes, a fila só "
+          "acrescenta o custo de cópia e de sincronização.")
     w(f"- **Carga grande e desigual** (chess ≤ 0,6, mushroom 0,05, kosarak ≤ 0,002): é onde a fila compensa — "
       f"chess {sup(lo['chess'])} {sp(M('gpu_static', 'chess', lo['chess'], 'mineracao') / M('gpu_dynamic', 'chess', lo['chess'], 'mineracao'))}, "
       f"kosarak {sup(lo['kosarak'])} {sp(M('gpu_static', 'kosarak', lo['kosarak'], 'mineracao') / M('gpu_dynamic', 'kosarak', lo['kosarak'], 'mineracao'))} "

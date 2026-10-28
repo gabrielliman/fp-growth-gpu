@@ -55,7 +55,7 @@ implementação nova · **[doc]** documentação · **[perf]** otimização.
   que reproduza a ordem do texto) ou gerar o texto já ordenado na GPU.
   Diagnóstico disponível com `FPG_WRITE_PROFILE=1`.
 
-### 1.5 [bug] Arena pequena demais com muitos itens frequentes (retail) — corrigido, a medir
+### 1.5 [bug] Arena pequena demais com muitos itens frequentes (retail) — feito
 
 - **Sintoma:** retail 0,0002 a 0,00003 com 5–13 mil estouros de arena; a
   mineração dinâmica foi de 5,6 ms para 2.958 ms em retail 0,0002.
@@ -65,8 +65,9 @@ implementação nova · **[doc]** documentação · **[perf]** otimização.
 - **Correção:** a pilha é dimensionada pelo caminho mais longo da árvore (um
   sufixo nunca é mais longo que a maior transação) e somada à área de
   trabalho. Retail 0,0002: 2.958 → 5,0 ms; 0,00003: 8.805 → 439 ms.
-- **Falta:** estresse, nova rodada de `gpu_static`/`gpu_dynamic` nos dois
-  conjuntos e comparação com `compare_runs.py` (antes em `results/pre_arena/`).
+- **Medido:** padrão neutro; reduzido com mineração dinâmica somada de 24,3 s
+  para 3,0 s, e a dinâmica passou a ganhar da CPU nas 24 configurações.
+  Estresse 420/420 e teste novo na suíte (seção 5).
 
 ---
 

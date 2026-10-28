@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Roda o fpgrowth de Borgelt com a mesma interface dos nossos binários.
 
-uso: fpg_borgelt <arquivo.dat> --minsup <fração> [--out saida.txt] [--name dataset]
+uso: fpg_borgelt <arquivo.dat> --minsup <fração> [--out saida.txt] [--name dataset] [--no-output]
 
 Instalado em build/fpg_borgelt por scripts/build_borgelt.sh, ao lado de
 build/fpgrowth_borgelt e build/fpg_canon. Imprime no stdout as linhas
@@ -13,6 +13,9 @@ mede (patch de build_borgelt.sh: relógio de parede, resolução de 1 µs):
   mineracao_escrita   "writing ...": o Borgelt escreve cada itemset durante a
                       mineração, então as duas fases não se separam
   total               soma das anteriores
+
+Com --no-output o Borgelt roda sem arquivo de saída (só enumera os itemsets) e
+a fase "writing" vira a etapa "mineracao"; o stderr traz só a contagem.
 
 O suporte absoluto segue a nossa regra, ceil(minsup * n - 1e-9) com n contando
 as transações vazias. Depois do tempo medido, a saída é convertida para a forma
@@ -44,10 +47,12 @@ def main():
         print(__doc__, file=sys.stderr)
         return 1
     path = args[0]
-    opt = {args[i]: args[i + 1] for i in range(1, len(args) - 1, 2)}
+    no_output = "--no-output" in args
+    rest = [a for a in args[1:] if a != "--no-output"]
+    opt = {rest[i]: rest[i + 1] for i in range(0, len(rest) - 1, 2)}
     minsup = float(opt.get("--minsup", "0.01"))
     name = opt.get("--name", os.path.splitext(os.path.basename(path))[0])
-    out = opt.get("--out")
+    out = None if no_output else opt.get("--out")
     n = n_transactions(path)
     abs_sup = max(1, math.ceil(minsup * n - 1e-9))
 
@@ -71,6 +76,8 @@ def main():
     if len(times) != 3 or n_sets is None:
         print("erro: fases do Borgelt não reconhecidas\n" + p.stderr, file=sys.stderr)
         return 1
+    if no_output:
+        times["mineracao"] = times.pop("mineracao_escrita")
     times["total"] = sum(times.values())
 
     itemsets = n_sets

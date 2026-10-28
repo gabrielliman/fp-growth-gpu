@@ -199,9 +199,13 @@ struct Miner {
 
 ItemsetList mine(const FPTree& tree, int32_t minsup) {
     ItemsetList out;
+    mine(tree, minsup, out);
+    return out;
+}
+
+void mine(const FPTree& tree, int32_t minsup, ItemsetList& out) {
     Miner m{minsup, out, {}, {}};
     m.mine_tree(tree);
-    return out;
 }
 
 void mine_item(const FPTree& tree, int32_t y, int32_t minsup, ItemsetList& out) {

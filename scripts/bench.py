@@ -24,7 +24,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gpuutil import CONFIGS, MID, RESULTS_DIR, ROOT, limited, parse_csv, parse_kv, wait_gpu  # noqa: E402
+from gpuutil import CONFIGS, MID, NO_OUTPUT, RESULTS_DIR, ROOT, limited, parse_csv, parse_kv, wait_gpu  # noqa: E402
 
 REPS = int(os.environ.get("REPS", "5"))
 GRAINS = [0, 16, 64, 256, 1024, 4096]
@@ -61,11 +61,13 @@ def sha(path):
 
 def run_once(impl_cmd, ds, minsup, extra=()):
     """Roda uma vez. Devolve (tempos, kv, wall_s, sha256 da saída, status), com
-    status "ok", "timeout" ou "erro"."""
+    status "ok", "timeout" ou "erro". Com NO_OUTPUT, no lugar do sha256 vem o
+    resumo da saída, "itemsets:soma_suportes:hash_saida"."""
     os.makedirs(TMP, exist_ok=True)
     out = os.path.join(TMP, "out.txt")
+    sink = ["--no-output"] if NO_OUTPUT else ["--out", out]
     cmd = [os.path.join(ROOT, "build", impl_cmd[0]), os.path.join(ROOT, "data", ds + ".dat"),
-           "--minsup", str(minsup), "--out", out] + impl_cmd[1:] + list(extra)
+           "--minsup", str(minsup)] + sink + impl_cmd[1:] + list(extra)
     env = dict(os.environ)
     if impl_cmd[0] not in CPU_BINS:
         env["CUDA_VISIBLE_DEVICES"] = wait_gpu()
@@ -79,9 +81,21 @@ def run_once(impl_cmd, ds, minsup, extra=()):
             os.remove(out)
         status = "timeout" if p.returncode in (124, 137) and wall >= TIMEOUT - 1 else "erro"
         return None, {}, wall, f"rc={p.returncode}: {p.stderr.strip()[-200:]}", status
-    digest = sha(out)
-    os.remove(out)
-    return parse_csv(p.stdout), parse_kv(p.stderr), wall, digest, "ok"
+    kv = parse_kv(p.stderr)
+    if NO_OUTPUT:
+        digest = f"{kv.get('itemsets', '?')}:{kv.get('soma_suportes', '?')}:{kv.get('hash_saida', '?')}"
+    else:
+        digest = sha(out)
+        os.remove(out)
+    return parse_csv(p.stdout), kv, wall, digest, "ok"
+
+
+def same_output(impl, digest, ref):
+    """Saída igual à de referência. Sem arquivo de saída, o Borgelt só informa a
+    contagem de itemsets; o conteúdo dele é validado nas rodadas com saída."""
+    if NO_OUTPUT and impl == "cpu_borgelt":
+        return digest.split(":")[0] == ref.split(":")[0]
+    return digest == ref
 
 
 def open_csv(path, header):
@@ -131,7 +145,7 @@ def cmd_main():
                         break
                 for rep in range(REPS + 1):  # rep 0 = aquecimento, descartada
                     t, kv, wall, digest, status = run_once(icmd, ds, s)
-                    if status == "ok" and digest != ref:
+                    if status == "ok" and not same_output(impl, digest, ref):
                         status = "diferente"
                     valid = int(status == "ok")
                     if rep == 0 and status == "ok":

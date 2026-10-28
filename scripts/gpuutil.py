@@ -121,6 +121,8 @@ def limited(cmd):
             "-p", "MemorySwapMax=0"] + list(cmd)
 
 
+THRESHOLD_SET_ENV = os.environ.get("FPG_SET", "common")
+
 # Conjuntos de thresholds. "common" são os suportes mais usados com estes
 # datasets na literatura FIMI (os da tabela do plano original) e formam o
 # conjunto principal; "low" são suportes reduzidos para que o sequencial leve
@@ -147,6 +149,17 @@ THRESHOLD_SETS = {
     "kosarak_ext": {
         "kosarak": [0.0008, 0.00075, 0.0007, 0.00065, 0.0006],
     },
+    # Modo só-mineração (--no-output, etapa 2.1): as configurações mais pesadas
+    # do conjunto reduzido (comparáveis com as rodadas com saída) e kosarak
+    # abaixo de 0,0008, onde a saída não cabe na RAM do host.
+    "no_output": {
+        "chess": [0.35],
+        "mushroom": [0.01],
+        "accidents": [0.1],
+        "T10I4D100K": [0.00003],
+        "retail": [0.00003],
+        "kosarak": [0.00085, 0.0008, 0.0007, 0.0006, 0.0005],
+    },
 }
 # Suporte intermediário (o segundo menor) usado nos experimentos de grain e de
 # balanceamento por bloco.
@@ -156,8 +169,12 @@ MID_SETS = {
     "low": {"chess": 0.45, "mushroom": 0.03, "accidents": 0.2, "T10I4D100K": 0.0001, "retail": 0.0001,
             "kosarak": 0.001},
     "kosarak_ext": {"kosarak": 0.0008},
+    "no_output": {"kosarak": 0.0007},
 }
-THRESHOLD_SET = os.environ.get("FPG_SET", "common")
+# Modo só-mineração: as implementações rodam com --no-output e a validade vem do
+# resumo da saída (contagem, soma dos suportes e hash), não do arquivo.
+NO_OUTPUT = os.environ.get("FPG_NO_OUTPUT") == "1" or THRESHOLD_SET_ENV == "no_output"
+THRESHOLD_SET = THRESHOLD_SET_ENV
 CONFIGS = THRESHOLD_SETS[THRESHOLD_SET]
 MID = MID_SETS[THRESHOLD_SET]
 RESULTS_DIR = {"common": os.path.join(ROOT, "results"),

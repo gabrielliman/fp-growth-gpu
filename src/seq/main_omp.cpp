@@ -1,5 +1,5 @@
 // fpg_omp: FP-Growth multi-thread na CPU (OpenMP), baseline justa para a GPU.
-// uso: fpg_omp <arquivo.dat> --minsup <fração> [--out saida.txt] [--threads N] [--name dataset]
+// uso: fpg_omp <arquivo.dat> --minsup <fração> [--out saida.txt] [--threads N] [--name dataset] [--no-output]
 //
 // Mesmas etapas e mesma saída do fpg_seq:
 //   contagem          histogramas por thread, somados no fim
@@ -83,13 +83,11 @@ Csr preprocess_omp(const Csr& db, const RankTable& ranks) {
     return out;
 }
 
-// Mesmo resultado (inclusive a ordem dos itemsets) de fpg::mine.
-ItemsetList mine_omp(const FPTree& tree, int32_t minsup) {
-    if (tree.n_nodes() == 0 || tree.single_path()) return mine(tree, minsup);
+// Itens do cabeçalho em ordem de custo estimado decrescente: soma das
+// profundidades dos seus nós, ou seja, o tamanho da base condicional percorrida
+// para construir a árvore condicional. Os pais vêm antes dos filhos no vetor de nós.
+std::vector<int32_t> cost_order(const FPTree& tree) {
     const int32_t n = tree.n_items();
-    // Custo estimado de cada item: soma das profundidades dos seus nós, ou
-    // seja, o tamanho da base condicional percorrida para construir a árvore
-    // condicional. Os pais vêm antes dos filhos no vetor de nós.
     std::vector<int32_t> depth(tree.item_.size(), 0);
     std::vector<int64_t> cost(size_t(n), 0);
     for (size_t v = 1; v < tree.item_.size(); ++v) {
@@ -99,6 +97,39 @@ ItemsetList mine_omp(const FPTree& tree, int32_t minsup) {
     std::vector<int32_t> order(static_cast<size_t>(n));
     std::iota(order.begin(), order.end(), 0);
     std::stable_sort(order.begin(), order.end(), [&](int32_t a, int32_t b) { return cost[a] > cost[b]; });
+    return order;
+}
+
+// Modo resumo (--no-output): cada item acumula num resumo próprio e os resumos
+// são somados no fim; nada é guardado.
+OutputSummary summarize_omp(const FPTree& tree, int32_t minsup, const int32_t* ids) {
+    OutputSummary total;
+    ItemsetList one;
+    one.summary = &total;
+    one.summary_ids = ids;
+    if (tree.n_nodes() == 0 || tree.single_path()) {
+        mine(tree, minsup, one);
+        return total;
+    }
+    const int32_t n = tree.n_items();
+    const std::vector<int32_t> order = cost_order(tree);
+    std::vector<OutputSummary> part(static_cast<size_t>(n));
+#pragma omp parallel for schedule(dynamic, 1)
+    for (int32_t k = 0; k < n; ++k) {
+        ItemsetList l;
+        l.summary = &part[size_t(k)];
+        l.summary_ids = ids;
+        mine_item(tree, order[k], minsup, l);
+    }
+    for (const auto& p : part) total.merge(p);
+    return total;
+}
+
+// Mesmo resultado (inclusive a ordem dos itemsets) de fpg::mine.
+ItemsetList mine_omp(const FPTree& tree, int32_t minsup) {
+    if (tree.n_nodes() == 0 || tree.single_path()) return mine(tree, minsup);
+    const int32_t n = tree.n_items();
+    const std::vector<int32_t> order = cost_order(tree);
 
     std::vector<ItemsetList> part(static_cast<size_t>(n));
 #pragma omp parallel for schedule(dynamic, 1)
@@ -130,7 +161,7 @@ ItemsetList mine_omp(const FPTree& tree, int32_t minsup) {
 }  // namespace
 
 int main(int argc, char** argv) try {
-    auto args = parse_args(argc, argv, {});
+    auto args = parse_args(argc, argv, {"no-output"});
     if (args.positional.empty()) {
         std::fprintf(stderr, "uso: fpg_omp <arquivo.dat> --minsup <fração> [--out f] [--threads N]\n");
         return 1;
@@ -160,18 +191,26 @@ int main(int argc, char** argv) try {
     auto tree = build_tree(pre, ranks.n_frequent());
     times.add("construcao", t.ms());
 
+    const bool no_output = args.has("no-output");
     t.reset();
-    ItemsetList sets = mine_omp(tree, minsup_abs);
+    ItemsetList sets;
+    OutputSummary summary;
+    if (no_output) summary = summarize_omp(tree, minsup_abs, ranks.rank_to_id.data());
+    else sets = mine_omp(tree, minsup_abs);
     times.add("mineracao", t.ms());
 
-    t.reset();
-    if (args.has("out")) write_canonical(args.get("out"), sets, ranks.rank_to_id);
-    times.add("escrita", t.ms());
+    if (!no_output) {
+        t.reset();
+        if (args.has("out")) write_canonical(args.get("out"), sets, ranks.rank_to_id);
+        times.add("escrita", t.ms());
+    }
     times.add("total", total.ms());
 
-    std::fprintf(stderr, "[omp] %s minsup=%g (%d) threads=%d itens_freq=%d transacoes=%d nos=%d itemsets=%zu\n",
+    std::fprintf(stderr, "[omp] %s minsup=%g (%d) threads=%d itens_freq=%d transacoes=%d nos=%d itemsets=%zu",
                  name.c_str(), minsup, minsup_abs, threads, ranks.n_frequent(), pre.n_transactions(), tree.n_nodes(),
-                 sets.size());
+                 no_output ? size_t(summary.n) : sets.size());
+    if (no_output) summary.print(stderr);
+    std::fprintf(stderr, "\n");
     times.print_csv();
     return 0;
 } catch (const std::exception& e) {

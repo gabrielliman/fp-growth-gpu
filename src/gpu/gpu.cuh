@@ -222,6 +222,10 @@ struct MineOptions {
     // da linha canônica antes da cópia, para a escrita no host receber os
     // itemsets quase em ordem.
     std::vector<int32_t> rank_to_id;
+    // Modo só-mineração: nenhum itemset é escrito nem copiado; a mineração
+    // acumula na GPU o resumo da saída (summary.hpp) em MineStats::summary.
+    // Exige rank_to_id (o hash usa os ids originais).
+    bool no_output = false;
 };
 
 struct MineStats {
@@ -233,6 +237,7 @@ struct MineStats {
     int n_blocks = 0;
     size_t peak_bytes = 0;
     double max_over_mean_block_time = 0;
+    OutputSummary summary;            // no_output: resumo da saída
 };
 
 // Minera todos os itemsets frequentes. Itens da saída em ranks.
@@ -240,6 +245,8 @@ struct MineStats {
 // estouram a arena de um bloco. Registra "mineracao" (com as subetapas
 // "mineracao_preparacao", "mineracao_passada_unica", "mineracao_passada_retentativa",
 // "mineracao_passada1" e "mineracao_passada2", conforme o caminho) e "transferencia_d2h".
+// Com opt.no_output, a saída fica vazia e o resumo vai para stats.summary
+// (subetapa "mineracao_resumo", sem transferência D2H dos itemsets).
 ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const DeviceCsr& pre_db,
                  StageTimes& times, MineStats& stats);
 

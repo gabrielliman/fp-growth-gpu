@@ -521,9 +521,45 @@ Detalhes em `reports/relatorio_fases_suporte_padrao.md`.
   configurações (inclusive retail 0,0002 e 0,00005); caminho de estouro
   forçado (`--arena-kb 512`, 467 estouros em kosarak 0,002) correto; estresse
   em `results/stress_dynamic.txt`.
-- **Efeito medido:** _a preencher com `compare_runs.py`_ (antes em
-  `results/pre_arena/`).
+- **Efeito medido** (`compare_runs.py`, antes em `results/pre_arena/`): no
+  conjunto padrão, neutro (razões 0,99–1,01×, sem estouros antes nem depois).
+  No reduzido, mineração dinâmica somada de 24,3 s para 3,0 s; retail 0,0002
+  599× mais rápido (2.958 → 4,9 ms), 0,00003 20× (8.805 → 439 ms); total do
+  retail 0,0002 de 4.788 para 23 ms. A mineração dinâmica passou a ganhar da
+  CPU nas 24 configurações do reduzido (antes perdia nas 4 do retail).
+- **Deriva entre rodadas:** fora do retail, o "depois" saiu ~5–10% mais rápido
+  também na escrita, que é código de CPU e não mudou. Repetindo o sequencial
+  (também sem mudança), kosarak 0,00085 minerou 16% mais devagar que na rodada
+  guardada e accidents 0,1 igual. A máquina é compartilhada e a rodada
+  anterior coincidiu com compilações e testes meus. Conclusão: diferenças de
+  até ~15% entre rodadas diferentes não são efeito; ver o protocolo revisto
+  em `docs/plano_proximos_passos.md` (0.1).
 - **Lição:** a estimativa de memória precisa considerar tudo o que fica na
   arena ao mesmo tempo. O teste de estouro forçado (arena pequena) verificava a
   corretude do caminho de estouro, mas não que a arena automática bastasse;
   falta um teste que falhe quando a arena automática estoura numa base conhecida.
+
+## 2026-10-28 — Etapa 1: Borgelt e OpenMP (resultado preliminar)
+
+Rodada única com `cpu_borgelt`, `cpu_omp`, `gpu_static` e `gpu_dynamic` (o
+sequencial e os baselines de GPU são de rodadas anteriores; a rodada
+consolidada, com tudo junto, fica para depois da etapa 2.1).
+
+- **OpenMP** (24 threads): núcleo 1,5× (padrão) e 3,4× (reduzido) mais rápido
+  que o sequencial em média geométrica. Escala até ~12 threads (núcleos
+  físicos) e cai com 24 (SMT) na maioria dos datasets: chess 0,45 3,7× com 12
+  e 3,4× com 24; accidents 0,2 7,5× e 7,8×. A GPU dinâmica fica 5,6× (padrão)
+  e 4,8× (reduzido) à frente do OpenMP no núcleo.
+- **Borgelt**: no tempo total, a GPU dinâmica é 1,5× mais rápida no padrão, mas
+  0,7× (mais lenta) no reduzido, perdendo em 13 de 24 configurações e por até
+  16× (mushroom 0,01: Borgelt 1,8 s; GPU 29 s, dos quais 25,6 s de escrita).
+- **Por quê:** a escrita. A nossa escrita produz a forma canônica (itens por
+  id, linhas ordenadas por bytes) e ordena dezenas de milhões de linhas; o
+  Borgelt escreve na ordem da busca, reaproveitando o texto do prefixo, sem
+  ordenar. Na mineração a GPU ganha do Borgelt mesmo com a escrita dele
+  incluída (mushroom 0,01: 231 ms de mineração contra 1.805 ms de mineração e
+  escrita; chess 0,4: 134 contra 182 ms).
+- **Consequências:** (1) a comparação justa do núcleo com o Borgelt é sem
+  saída (etapa 2.1, `--no-output`); (2) a forma canônica é um requisito nosso
+  de validação, não do problema: a etapa 3.2 deve escrever numa ordem qualquer
+  (como o Borgelt) e deixar a forma canônica e o hash para a validação.

@@ -9,17 +9,31 @@
 #include <string>
 #include <vector>
 
+#include "common/summary.hpp"
+
 namespace fpg {
 
 // Itemsets em CSR. Os itens podem estar como ranks ou ids originais, conforme
 // quem produziu; to_canonical_lines recebe a tabela rank -> id quando preciso.
+//
+// Modo resumo (--no-output): com `summary` definido, add() só acumula o resumo
+// da saída (summary.hpp) e não guarda nada. `summary_ids`, se definido,
+// traduz os itens (ranks) para ids originais.
 struct ItemsetList {
     std::vector<int32_t> items;
     std::vector<int64_t> offsets{0};
     std::vector<int32_t> support;
+    OutputSummary* summary = nullptr;
+    const int32_t* summary_ids = nullptr;
 
     size_t size() const { return support.size(); }
     void add(const int32_t* it, int len, int32_t sup) {
+        if (summary) {
+            uint64_t s = 0;
+            for (int k = 0; k < len; ++k) s += item_mix(summary_ids ? summary_ids[it[k]] : it[k]);
+            summary->add_set(s, len, sup);
+            return;
+        }
         items.insert(items.end(), it, it + len);
         offsets.push_back(static_cast<int64_t>(items.size()));
         support.push_back(sup);
