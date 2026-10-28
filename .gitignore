@@ -9,4 +9,5 @@ paper/*.xdv
 paper/*.bbl
 paper/*.blg
 paper/*.out
-paper/*build-dev/
+paper/*
+build-dev/

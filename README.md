@@ -13,8 +13,8 @@ corretude.
   e *dinâmica* (fila global de tarefas sem travas, consumida por blocos
   persistentes). As árvores condicionais são construídas por bloco com o mesmo
   código da construção global.
-- **Baselines em GPU para comparação** (em andamento): Apriori no estilo
-  GPApriori e Eclat no estilo Frontier Expansion, com bitsets verticais.
+- **Baselines em GPU para comparação:** Apriori no estilo GPApriori e Eclat
+  no estilo Frontier Expansion, com bitsets verticais.
 
 Toda saída da GPU é comparada byte a byte com a do sequencial, que por sua
 vez é idêntica à referência de Christian Borgelt.
@@ -44,9 +44,7 @@ CMake ≥ 3.24 e Python 3 com pandas e matplotlib.
 | Sequencial, GPU estática, GPU dinâmica | completos e validados (suíte com 584 verificações; benchmarks com hash de saída) |
 | Benchmarks com os suportes padrão (`results/`) | completos, com a correção da mineração |
 | Benchmarks com os suportes reduzidos (`results/low_support/`) | a refazer (TODO 1.1) |
-| Apriori em GPU | implementado e validado; fora do benchmark (TODO 1.5) |
-| Eclat em GPU | implementado, **com bug** (TODO 1.4) |
-| Artigo IEEE (`paper/`) | escrito sobre os suportes reduzidos e anterior à correção; a reescrever (TODO 1.6) |
+| Apriori e Eclat em GPU | implementados e validados; no benchmark dos suportes padrão (falta o reduzido, junto com o TODO 1.1) |
 
 O que falta, com contexto e comandos: [TODO.md](TODO.md).
 
@@ -81,9 +79,8 @@ src/seq/       FP-Growth sequencial
 src/gpu/       preprocess.cu, build_tree.cu + tree_core.cuh, mine.cu, main_gpu.cu
 src/baselines/ Apriori e Eclat em GPU
 tests/         suíte de testes, microbenchmark e bases minúsculas
-scripts/       download, validação, benchmarks, gráficos, relatórios, artigo
+scripts/       download, validação, benchmarks, gráficos, relatórios
 results/       CSVs, gráficos e tabelas dos benchmarks
 reports/       relatórios
-paper/         artigo IEEE em LaTeX
 docs/          plano original
 ```

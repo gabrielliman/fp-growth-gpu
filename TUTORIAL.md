@@ -1,7 +1,7 @@
 # Tutorial: como rodar tudo (e cada parte separadamente)
 
-Este guia leva de um clone limpo até os benchmarks, gráficos, relatórios e o
-artigo. Cada seção pode ser seguida isoladamente, desde que o build (seção 3) e
+Este guia leva de um clone limpo até os benchmarks, gráficos e relatórios.
+Cada seção pode ser seguida isoladamente, desde que o build (seção 3) e
 os dados (seção 2) já existam.
 
 Para entender o projeto antes de rodar: [README.md](README.md) (visão geral),
@@ -20,10 +20,9 @@ Para entender o projeto antes de rodar: [README.md](README.md) (visão geral),
 6. [Máquina compartilhada: GPU fixa e limite de memória](#6-máquina-compartilhada-gpu-fixa-e-limite-de-memória)
 7. [Benchmarks](#7-benchmarks)
 8. [Gráficos, tabelas e relatórios](#8-gráficos-tabelas-e-relatórios)
-9. [Artigo (LaTeX)](#9-artigo-latex)
-10. [Tudo de uma vez: `run_all.sh`](#10-tudo-de-uma-vez-run_allsh)
-11. [Onde mexer no código](#11-onde-mexer-no-código)
-12. [Problemas comuns](#12-problemas-comuns)
+9. [Tudo de uma vez: `run_all.sh`](#9-tudo-de-uma-vez-run_allsh)
+10. [Onde mexer no código](#10-onde-mexer-no-código)
+11. [Problemas comuns](#11-problemas-comuns)
 
 ---
 
@@ -34,12 +33,11 @@ CMakeLists.txt        alvos: fpg_seq, fpg_gpu, fpg_apriori_gpu, fpg_eclat_gpu, t
 src/common/           leitura FIMI → CSR, saída canônica, timers, argumentos, CUDA_CHECK
 src/seq/              FP-Growth sequencial (baseline e oráculo de corretude)
 src/gpu/              FP-Growth em GPU: preprocess.cu, build_tree.cu + tree_core.cuh, mine.cu, main_gpu.cu
-src/baselines/        Apriori e Eclat em GPU com bitsets verticais (comparação; Eclat com bug, ver TODO)
+src/baselines/        Apriori e Eclat em GPU com bitsets verticais (comparação)
 tests/                tests.cu (suíte), microbench.cu (limites do hardware), data/ (bases minúsculas)
-scripts/              download, validação, benchmarks, gráficos, relatórios, artigo
+scripts/              download, validação, benchmarks, gráficos, relatórios
 results/              CSVs e gráficos dos suportes padrão; micro/ (hardware); pre_fix/ (antes da correção)
 reports/              relatórios por fase (históricos e atuais)
-paper/                artigo IEEE em LaTeX (ver seção 9 e TODO 1.6)
 docs/                 plano original do projeto
 NOTES.md              diário técnico com todas as decisões
 TODO.md               pendências
@@ -81,11 +79,6 @@ Nos exemplos abaixo, `PY` é esse interpretador: `PY=$PWD/../.venv/bin/python3`.
   make -C fpgrowth/src          # gera ../ref/fpgrowth/src/fpgrowth
   cd -
   ```
-- **tectonic** (compila o artigo), num ambiente conda local:
-  ```bash
-  conda create -y -p ../.tex-env -c conda-forge tectonic poppler
-  # tectonic: ../.tex-env/bin/tectonic ; pdftoppm (para revisar o PDF): ../.tex-env/bin/pdftoppm
-  ```
 
 ## 2. Dados
 
@@ -117,7 +110,7 @@ Alvos gerados em `build/`:
 | `fpg_seq` | FP-Growth sequencial em C++ |
 | `fpg_gpu` | FP-Growth com contagem, pré-processamento, construção e mineração na GPU |
 | `fpg_apriori_gpu` | Apriori em GPU (estilo GPApriori) |
-| `fpg_eclat_gpu` | Eclat em GPU (estilo Frontier Expansion); **ainda com bug** |
+| `fpg_eclat_gpu` | Eclat em GPU (estilo Frontier Expansion) |
 | `tests` | suíte de testes de corretude |
 | `microbench` | banda D2D, banda H2D e radix sort de referência |
 
@@ -192,8 +185,7 @@ Exemplo de verificação completa de uma configuração:
 ./build/fpg_eclat_gpu   data/chess.dat --minsup 0.8 --out eclat.txt [--pool-slots N]
 ```
 
-Mesmo formato de saída e de CSV. O Eclat ainda dá resultados errados em alguns
-casos (TODO 1.4); não use os números dele.
+Mesmo formato de saída e de CSV; as saídas são idênticas à do sequencial.
 
 ## 5. Testes e validação
 
@@ -202,7 +194,7 @@ casos (TODO 1.4); não use os números dele.
 ```bash
 ./build/tests                 # 584 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
-./build/tests --with-eclat    # inclui o Eclat em GPU (falha hoje; TODO 1.4)
+./build/tests --with-eclat    # inclui o Eclat em GPU
 ```
 
 ### 5.2 GPU × sequencial em datasets reais
@@ -214,7 +206,8 @@ casos (TODO 1.4); não use os números dele.
 ```
 
 Cada caso roda `fpg_gpu --debug` e imprime `OK`/`FAIL` com itemsets, tarefas,
-tarefas enfileiradas e estouros.
+tarefas enfileiradas e estouros. Para validar os binários de desenvolvimento,
+use `FPG_BUILD_DIR=build-dev`.
 
 ### 5.3 Sequencial × Borgelt
 
@@ -305,6 +298,23 @@ presentes em `runs.csv` são puladas. Para refazer do zero, apague os CSVs.
 | `build.csv` | `dataset,minsup,rep,nos,mem_MB,seq_construcao_ms,` + subetapas da construção |
 | `blocks/<impl>_<dataset>.csv` | `mode,launch,block,slot,tasks,itemsets,cycles,busy_cycles,ms,busy_ms` |
 
+### 7.4 Comparar duas rodadas (antes/depois de uma mudança)
+
+```bash
+cp results/raw.csv results/pre_<mudanca>/raw_common.csv   # antes de mudar o código
+# ... mudança, testes, nova rodada ...
+$PY scripts/compare_runs.py results/pre_<mudanca>/raw_common.csv results/raw.csv \
+    --impl gpu_dynamic --etapas nucleo,leitura,total --out results/pre_<mudanca>/comparacao.md
+```
+
+Mostra, por configuração e etapa, a mediana antes e depois, a razão e se a
+diferença passa do ruído (2× o maior intervalo interquartil das repetições),
+mais a média geométrica e a soma. `nucleo` é a soma de contagem,
+pré-processamento, construção e mineração. `--impl-antes` compara
+implementações diferentes (ex.: `seq` antes, `seq_omp` depois). Termina com
+código 1 se houver execução inválida. O protocolo completo de cada mudança
+está em [docs/plano_proximos_passos.md](docs/plano_proximos_passos.md).
+
 ## 8. Gráficos, tabelas e relatórios
 
 ```bash
@@ -340,32 +350,13 @@ Relatórios em `reports/`:
 | `relatorio_fases.md` | relatório por fase com os suportes reduzidos, escrito à mão, números de antes da correção da mineração |
 | `fase0.md` … `fase6.md` | estado de cada fase quando foi concluída (histórico) |
 
-## 9. Artigo (LaTeX)
-
-```bash
-PY=$PY TECTONIC=../.tex-env/bin/tectonic ./paper/build.sh   # gera paper/main.pdf
-```
-
-O script roda `scripts/paper_data.py` (números e tabelas em
-`paper/generated/`, como macros `\V{chave}`), `scripts/paper_figs.py`
-(figuras em PDF em `paper/figures/`) e compila `paper/main.tex` com tectonic,
-que baixa a classe IEEEtran na primeira vez.
-
-**Estado:** o texto foi escrito sobre o conjunto reduzido. `build.sh` força
-`FPG_SET=low` e precisa de `results/low_support/` preenchido (TODO 1.1). O
-`paper/main.pdf` versionado é da versão anterior à correção da mineração. A
-reescrita com os suportes padrão é o TODO 1.6.
-
-Para revisar páginas como imagem:
-`../.tex-env/bin/pdftoppm -r 80 -png paper/main.pdf /tmp/pagina`.
-
-## 10. Tudo de uma vez: `run_all.sh`
+## 9. Tudo de uma vez: `run_all.sh`
 
 ```bash
 PY=$PY BORGELT=../ref/fpgrowth/src/fpgrowth ./scripts/run_all.sh
 ```
 
-Etapas, na ordem: `build data tests reference validate stress bench micro report paper`.
+Etapas, na ordem: `build data tests reference validate stress bench micro report`.
 Para rodar só algumas:
 
 ```bash
@@ -377,7 +368,7 @@ STEPS="bench report" FPG_SET=low PY=$PY ./scripts/run_all.sh     # conjunto redu
 Com `FPG_SET=common`, a etapa `bench` leva ~8 min; o estresse (420 execuções) é
 a etapa mais longa.
 
-## 11. Onde mexer no código
+## 10. Onde mexer no código
 
 | Quero mudar… | Arquivo |
 | --- | --- |
@@ -398,7 +389,7 @@ a etapa mais longa.
 Regra do projeto: toda saída da GPU tem que ser idêntica à do sequencial.
 Uma diferença é sempre bug; não ajuste o teste para passar.
 
-## 12. Problemas comuns
+## 11. Problemas comuns
 
 | Sintoma | Causa e solução |
 | --- | --- |
@@ -408,5 +399,3 @@ Uma diferença é sempre bug; não ajuste o teste para passar.
 | execução morta com código 137 | estourou o limite de memória do cgroup (saída grande demais); aumente `FPG_MEM_LIMIT` com cuidado numa máquina compartilhada |
 | benchmark parado em `[espera] GPU … em uso por outros` | outro usuário está usando a GPU fixa; o script continua sozinho quando ela liberar |
 | `ERR_NVGPUCTRPERM` no `ncu` | contadores de desempenho exigem permissão de administrador; não contorne |
-| `paper/build.sh` falha com `undefined value …` | o artigo precisa do conjunto reduzido (`results/low_support/`); ver seção 9 |
-| `./build/tests --with-eclat` falha | esperado hoje (TODO 1.4) |

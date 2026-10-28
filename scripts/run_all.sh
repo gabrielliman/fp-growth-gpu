@@ -6,10 +6,9 @@
 #   FPG_SET        conjunto de thresholds: common (padrão, results/) ou low
 #                  (results/low_support/); ver scripts/gpuutil.py
 #   STEPS          etapas a rodar, separadas por espaço (padrão: todas)
-#                  build data tests reference validate stress bench micro report paper
+#                  build data tests reference validate stress bench micro report
 #   PY             interpretador Python com pandas e matplotlib (padrão: python3)
 #   BORGELT        binário fpgrowth de C. Borgelt (etapa "reference"; pulada se ausente)
-#   TECTONIC       binário tectonic (etapa "paper"; pulada se ausente)
 #   REPS           medidas por configuração (padrão 5, mais 1 de aquecimento)
 #   FPG_MEM_LIMIT  limite de memória por processo (padrão 20G)
 #   FPG_GPU_BUS    barramento PCI da GPU usada em todas as medições
@@ -23,7 +22,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 PY=${PY:-python3}
 export FPG_SET=${FPG_SET:-common}
-STEPS=${STEPS:-build data tests reference validate stress bench micro report paper}
+STEPS=${STEPS:-build data tests reference validate stress bench micro report}
 has() { [[ " $STEPS " == *" $1 "* ]]; }
 DIR=results
 [ "$FPG_SET" = low ] && DIR=results/low_support
@@ -98,13 +97,4 @@ if has report; then
   "$PY" scripts/relatorio_fases.py "$out"
 fi
 
-if has paper; then
-  if [ -n "${TECTONIC:-}" ] && [ "$FPG_SET" = low ] && [ -f results/low_support/raw.csv ]; then
-    echo "== artigo"
-    PY="$PY" TECTONIC="$TECTONIC" ./paper/build.sh
-  else
-    # O artigo ainda usa as macros do conjunto reduzido (ver TODO.md).
-    echo "== artigo pulado (precisa de TECTONIC, FPG_SET=low e results/low_support/)"
-  fi
-fi
 echo "pronto"
