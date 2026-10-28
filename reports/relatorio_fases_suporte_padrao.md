@@ -28,10 +28,11 @@ Todos os números vêm dos CSVs em `results/`, medidos numa única RTX 4090: a d
 10. Fase 6 — Retorno e escrita da saída
 11. Custo fixo fora das etapas medidas
 12. Comparação com Apriori e Eclat em GPU
-13. Comparação final: tudo junto
-14. O que falta e o ganho que ainda é possível
-15. Comparação com o relatório de suportes reduzidos
-16. Reprodução
+13. Comparação com a CPU: Borgelt e OpenMP
+14. Comparação final: tudo junto
+15. O que falta e o ganho que ainda é possível
+16. Comparação com o relatório de suportes reduzidos
+17. Reprodução
 
 ---
 
@@ -146,7 +147,7 @@ No conjunto inteiro (apêndice A):
 
 **Tempo:** 0,954–1,20 ms em chess e mushroom, 8,31–9,35 ms em T10I4D100K e retail, 82 ms em accidents e 149 ms em kosarak.
 
-**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. Com os suportes padrão ela pesa bem mais que no conjunto reduzido: até 62 % do tempo sequencial e uma fração ainda maior do tempo da GPU (seção 13). Opções futuras: parsing paralelo com os 12 núcleos (ganho ideal ~12×) ou parsing na GPU com um scan sobre os separadores.
+**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. Ela chega a 62 % do tempo sequencial e a uma fração ainda maior do tempo da GPU (seção 14). Opções futuras: parsing paralelo com os 12 núcleos (ganho ideal ~12×) ou parsing na GPU com um scan sobre os separadores.
 
 ---
 
@@ -371,7 +372,7 @@ O melhor grain fica entre 0 e 1024. O padrão 64 fica a até 3,8× do melhor (mu
 
 ### 9.5 Otimizações de custo fixo
 
-Com os suportes padrão, o que fazia a GPU perder nas configurações pequenas eram custos fixos, não o trabalho. Quatro mudanças atacaram esses custos:
+Com os suportes padrão, o que fazia a GPU perder nas configurações pequenas eram custos fixos, não o trabalho (a tabela de efeito abaixo é sempre a do conjunto padrão). Quatro mudanças atacaram esses custos:
 
 | Mudança | Antes | Depois | Por quê |
 | --- | --- | --- | --- |
@@ -423,13 +424,13 @@ Nas 24 configurações, o núcleo da GPU dinâmica ficou 1,5×–5,9× mais ráp
 | retail | 0,001 | 7,6 k | 0,294 | 0,713 | 1,66 |
 | kosarak | 0,001 | 759,4 k | 12,6 | 259 | 201 |
 
-Com os suportes padrão a saída é pequena (até 3,76 M itemsets), e a escrita só domina chess e mushroom nos menores suportes (mushroom 0,05: 997 de 1.247 ms no sequencial).
+Com os suportes padrão, a maior saída tem 3,76 M itemsets, e a escrita domina chess e mushroom nos menores suportes (mushroom 0,05: 997 de 1.247 ms no sequencial).
 
 ---
 
 ## 11. Custo fixo fora das etapas medidas (corrigido)
 
-Na primeira rodada com os suportes padrão apareceu um custo que o relatório original não mostrava: na GPU, a soma das etapas medidas era bem menor que o tempo total.
+Na primeira rodada com a versão anterior apareceu um custo que o relatório original não mostrava: na GPU, a soma das etapas medidas era bem menor que o tempo total.
 
 **De onde vinha.** A preparação da mineração reservava as arenas dos blocos (até 35 % da memória livre, 6 GB) e, na dinâmica, o pool (até 15 %, 3 GB) com `thrust::device_vector::resize`, que **zera** toda a memória, e esse trecho ficava fora do cronômetro da etapa "mineração", que media só os kernels. A memória não precisa ser zerada: a arena é sempre escrita antes de ser lida.
 
@@ -537,11 +538,17 @@ Pré-processamento e contagem dos dois rodam na CPU (como nos artigos), e a conv
 
 ---
 
-## 13. Comparação final: tudo junto
+## 13. Comparação com a CPU: Borgelt e OpenMP
+
+(Ainda sem medições de `cpu_borgelt` e `cpu_omp` neste conjunto: `FPG_IMPLS=cpu_borgelt,cpu_omp $PY scripts/bench.py main`.)
+
+---
+
+## 14. Comparação final: tudo junto
 
 **Versão final:** leitura (CPU) → H2D → contagem v2 → pré-processamento por primitivas → construção por ordenação + LCP + sparse table → mineração dinâmica (`grain` 64) → D2H → escrita (CPU).
 
-### 13.1 Speedup de cada fase e total, por configuração
+### 14.1 Speedup de cada fase e total, por configuração
 
 Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pré-processamento + construção + mineração. "Amdahl" é o teto do speedup ponta a ponta se o núcleo levasse tempo zero: `T_seq / (T_leitura + T_escrita)`.
 
@@ -572,7 +579,7 @@ Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pr�
 | kosarak | 0,002 | 40× | 28× | 48× | 25× | 606 → 20,5 | **30×** | 26× | 764 → 181 | **4,2×** | 4,9× |
 | kosarak | 0,001 | 40× | 30× | 72× | 41× | 1.471 → 33,3 | **44×** | 31× | 1.883 → 401 | **4,7×** | 4,6× |
 
-### 13.2 Agregado
+### 14.2 Agregado
 
 | Medida | Mín. | Mediana | Máx. | Média geométrica |
 | --- | ---: | ---: | ---: | ---: |
@@ -596,7 +603,7 @@ Soma das 24 configurações:
 
 Do total somado da GPU dinâmica, 0,03 s (1 %) ficam fora das etapas medidas.
 
-### 13.3 Onde o tempo está na versão final (suporte intermediário)
+### 14.3 Onde o tempo está na versão final (suporte intermediário)
 
 | Dataset | Leitura | H2D | Núcleo (GPU) | D2H | Escrita | Fora das etapas | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -611,7 +618,7 @@ O resto do tempo, fora do núcleo do algoritmo, é leitura e escrita na CPU e tr
 
 ---
 
-## 14. O que falta e o ganho que ainda é possível
+## 15. O que falta e o ganho que ainda é possível
 
 Em ordem de impacto esperado no tempo total, **com os suportes padrão**:
 
@@ -626,26 +633,24 @@ Em ordem de impacto esperado no tempo total, **com os suportes padrão**:
 
 ---
 
-## 15. Comparação com o relatório de suportes reduzidos
-
-**Parcial:** o conjunto reduzido tem 6 de 24 configurações medidas até agora.
+## 16. Comparação com o relatório de suportes reduzidos
 
 | Medida (média geométrica, dinâmica sobre o sequencial) | Suportes padrão | Suportes reduzidos |
 | --- | ---: | ---: |
-| Contagem de suporte | 18× | 4,6× |
-| Pré-processamento | 12× | 3,6× |
-| Construção da FP-tree | 6,0× | 1,1× |
-| Mineração | 5,0× | 13× |
-| Núcleo | 8,6× | 12× |
-| Ponta a ponta | 2,3× | 1,6× |
-| Configurações em que a mineração dinâmica perde da CPU | 3 | 0 |
-| Configurações em que a GPU perde ponta a ponta | 3 | 0 |
+| Contagem de suporte | 18× | 18× |
+| Pré-processamento | 12× | 15× |
+| Construção da FP-tree | 6,0× | 14× |
+| Mineração | 5,0× | 6,3× |
+| Núcleo | 8,6× | 7,0× |
+| Ponta a ponta | 2,3× | 1,5× |
+| Configurações em que a mineração dinâmica perde da CPU | 3 | 4 |
+| Configurações em que a GPU perde ponta a ponta | 3 | 4 |
 
 A diferença entre os dois relatórios é o tamanho do problema. Com suportes reduzidos, quase todas as configurações têm trabalho de sobra e a GPU vence em praticamente tudo. Com os suportes padrão, várias configurações são pequenas demais: a GPU ainda vence nos esparsos e onde há muitos itemsets, mas perde onde o problema inteiro leva poucos milissegundos, por causa de custos fixos (lançamentos, alocações, duas passadas). Um deles, a preparação da mineração, ficava fora das etapas medidas até a correção da seção 11; a correção vale para os dois conjuntos.
 
 ---
 
-## 16. Reprodução
+## 17. Reprodução
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
@@ -661,7 +666,7 @@ FPG_SET=common python3 scripts/relatorio_fases.py reports/relatorio_fases_suport
 | `results/grain.csv` | experimento de granularidade |
 | `results/blocks/*.csv` | tempo, tarefas e itemsets de cada bloco |
 | `results/micro/` | limites de hardware, kernels de contagem isolados, estatísticas por configuração |
-| `results/low_support/` | o mesmo para os suportes reduzidos (`FPG_SET=low`; a refazer, TODO 1.1) |
+| `results/low_support/` | o mesmo para os suportes reduzidos (`FPG_SET=low`) |
 | `results/pre_fix/` | medições anteriores à correção da preparação da mineração |
 
 ---

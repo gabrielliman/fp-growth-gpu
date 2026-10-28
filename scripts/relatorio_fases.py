@@ -25,6 +25,12 @@ TIMEOUT_TXT = f"limite de {os.environ.get('FPG_TIMEOUT', '600')} s por execuçã
 STAGES = ["leitura", "transferencia_h2d", "contagem", "preprocessamento", "construcao", "mineracao",
           "transferencia_d2h", "escrita"]
 MICRO = os.path.join(ROOT, "results", "micro")
+# Nome do conjunto ativo e do outro conjunto (seção 16).
+SET_TXT = {"common": "suportes padrão", "low": "suportes reduzidos"}
+LOW = THRESHOLD_SET == "low"
+OTHER = "common" if LOW else "low"
+OTHER_RAW = os.path.join(ROOT, "results", "raw.csv") if LOW else os.path.join(ROOT, "results", "low_support",
+                                                                               "raw.csv")
 
 
 # ---------------------------------------------------------------- formatação
@@ -150,14 +156,22 @@ def main(out_path):
     w = L.append
 
     # =====================================================================
-    w("# FP-Growth em GPU: relatório detalhado por fase — suportes padrão\n")
-    w("Esta é uma cópia de `reports/relatorio_fases.md` refeita com os **suportes "
-      "mínimos mais usados com estes datasets na literatura FIMI** (os da tabela do "
-      "plano original), em vez dos suportes reduzidos escolhidos para que o sequencial "
-      "levasse de 0,17 s a 80 s. As descrições das implementações são as mesmas; "
-      "todos os números, tabelas e leituras foram recalculados a partir de `results/` "
-      "por `scripts/relatorio_fases.py`. A comparação com o relatório original mostra "
-      "como as conclusões dependem do tamanho do problema.\n")
+    w(f"# FP-Growth em GPU: relatório detalhado por fase — {SET_TXT[THRESHOLD_SET]}\n")
+    if LOW:
+        w("Mesmo relatório de `reports/relatorio_fases_suporte_padrao.md`, com os **suportes reduzidos** "
+          "(`FPG_SET=low`): suportes abaixo dos usuais na literatura, escolhidos para que o sequencial leve de "
+          f"{num(min(M('seq', d, s, 'total') for d, s in configs) / 1000, 2)} s a "
+          f"{num(max(M('seq', d, s, 'total') for d, s in configs) / 1000, 0)} s e o problema tenha trabalho de "
+          "sobra para a GPU. As descrições das implementações são as mesmas; todos os números, tabelas e "
+          "leituras foram calculados a partir de `results/low_support/` por `scripts/relatorio_fases.py`.\n")
+    else:
+        w("Esta é uma cópia de `reports/relatorio_fases.md` refeita com os **suportes "
+          "mínimos mais usados com estes datasets na literatura FIMI** (os da tabela do "
+          "plano original), em vez dos suportes reduzidos escolhidos para que o sequencial "
+          "levasse de 0,17 s a 80 s. As descrições das implementações são as mesmas; "
+          "todos os números, tabelas e leituras foram recalculados a partir de `results/` "
+          "por `scripts/relatorio_fases.py`. A comparação com o relatório original mostra "
+          "como as conclusões dependem do tamanho do problema.\n")
     w("Para cada fase, o relatório mostra:\n")
     w("- como ela é implementada originalmente (versão sequencial em CPU) e quanto tempo leva;")
     w("- as ideias que testamos para acelerá-la, na ordem em que foram tentadas;")
@@ -207,12 +221,14 @@ def main(out_path):
       f"**{num(sums['seq'][1], 2)} s para {num(sums['gpu_dynamic'][1], 2)} s "
       f"({sp(sums['seq'][1] / sums['gpu_dynamic'][1])})**.\n")
     w("Leituras principais:\n")
-    w(f"- **Com os suportes padrão, a maior parte das configurações é pequena.** "
+    w(("- **Com os suportes reduzidos, todas as configurações têm trabalho de sobra.** " if LOW else
+       "- **Com os suportes padrão, a maior parte das configurações é pequena.** ") +
       f"A mineração sequencial leva de {num(min(M('seq', d, s, 'mineracao') for d, s in configs))} ms a "
       f"{num(max(M('seq', d, s, 'mineracao') for d, s in configs))} ms e o tempo total sequencial de "
       f"{num(min(M('seq', d, s, 'total') for d, s in configs))} ms a "
-      f"{num(max(M('seq', d, s, 'total') for d, s in configs))} ms. Nessa escala, custos fixos da GPU "
-      "(lançamentos, alocações, sincronizações) pesam tanto quanto o trabalho.")
+      f"{num(max(M('seq', d, s, 'total') for d, s in configs))} ms."
+      + ("" if LOW else " Nessa escala, custos fixos da GPU (lançamentos, alocações, sincronizações) pesam "
+         "tanto quanto o trabalho."))
     w(f"- **Construção:** ganha {sp(min(cons_sp[c] for c in big_tree))}–{sp(max(cons_sp[c] for c in big_tree))} "
       f"nas árvores com 100 mil nós ou mais ({len(big_tree)} configurações) e perde "
       f"({sp(min(cons_sp[c] for c in cons_lose))}–{sp(max(cons_sp[c] for c in cons_lose))}) nas "
@@ -333,9 +349,9 @@ def main(out_path):
     w(f"**Tempo:** {num(rd['chess'])}–{num(rd['mushroom'])} ms em chess e mushroom, {num(rd['T10I4D100K'])}–"
       f"{num(rd['retail'])} ms em T10I4D100K e retail, {num(rd['accidents'], 0)} ms em accidents e "
       f"{num(rd['kosarak'], 0)} ms em kosarak.\n")
-    w("**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. Com os suportes "
-      f"padrão ela pesa bem mais que no conjunto reduzido: até {pct(max(share['leitura']))} do tempo sequencial "
-      "e uma fração ainda maior do tempo da GPU (seção 14). Opções futuras: parsing paralelo com os 12 núcleos "
+    w("**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. "
+      f"Ela chega a {pct(max(share['leitura']))} do tempo sequencial "
+      "e a uma fração ainda maior do tempo da GPU (seção 14). Opções futuras: parsing paralelo com os 12 núcleos "
       "(ganho ideal ~12×) ou parsing na GPU com um scan sobre os separadores.\n")
     w("---\n")
 
@@ -591,7 +607,7 @@ def main(out_path):
     # ------------------------------------------------ 9.5 otimizações de custo fixo
     w("### 9.5 Otimizações de custo fixo\n")
     w("Com os suportes padrão, o que fazia a GPU perder nas configurações pequenas eram custos fixos, não o "
-      "trabalho. Quatro mudanças atacaram esses custos:\n")
+      "trabalho (a tabela de efeito abaixo é sempre a do conjunto padrão). Quatro mudanças atacaram esses custos:\n")
     w("| Mudança | Antes | Depois | Por quê |")
     w("| --- | --- | --- | --- |")
     w("| Arenas e pool dimensionados pela necessidade | 6–9 GB fixos reservados a cada execução | o host estima a "
@@ -671,8 +687,8 @@ def main(out_path):
         w(f"| {d} | {sup(s)} | {big(meta.loc[('seq', d, s), 'itemsets'])} | "
           f"{num(M('gpu_dynamic', d, s, 'transferencia_d2h'))} | {num(M('seq', d, s, 'escrita'))} | "
           f"{num(M('gpu_dynamic', d, s, 'escrita'))} |")
-    w("\nCom os suportes padrão a saída é pequena (até "
-      f"{big(max(meta.loc[('seq', d, s), 'itemsets'] for d, s in configs))} itemsets), e a escrita só domina "
+    w(f"\nCom os {SET_TXT[THRESHOLD_SET]}, a maior saída tem "
+      f"{big(max(meta.loc[('seq', d, s), 'itemsets'] for d, s in configs))} itemsets, e a escrita domina "
       f"chess e mushroom nos menores suportes (mushroom {sup(lo['mushroom'])}: "
       f"{num(M('seq', 'mushroom', lo['mushroom'], 'escrita'), 0)} de "
       f"{num(M('seq', 'mushroom', lo['mushroom'], 'total'), 0)} ms no sequencial).\n")
@@ -681,7 +697,7 @@ def main(out_path):
     # ------------------------------------------------- 11. custo fixo oculto
     w("## 11. Custo fixo fora das etapas medidas (corrigido)\n")
     pre_path = os.path.join(ROOT, "results", "pre_fix", f"raw_{THRESHOLD_SET}.csv")
-    w("Na primeira rodada com os suportes padrão apareceu um custo que o relatório original não mostrava: "
+    w("Na primeira rodada com a versão anterior apareceu um custo que o relatório original não mostrava: "
       "na GPU, a soma das etapas medidas era bem menor que o tempo total.\n")
     w("**De onde vinha.** A preparação da mineração reservava as arenas dos blocos (até 35 % da memória livre, "
       "6 GB) e, na dinâmica, o pool (até 15 %, 3 GB) com `thrust::device_vector::resize`, que **zera** toda a "
@@ -937,7 +953,7 @@ def main(out_path):
 
     # -------------------------------------------------------- 13. o que falta
     w("## 15. O que falta e o ganho que ainda é possível\n")
-    w("Em ordem de impacto esperado no tempo total, **com os suportes padrão**:\n")
+    w(f"Em ordem de impacto esperado no tempo total, **com os {SET_TXT[THRESHOLD_SET]}**:\n")
     w("| # | Melhoria | Fase | Ganho esperado |")
     w("| --- | --- | --- | --- |")
     prep_all = [M("gpu_dynamic", d, s, "mineracao_preparacao") for d, s in configs]
@@ -954,11 +970,10 @@ def main(out_path):
     w("---\n")
 
     # ------------------------------------------------- 14. comparação conjuntos
-    w("## 16. Comparação com o relatório de suportes reduzidos\n")
-    low_path = os.path.join(ROOT, "results", "low_support", "raw.csv")
+    w(f"## 16. Comparação com o relatório de {SET_TXT[OTHER]}\n")
+    low_path = OTHER_RAW
     if not os.path.exists(low_path):
-        w("**Pendente:** as medições do conjunto reduzido com a versão corrigida ainda não foram refeitas "
-          "(TODO 1.1). Os números de `reports/relatorio_fases.md` são anteriores à correção da seção 11.\n")
+        w(f"**Pendente:** sem medições dos {SET_TXT[OTHER]} (`FPG_SET={OTHER}`).\n")
     else:
         lr = pd.read_csv(low_path)
         lr = lr[lr.valido == 1]
@@ -966,9 +981,9 @@ def main(out_path):
         # Só configurações com sequencial e GPU dinâmica medidos (a rodada pode
         # estar em andamento).
         lidx = [i for i in lm.loc["seq"].index if ("gpu_dynamic",) + tuple(i) in lm.index]
-        n_low = sum(len(v) for v in THRESHOLD_SETS["low"].values())
+        n_low = sum(len(v) for v in THRESHOLD_SETS[OTHER].values())
         if len(lidx) < n_low:
-            w(f"**Parcial:** o conjunto reduzido tem {len(lidx)} de {n_low} configurações medidas até agora.\n")
+            w(f"**Parcial:** o conjunto {OTHER} tem {len(lidx)} de {n_low} configurações medidas até agora.\n")
 
         def lsp(st):
             return [lm.loc[("seq",) + i, st] / lm.loc[("gpu_dynamic",) + i, st] for i in lidx]
@@ -977,7 +992,8 @@ def main(out_path):
             return sum(lm.loc[(impl,) + i, c] for c in CORE)
         l_core = [lcore("seq", i) / lcore("gpu_dynamic", i) for i in lidx]
         l_tot = [lm.loc[("seq",) + i, "total"] / lm.loc[("gpu_dynamic",) + i, "total"] for i in lidx]
-        w("| Medida (média geométrica, dinâmica sobre o sequencial) | Suportes padrão | Suportes reduzidos |")
+        w(f"| Medida (média geométrica, dinâmica sobre o sequencial) | {SET_TXT[THRESHOLD_SET].capitalize()} | "
+          f"{SET_TXT[OTHER].capitalize()} |")
         w("| --- | ---: | ---: |")
         for st in CORE:
             w(f"| {names[st]} | {sp(geo(phase_sp[st]))} | {sp(geo(lsp(st)))} |")
@@ -999,8 +1015,8 @@ def main(out_path):
     w("```bash")
     w("cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j")
     w("./scripts/download_data.sh")
-    w("FPG_SET=common PY=/caminho/python3 ./scripts/run_all.sh")
-    w("FPG_SET=common python3 scripts/relatorio_fases.py reports/relatorio_fases_suporte_padrao.md")
+    w(f"FPG_SET={THRESHOLD_SET} PY=/caminho/python3 ./scripts/run_all.sh")
+    w(f"FPG_SET={THRESHOLD_SET} python3 scripts/relatorio_fases.py {os.path.relpath(out_path, ROOT)}")
     w("```\n")
     w("| Arquivo | Conteúdo |")
     w("| --- | --- |")
@@ -1009,7 +1025,7 @@ def main(out_path):
     w("| `results/grain.csv` | experimento de granularidade |")
     w("| `results/blocks/*.csv` | tempo, tarefas e itemsets de cada bloco |")
     w("| `results/micro/` | limites de hardware, kernels de contagem isolados, estatísticas por configuração |")
-    w("| `results/low_support/` | o mesmo para os suportes reduzidos (`FPG_SET=low`; a refazer, TODO 1.1) |")
+    w("| `results/low_support/` | o mesmo para os suportes reduzidos (`FPG_SET=low`) |")
     w("| `results/pre_fix/` | medições anteriores à correção da preparação da mineração |\n")
     w("---\n")
 

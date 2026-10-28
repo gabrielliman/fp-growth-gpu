@@ -1,819 +1,1640 @@
-== inicio Fri Oct 23 07:41:43 PM UTC 2026
-chess       0.8     nos=     720 mem=    0.0MB seq=    0.288 gpu=   0.828 speedup=   0.3x | sort=0.615 lcp=0.015 scan=0.015 nos=0.030 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.111
-chess       0.7     nos=    2168 mem=    0.0MB seq=    0.453 gpu=   1.014 speedup=   0.4x | sort=0.796 lcp=0.015 scan=0.015 nos=0.030 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.111
-chess       0.6     nos=   10844 mem=    0.0MB seq=    0.988 gpu=   1.269 speedup=   0.8x | sort=1.026 lcp=0.016 scan=0.015 nos=0.032 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.138
-chess       0.5     nos=   15653 mem=    0.0MB seq=    1.094 gpu=   1.305 speedup=   0.8x | sort=1.058 lcp=0.017 scan=0.015 nos=0.033 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.139
-mushroom    0.3     nos=    1867 mem=    0.0MB seq=    0.702 gpu=   1.678 speedup=   0.4x | sort=1.460 lcp=0.015 scan=0.015 nos=0.029 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.116
-mushroom    0.2     nos=    6506 mem=    0.0MB seq=    1.161 gpu=   1.919 speedup=   0.6x | sort=1.676 lcp=0.015 scan=0.016 nos=0.030 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.143
-mushroom    0.1     nos=   14322 mem=    0.0MB seq=    1.676 gpu=   1.998 speedup=   0.8x | sort=1.748 lcp=0.015 scan=0.015 nos=0.030 sparse=0.032 pais=0.006 contadores=0.005 cabecalho=0.142
-mushroom    0.05    nos=   22292 mem=    0.0MB seq=    2.296 gpu=   2.025 speedup=   1.1x | sort=1.774 lcp=0.015 scan=0.016 nos=0.031 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.145
-accidents   0.8     nos=     608 mem=    0.0MB seq=   12.907 gpu=   2.639 speedup=   4.9x | sort=2.362 lcp=0.019 scan=0.018 nos=0.030 sparse=0.080 pais=0.007 contadores=0.007 cabecalho=0.115
-accidents   0.6     nos=   41554 mem=    0.0MB seq=   32.472 gpu=   4.471 speedup=   7.3x | sort=4.147 lcp=0.029 scan=0.018 nos=0.033 sparse=0.080 pais=0.007 contadores=0.007 cabecalho=0.150
-accidents   0.4     nos=  409663 mem=    0.0MB seq=   79.127 gpu=   5.351 speedup=  14.8x | sort=4.954 lcp=0.055 scan=0.018 nos=0.053 sparse=0.080 pais=0.014 contadores=0.012 cabecalho=0.163
-accidents   0.3     nos=  528018 mem=    0.0MB seq=  100.203 gpu=   5.437 speedup=  18.4x | sort=5.014 lcp=0.064 scan=0.018 nos=0.064 sparse=0.080 pais=0.015 contadores=0.013 cabecalho=0.167
-T10I4D100K  0.01    nos=  515122 mem=   32.0MB seq=   29.019 gpu=   1.074 speedup=  27.0x | sort=0.680 lcp=0.015 scan=0.016 nos=0.061 sparse=0.045 pais=0.013 contadores=0.012 cabecalho=0.233
-T10I4D100K  0.005   nos=  646062 mem=   32.0MB seq=   51.842 gpu=   1.109 speedup=  46.7x | sort=0.697 lcp=0.014 scan=0.016 nos=0.071 sparse=0.045 pais=0.015 contadores=0.014 cabecalho=0.236
-T10I4D100K  0.002   nos=  703357 mem=   32.0MB seq=   53.251 gpu=   1.130 speedup=  47.1x | sort=0.709 lcp=0.015 scan=0.016 nos=0.076 sparse=0.045 pais=0.016 contadores=0.014 cabecalho=0.239
-T10I4D100K  0.001   nos=  711002 mem=   32.0MB seq=   53.638 gpu=   1.134 speedup=  47.3x | sort=0.717 lcp=0.015 scan=0.016 nos=0.075 sparse=0.045 pais=0.016 contadores=0.014 cabecalho=0.235
-retail      0.01    nos=   31035 mem=    0.0MB seq=    2.403 gpu=   1.020 speedup=   2.4x | sort=0.765 lcp=0.014 scan=0.016 nos=0.029 sparse=0.044 pais=0.006 contadores=0.006 cabecalho=0.143
-retail      0.005   nos=  106286 mem=    0.0MB seq=    6.706 gpu=   1.054 speedup=   6.4x | sort=0.790 lcp=0.014 scan=0.016 nos=0.033 sparse=0.044 pais=0.006 contadores=0.006 cabecalho=0.143
-retail      0.002   nos=  292501 mem=    0.0MB seq=   23.935 gpu=   1.128 speedup=  21.2x | sort=0.822 lcp=0.015 scan=0.016 nos=0.047 sparse=0.044 pais=0.010 contadores=0.008 cabecalho=0.158
-retail      0.001   nos=  433381 mem=    0.0MB seq=   25.256 gpu=   1.164 speedup=  21.7x | sort=0.841 lcp=0.015 scan=0.016 nos=0.061 sparse=0.044 pais=0.012 contadores=0.011 cabecalho=0.164
-kosarak     0.01    nos=  294539 mem=    0.0MB seq=   34.518 gpu=   3.082 speedup=  11.2x | sort=2.619 lcp=0.024 scan=0.019 nos=0.048 sparse=0.171 pais=0.013 contadores=0.011 cabecalho=0.171
-kosarak     0.005   nos=  857718 mem=    0.0MB seq=   79.316 gpu=   3.342 speedup=  23.7x | sort=2.781 lcp=0.025 scan=0.019 nos=0.103 sparse=0.174 pais=0.026 contadores=0.021 cabecalho=0.185
-kosarak     0.002   nos= 1994699 mem=    0.0MB seq=  184.502 gpu=   3.890 speedup=  47.4x | sort=3.060 lcp=0.026 scan=0.020 nos=0.243 sparse=0.175 pais=0.058 contadores=0.049 cabecalho=0.260
-kosarak     0.001   nos= 2898483 mem=   32.0MB seq=  308.772 gpu=   4.450 speedup=  69.4x | sort=3.238 lcp=0.027 scan=0.020 nos=0.431 sparse=0.179 pais=0.096 contadores=0.099 cabecalho=0.364
+== common inicio Fri Oct 23 08:59:39 PM UTC 2026
+chess       0.8     nos=     720 mem=    0.0MB seq=    0.283 gpu=   0.824 speedup=   0.3x | sort=0.612 lcp=0.014 scan=0.016 nos=0.030 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.110
+chess       0.7     nos=    2168 mem=    0.0MB seq=    0.457 gpu=   1.010 speedup=   0.5x | sort=0.794 lcp=0.015 scan=0.016 nos=0.030 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.112
+chess       0.6     nos=   10844 mem=    0.0MB seq=    0.968 gpu=   1.267 speedup=   0.8x | sort=1.022 lcp=0.016 scan=0.015 nos=0.033 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.137
+chess       0.5     nos=   15653 mem=    0.0MB seq=    1.082 gpu=   1.309 speedup=   0.8x | sort=1.060 lcp=0.017 scan=0.016 nos=0.033 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.137
+mushroom    0.3     nos=    1867 mem=    0.0MB seq=    0.702 gpu=   1.681 speedup=   0.4x | sort=1.464 lcp=0.015 scan=0.015 nos=0.029 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.116
+mushroom    0.2     nos=    6506 mem=    0.0MB seq=    1.164 gpu=   1.915 speedup=   0.6x | sort=1.671 lcp=0.015 scan=0.015 nos=0.030 sparse=0.032 pais=0.006 contadores=0.005 cabecalho=0.139
+mushroom    0.1     nos=   14322 mem=    0.0MB seq=    1.671 gpu=   1.995 speedup=   0.8x | sort=1.747 lcp=0.015 scan=0.015 nos=0.030 sparse=0.032 pais=0.006 contadores=0.005 cabecalho=0.144
+mushroom    0.05    nos=   22292 mem=    0.0MB seq=    2.217 gpu=   2.015 speedup=   1.1x | sort=1.767 lcp=0.015 scan=0.016 nos=0.031 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.142
+accidents   0.8     nos=     608 mem=    0.0MB seq=   12.913 gpu=   2.630 speedup=   4.9x | sort=2.354 lcp=0.019 scan=0.018 nos=0.030 sparse=0.081 pais=0.007 contadores=0.007 cabecalho=0.113
+accidents   0.6     nos=   41554 mem=    0.0MB seq=   32.538 gpu=   4.468 speedup=   7.3x | sort=4.143 lcp=0.029 scan=0.018 nos=0.032 sparse=0.081 pais=0.007 contadores=0.007 cabecalho=0.149
+accidents   0.4     nos=  409663 mem=    0.0MB seq=   76.608 gpu=   5.349 speedup=  14.3x | sort=4.950 lcp=0.058 scan=0.018 nos=0.055 sparse=0.080 pais=0.014 contadores=0.012 cabecalho=0.162
+accidents   0.3     nos=  528018 mem=    0.0MB seq=   98.293 gpu=   5.422 speedup=  18.1x | sort=5.004 lcp=0.063 scan=0.018 nos=0.062 sparse=0.080 pais=0.015 contadores=0.013 cabecalho=0.163
+T10I4D100K  0.01    nos=  515122 mem=   32.0MB seq=   29.241 gpu=   1.066 speedup=  27.4x | sort=0.680 lcp=0.014 scan=0.016 nos=0.061 sparse=0.045 pais=0.013 contadores=0.012 cabecalho=0.225
+T10I4D100K  0.005   nos=  646062 mem=   32.0MB seq=   48.263 gpu=   1.103 speedup=  43.7x | sort=0.697 lcp=0.014 scan=0.016 nos=0.071 sparse=0.045 pais=0.015 contadores=0.014 cabecalho=0.230
+T10I4D100K  0.002   nos=  703357 mem=   32.0MB seq=   51.044 gpu=   1.126 speedup=  45.3x | sort=0.707 lcp=0.015 scan=0.016 nos=0.075 sparse=0.045 pais=0.016 contadores=0.014 cabecalho=0.234
+T10I4D100K  0.001   nos=  711002 mem=   32.0MB seq=   50.624 gpu=   1.132 speedup=  44.7x | sort=0.711 lcp=0.015 scan=0.016 nos=0.077 sparse=0.046 pais=0.016 contadores=0.014 cabecalho=0.235
+retail      0.01    nos=   31035 mem=    0.0MB seq=    2.374 gpu=   1.009 speedup=   2.4x | sort=0.755 lcp=0.013 scan=0.016 nos=0.029 sparse=0.043 pais=0.006 contadores=0.005 cabecalho=0.139
+retail      0.005   nos=  106286 mem=    0.0MB seq=    6.982 gpu=   1.051 speedup=   6.6x | sort=0.787 lcp=0.014 scan=0.016 nos=0.033 sparse=0.043 pais=0.006 contadores=0.006 cabecalho=0.142
+retail      0.002   nos=  292501 mem=    0.0MB seq=   21.459 gpu=   1.123 speedup=  19.1x | sort=0.832 lcp=0.014 scan=0.016 nos=0.047 sparse=0.044 pais=0.009 contadores=0.008 cabecalho=0.157
+retail      0.001   nos=  433381 mem=    0.0MB seq=   24.915 gpu=   1.156 speedup=  21.6x | sort=0.837 lcp=0.015 scan=0.016 nos=0.060 sparse=0.044 pais=0.012 contadores=0.011 cabecalho=0.161
+kosarak     0.01    nos=  294539 mem=    0.0MB seq=   33.977 gpu=   3.073 speedup=  11.1x | sort=2.614 lcp=0.023 scan=0.019 nos=0.050 sparse=0.170 pais=0.013 contadores=0.010 cabecalho=0.169
+kosarak     0.005   nos=  857718 mem=    0.0MB seq=   73.346 gpu=   3.338 speedup=  22.0x | sort=2.786 lcp=0.025 scan=0.019 nos=0.106 sparse=0.174 pais=0.026 contadores=0.021 cabecalho=0.184
+kosarak     0.002   nos= 1994699 mem=    0.0MB seq=  177.465 gpu=   3.903 speedup=  45.5x | sort=3.063 lcp=0.026 scan=0.019 nos=0.244 sparse=0.176 pais=0.058 contadores=0.049 cabecalho=0.258
+kosarak     0.001   nos= 2898483 mem=   32.0MB seq=  298.950 gpu=   4.452 speedup=  67.1x | sort=3.236 lcp=0.027 scan=0.020 nos=0.428 sparse=0.179 pais=0.095 contadores=0.099 cabecalho=0.366
 gravado /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/results/build.csv
-seq          chess       0.8      rep=1 total=       6.3 ms OK
-seq          chess       0.8      rep=2 total=       6.2 ms OK
-seq          chess       0.8      rep=3 total=       6.1 ms OK
+seq          chess       0.8      rep=1 total=       6.4 ms OK
+seq          chess       0.8      rep=2 total=       6.0 ms OK
+seq          chess       0.8      rep=3 total=       6.2 ms OK
 seq          chess       0.8      rep=4 total=       6.0 ms OK
-seq          chess       0.8      rep=5 total=       5.9 ms OK
-gpu_static   chess       0.8      rep=1 total=      12.5 ms OK
-gpu_static   chess       0.8      rep=2 total=      12.4 ms OK
+seq          chess       0.8      rep=5 total=       6.0 ms OK
+gpu_static   chess       0.8      rep=1 total=      12.2 ms OK
+gpu_static   chess       0.8      rep=2 total=      12.2 ms OK
 gpu_static   chess       0.8      rep=3 total=      12.2 ms OK
 gpu_static   chess       0.8      rep=4 total=      12.2 ms OK
-gpu_static   chess       0.8      rep=5 total=      12.5 ms OK
-gpu_dynamic  chess       0.8      rep=1 total=       7.5 ms OK
-gpu_dynamic  chess       0.8      rep=2 total=       7.5 ms OK
-gpu_dynamic  chess       0.8      rep=3 total=       7.5 ms OK
-gpu_dynamic  chess       0.8      rep=4 total=       7.6 ms OK
+gpu_static   chess       0.8      rep=5 total=      12.3 ms OK
+gpu_dynamic  chess       0.8      rep=1 total=       7.1 ms OK
+gpu_dynamic  chess       0.8      rep=2 total=       7.3 ms OK
+gpu_dynamic  chess       0.8      rep=3 total=       7.2 ms OK
+gpu_dynamic  chess       0.8      rep=4 total=       7.3 ms OK
 gpu_dynamic  chess       0.8      rep=5 total=       7.5 ms OK
-gpu_apriori  chess       0.8      rep=1 total=       7.2 ms OK
+gpu_apriori  chess       0.8      rep=1 total=       6.9 ms OK
 gpu_apriori  chess       0.8      rep=2 total=       6.9 ms OK
-gpu_apriori  chess       0.8      rep=3 total=       7.3 ms OK
-gpu_apriori  chess       0.8      rep=4 total=       7.2 ms OK
+gpu_apriori  chess       0.8      rep=3 total=       7.5 ms OK
+gpu_apriori  chess       0.8      rep=4 total=       7.0 ms OK
 gpu_apriori  chess       0.8      rep=5 total=       7.0 ms OK
-gpu_eclat    chess       0.8      rep=1 total=     100.5 ms OK
-gpu_eclat    chess       0.8      rep=2 total=     102.0 ms OK
-gpu_eclat    chess       0.8      rep=3 total=     100.5 ms OK
-gpu_eclat    chess       0.8      rep=4 total=      99.9 ms OK
-gpu_eclat    chess       0.8      rep=5 total=      99.6 ms OK
-seq          chess       0.7      rep=1 total=      21.4 ms OK
-seq          chess       0.7      rep=2 total=      22.8 ms OK
+gpu_eclat    chess       0.8      rep=1 total=      99.1 ms OK
+gpu_eclat    chess       0.8      rep=2 total=      97.6 ms OK
+gpu_eclat    chess       0.8      rep=3 total=      97.7 ms OK
+gpu_eclat    chess       0.8      rep=4 total=      98.3 ms OK
+gpu_eclat    chess       0.8      rep=5 total=      97.5 ms OK
+seq          chess       0.7      rep=1 total=      22.5 ms OK
+seq          chess       0.7      rep=2 total=      21.4 ms OK
 seq          chess       0.7      rep=3 total=      21.7 ms OK
-seq          chess       0.7      rep=4 total=      21.8 ms OK
-seq          chess       0.7      rep=5 total=      21.0 ms OK
-gpu_static   chess       0.7      rep=1 total=      40.3 ms OK
-gpu_static   chess       0.7      rep=2 total=      42.1 ms OK
-gpu_static   chess       0.7      rep=3 total=      41.9 ms OK
-gpu_static   chess       0.7      rep=4 total=      42.2 ms OK
-gpu_static   chess       0.7      rep=5 total=      42.2 ms OK
-gpu_dynamic  chess       0.7      rep=1 total=      17.4 ms OK
-gpu_dynamic  chess       0.7      rep=2 total=      17.7 ms OK
-gpu_dynamic  chess       0.7      rep=3 total=      17.6 ms OK
-gpu_dynamic  chess       0.7      rep=4 total=      17.5 ms OK
-gpu_dynamic  chess       0.7      rep=5 total=      17.5 ms OK
-gpu_apriori  chess       0.7      rep=1 total=      21.2 ms OK
-gpu_apriori  chess       0.7      rep=2 total=      21.3 ms OK
-gpu_apriori  chess       0.7      rep=3 total=      21.2 ms OK
-gpu_apriori  chess       0.7      rep=4 total=      21.6 ms OK
-gpu_apriori  chess       0.7      rep=5 total=      21.9 ms OK
-gpu_eclat    chess       0.7      rep=1 total=     115.2 ms OK
-gpu_eclat    chess       0.7      rep=2 total=     111.9 ms OK
-gpu_eclat    chess       0.7      rep=3 total=     112.3 ms OK
-gpu_eclat    chess       0.7      rep=4 total=     115.1 ms OK
-gpu_eclat    chess       0.7      rep=5 total=     112.7 ms OK
-seq          chess       0.6      rep=1 total=     105.1 ms OK
-seq          chess       0.6      rep=2 total=     102.9 ms OK
-seq          chess       0.6      rep=3 total=     103.8 ms OK
-seq          chess       0.6      rep=4 total=     103.0 ms OK
-seq          chess       0.6      rep=5 total=     103.7 ms OK
-gpu_static   chess       0.6      rep=1 total=     193.0 ms OK
-gpu_static   chess       0.6      rep=2 total=     192.9 ms OK
-gpu_static   chess       0.6      rep=3 total=     192.3 ms OK
-gpu_static   chess       0.6      rep=4 total=     192.6 ms OK
-gpu_static   chess       0.6      rep=5 total=     191.9 ms OK
-gpu_dynamic  chess       0.6      rep=1 total=      77.5 ms OK
-gpu_dynamic  chess       0.6      rep=2 total=      76.3 ms OK
-gpu_dynamic  chess       0.6      rep=3 total=      77.5 ms OK
-gpu_dynamic  chess       0.6      rep=4 total=      77.6 ms OK
-gpu_dynamic  chess       0.6      rep=5 total=      76.5 ms OK
-gpu_apriori  chess       0.6      rep=1 total=     111.7 ms OK
-gpu_apriori  chess       0.6      rep=2 total=     111.4 ms OK
-gpu_apriori  chess       0.6      rep=3 total=     110.6 ms OK
-gpu_apriori  chess       0.6      rep=4 total=     111.2 ms OK
-gpu_apriori  chess       0.6      rep=5 total=     109.8 ms OK
-gpu_eclat    chess       0.6      rep=1 total=     192.0 ms OK
-gpu_eclat    chess       0.6      rep=2 total=     190.7 ms OK
-gpu_eclat    chess       0.6      rep=3 total=     194.4 ms OK
-gpu_eclat    chess       0.6      rep=4 total=     192.3 ms OK
-gpu_eclat    chess       0.6      rep=5 total=     191.9 ms OK
-seq          chess       0.5      rep=1 total=     582.6 ms OK
-seq          chess       0.5      rep=2 total=     571.8 ms OK
-seq          chess       0.5      rep=3 total=     556.3 ms OK
-seq          chess       0.5      rep=4 total=     563.3 ms OK
-seq          chess       0.5      rep=5 total=     567.3 ms OK
-gpu_static   chess       0.5      rep=1 total=     925.1 ms OK
-gpu_static   chess       0.5      rep=2 total=     928.1 ms OK
-gpu_static   chess       0.5      rep=3 total=     920.1 ms OK
-gpu_static   chess       0.5      rep=4 total=     929.4 ms OK
-gpu_static   chess       0.5      rep=5 total=     924.9 ms OK
-gpu_dynamic  chess       0.5      rep=1 total=     502.5 ms OK
-gpu_dynamic  chess       0.5      rep=2 total=     511.2 ms OK
-gpu_dynamic  chess       0.5      rep=3 total=     506.4 ms OK
-gpu_dynamic  chess       0.5      rep=4 total=     509.5 ms OK
-gpu_dynamic  chess       0.5      rep=5 total=     503.7 ms OK
-gpu_apriori  chess       0.5      rep=1 total=     761.5 ms OK
-gpu_apriori  chess       0.5      rep=2 total=     760.3 ms OK
-gpu_apriori  chess       0.5      rep=3 total=     746.9 ms OK
-gpu_apriori  chess       0.5      rep=4 total=     807.3 ms OK
-gpu_apriori  chess       0.5      rep=5 total=     750.8 ms OK
-gpu_eclat    chess       0.5      rep=1 total=     736.1 ms OK
-gpu_eclat    chess       0.5      rep=2 total=     742.6 ms OK
-gpu_eclat    chess       0.5      rep=3 total=     746.4 ms OK
-gpu_eclat    chess       0.5      rep=4 total=     740.6 ms OK
-gpu_eclat    chess       0.5      rep=5 total=     737.8 ms OK
-seq          mushroom    0.3      rep=1 total=       4.9 ms OK
-seq          mushroom    0.3      rep=2 total=       5.1 ms OK
-seq          mushroom    0.3      rep=3 total=       5.1 ms OK
+seq          chess       0.7      rep=4 total=      21.6 ms OK
+seq          chess       0.7      rep=5 total=      22.9 ms OK
+gpu_static   chess       0.7      rep=1 total=      37.5 ms OK
+gpu_static   chess       0.7      rep=2 total=      39.7 ms OK
+gpu_static   chess       0.7      rep=3 total=      39.8 ms OK
+gpu_static   chess       0.7      rep=4 total=      39.6 ms OK
+gpu_static   chess       0.7      rep=5 total=      39.6 ms OK
+gpu_dynamic  chess       0.7      rep=1 total=      14.8 ms OK
+gpu_dynamic  chess       0.7      rep=2 total=      14.9 ms OK
+gpu_dynamic  chess       0.7      rep=3 total=      14.7 ms OK
+gpu_dynamic  chess       0.7      rep=4 total=      14.7 ms OK
+gpu_dynamic  chess       0.7      rep=5 total=      14.7 ms OK
+gpu_apriori  chess       0.7      rep=1 total=      21.3 ms OK
+gpu_apriori  chess       0.7      rep=2 total=      22.0 ms OK
+gpu_apriori  chess       0.7      rep=3 total=      21.4 ms OK
+gpu_apriori  chess       0.7      rep=4 total=      21.4 ms OK
+gpu_apriori  chess       0.7      rep=5 total=      21.4 ms OK
+gpu_eclat    chess       0.7      rep=1 total=     110.7 ms OK
+gpu_eclat    chess       0.7      rep=2 total=     112.7 ms OK
+gpu_eclat    chess       0.7      rep=3 total=     111.0 ms OK
+gpu_eclat    chess       0.7      rep=4 total=     110.8 ms OK
+gpu_eclat    chess       0.7      rep=5 total=     111.1 ms OK
+seq          chess       0.6      rep=1 total=     100.1 ms OK
+seq          chess       0.6      rep=2 total=     103.4 ms OK
+seq          chess       0.6      rep=3 total=      99.9 ms OK
+seq          chess       0.6      rep=4 total=     103.9 ms OK
+seq          chess       0.6      rep=5 total=     101.9 ms OK
+gpu_static   chess       0.6      rep=1 total=     174.7 ms OK
+gpu_static   chess       0.6      rep=2 total=     174.8 ms OK
+gpu_static   chess       0.6      rep=3 total=     175.9 ms OK
+gpu_static   chess       0.6      rep=4 total=     174.8 ms OK
+gpu_static   chess       0.6      rep=5 total=     175.9 ms OK
+gpu_dynamic  chess       0.6      rep=1 total=      57.0 ms OK
+gpu_dynamic  chess       0.6      rep=2 total=      57.4 ms OK
+gpu_dynamic  chess       0.6      rep=3 total=      57.2 ms OK
+gpu_dynamic  chess       0.6      rep=4 total=      57.2 ms OK
+gpu_dynamic  chess       0.6      rep=5 total=      57.6 ms OK
+gpu_apriori  chess       0.6      rep=1 total=     111.3 ms OK
+gpu_apriori  chess       0.6      rep=2 total=     109.7 ms OK
+gpu_apriori  chess       0.6      rep=3 total=     110.1 ms OK
+gpu_apriori  chess       0.6      rep=4 total=     110.3 ms OK
+gpu_apriori  chess       0.6      rep=5 total=     111.7 ms OK
+gpu_eclat    chess       0.6      rep=1 total=     193.3 ms OK
+gpu_eclat    chess       0.6      rep=2 total=     190.9 ms OK
+gpu_eclat    chess       0.6      rep=3 total=     190.9 ms OK
+gpu_eclat    chess       0.6      rep=4 total=     190.9 ms OK
+gpu_eclat    chess       0.6      rep=5 total=     191.4 ms OK
+seq          chess       0.5      rep=1 total=     567.8 ms OK
+seq          chess       0.5      rep=2 total=     567.2 ms OK
+seq          chess       0.5      rep=3 total=     559.6 ms OK
+seq          chess       0.5      rep=4 total=     554.8 ms OK
+seq          chess       0.5      rep=5 total=     552.4 ms OK
+gpu_static   chess       0.5      rep=1 total=     749.5 ms OK
+gpu_static   chess       0.5      rep=2 total=     751.0 ms OK
+gpu_static   chess       0.5      rep=3 total=     749.4 ms OK
+gpu_static   chess       0.5      rep=4 total=     749.4 ms OK
+gpu_static   chess       0.5      rep=5 total=     751.2 ms OK
+gpu_dynamic  chess       0.5      rep=1 total=     305.6 ms OK
+gpu_dynamic  chess       0.5      rep=2 total=     303.2 ms OK
+gpu_dynamic  chess       0.5      rep=3 total=     306.3 ms OK
+gpu_dynamic  chess       0.5      rep=4 total=     304.4 ms OK
+gpu_dynamic  chess       0.5      rep=5 total=     304.2 ms OK
+gpu_apriori  chess       0.5      rep=1 total=     740.3 ms OK
+gpu_apriori  chess       0.5      rep=2 total=     781.7 ms OK
+gpu_apriori  chess       0.5      rep=3 total=     740.5 ms OK
+gpu_apriori  chess       0.5      rep=4 total=     737.7 ms OK
+gpu_apriori  chess       0.5      rep=5 total=     746.5 ms OK
+gpu_eclat    chess       0.5      rep=1 total=     736.4 ms OK
+gpu_eclat    chess       0.5      rep=2 total=     735.8 ms OK
+gpu_eclat    chess       0.5      rep=3 total=     741.8 ms OK
+gpu_eclat    chess       0.5      rep=4 total=     741.3 ms OK
+gpu_eclat    chess       0.5      rep=5 total=     735.8 ms OK
+seq          mushroom    0.3      rep=1 total=       4.8 ms OK
+seq          mushroom    0.3      rep=2 total=       4.9 ms OK
+seq          mushroom    0.3      rep=3 total=       5.0 ms OK
 seq          mushroom    0.3      rep=4 total=       5.0 ms OK
-seq          mushroom    0.3      rep=5 total=       5.1 ms OK
-gpu_static   mushroom    0.3      rep=1 total=       7.3 ms OK
+seq          mushroom    0.3      rep=5 total=       5.4 ms OK
+gpu_static   mushroom    0.3      rep=1 total=       7.2 ms OK
 gpu_static   mushroom    0.3      rep=2 total=       7.3 ms OK
-gpu_static   mushroom    0.3      rep=3 total=       7.2 ms OK
+gpu_static   mushroom    0.3      rep=3 total=       7.3 ms OK
 gpu_static   mushroom    0.3      rep=4 total=       7.3 ms OK
-gpu_static   mushroom    0.3      rep=5 total=       7.3 ms OK
+gpu_static   mushroom    0.3      rep=5 total=       7.4 ms OK
 gpu_dynamic  mushroom    0.3      rep=1 total=       7.4 ms OK
-gpu_dynamic  mushroom    0.3      rep=2 total=       7.3 ms OK
-gpu_dynamic  mushroom    0.3      rep=3 total=       7.3 ms OK
-gpu_dynamic  mushroom    0.3      rep=4 total=       7.3 ms OK
-gpu_dynamic  mushroom    0.3      rep=5 total=       7.3 ms OK
-gpu_apriori  mushroom    0.3      rep=1 total=       6.3 ms OK
-gpu_apriori  mushroom    0.3      rep=2 total=       6.1 ms OK
-gpu_apriori  mushroom    0.3      rep=3 total=       6.2 ms OK
-gpu_apriori  mushroom    0.3      rep=4 total=       6.0 ms OK
-gpu_apriori  mushroom    0.3      rep=5 total=       9.3 ms OK
-gpu_eclat    mushroom    0.3      rep=1 total=      34.5 ms OK
-gpu_eclat    mushroom    0.3      rep=2 total=      34.5 ms OK
-gpu_eclat    mushroom    0.3      rep=3 total=      34.2 ms OK
-gpu_eclat    mushroom    0.3      rep=4 total=      34.6 ms OK
-gpu_eclat    mushroom    0.3      rep=5 total=      34.6 ms OK
-seq          mushroom    0.2      rep=1 total=      19.3 ms OK
-seq          mushroom    0.2      rep=2 total=      19.2 ms OK
-seq          mushroom    0.2      rep=3 total=      18.4 ms OK
-seq          mushroom    0.2      rep=4 total=      18.7 ms OK
-seq          mushroom    0.2      rep=5 total=      18.6 ms OK
-gpu_static   mushroom    0.2      rep=1 total=      23.0 ms OK
-gpu_static   mushroom    0.2      rep=2 total=      22.9 ms OK
-gpu_static   mushroom    0.2      rep=3 total=      22.9 ms OK
-gpu_static   mushroom    0.2      rep=4 total=      23.4 ms OK
-gpu_static   mushroom    0.2      rep=5 total=      23.1 ms OK
-gpu_dynamic  mushroom    0.2      rep=1 total=      21.3 ms OK
-gpu_dynamic  mushroom    0.2      rep=2 total=      21.2 ms OK
-gpu_dynamic  mushroom    0.2      rep=3 total=      21.1 ms OK
-gpu_dynamic  mushroom    0.2      rep=4 total=      21.2 ms OK
-gpu_dynamic  mushroom    0.2      rep=5 total=      22.2 ms OK
-gpu_apriori  mushroom    0.2      rep=1 total=      24.3 ms OK
-gpu_apriori  mushroom    0.2      rep=2 total=      24.1 ms OK
-gpu_apriori  mushroom    0.2      rep=3 total=      24.6 ms OK
-gpu_apriori  mushroom    0.2      rep=4 total=      24.4 ms OK
+gpu_dynamic  mushroom    0.3      rep=2 total=       7.6 ms OK
+gpu_dynamic  mushroom    0.3      rep=3 total=       7.4 ms OK
+gpu_dynamic  mushroom    0.3      rep=4 total=       7.4 ms OK
+gpu_dynamic  mushroom    0.3      rep=5 total=       7.6 ms OK
+gpu_apriori  mushroom    0.3      rep=1 total=       6.1 ms OK
+gpu_apriori  mushroom    0.3      rep=2 total=       5.9 ms OK
+gpu_apriori  mushroom    0.3      rep=3 total=       6.1 ms OK
+gpu_apriori  mushroom    0.3      rep=4 total=       6.1 ms OK
+gpu_apriori  mushroom    0.3      rep=5 total=       6.2 ms OK
+gpu_eclat    mushroom    0.3      rep=1 total=      34.1 ms OK
+gpu_eclat    mushroom    0.3      rep=2 total=      33.9 ms OK
+gpu_eclat    mushroom    0.3      rep=3 total=      34.1 ms OK
+gpu_eclat    mushroom    0.3      rep=4 total=      34.0 ms OK
+gpu_eclat    mushroom    0.3      rep=5 total=      34.2 ms OK
+seq          mushroom    0.2      rep=1 total=      18.3 ms OK
+seq          mushroom    0.2      rep=2 total=      19.1 ms OK
+seq          mushroom    0.2      rep=3 total=      19.2 ms OK
+seq          mushroom    0.2      rep=4 total=      19.0 ms OK
+seq          mushroom    0.2      rep=5 total=      21.1 ms OK
+gpu_static   mushroom    0.2      rep=1 total=      21.0 ms OK
+gpu_static   mushroom    0.2      rep=2 total=      21.2 ms OK
+gpu_static   mushroom    0.2      rep=3 total=      21.4 ms OK
+gpu_static   mushroom    0.2      rep=4 total=      21.5 ms OK
+gpu_static   mushroom    0.2      rep=5 total=      21.5 ms OK
+gpu_dynamic  mushroom    0.2      rep=1 total=      19.9 ms OK
+gpu_dynamic  mushroom    0.2      rep=2 total=      19.7 ms OK
+gpu_dynamic  mushroom    0.2      rep=3 total=      19.3 ms OK
+gpu_dynamic  mushroom    0.2      rep=4 total=      19.5 ms OK
+gpu_dynamic  mushroom    0.2      rep=5 total=      20.7 ms OK
+gpu_apriori  mushroom    0.2      rep=1 total=      25.4 ms OK
+gpu_apriori  mushroom    0.2      rep=2 total=      24.2 ms OK
+gpu_apriori  mushroom    0.2      rep=3 total=      25.0 ms OK
+gpu_apriori  mushroom    0.2      rep=4 total=      24.5 ms OK
 gpu_apriori  mushroom    0.2      rep=5 total=      24.3 ms OK
-gpu_eclat    mushroom    0.2      rep=1 total=      53.7 ms OK
-gpu_eclat    mushroom    0.2      rep=2 total=      51.0 ms OK
-gpu_eclat    mushroom    0.2      rep=3 total=      51.3 ms OK
-gpu_eclat    mushroom    0.2      rep=4 total=      51.2 ms OK
-gpu_eclat    mushroom    0.2      rep=5 total=      53.3 ms OK
-seq          mushroom    0.1      rep=1 total=     178.9 ms OK
-seq          mushroom    0.1      rep=2 total=     179.8 ms OK
-seq          mushroom    0.1      rep=3 total=     178.2 ms OK
-seq          mushroom    0.1      rep=4 total=     180.5 ms OK
-seq          mushroom    0.1      rep=5 total=     180.6 ms OK
-gpu_static   mushroom    0.1      rep=1 total=     173.5 ms OK
-gpu_static   mushroom    0.1      rep=2 total=     174.9 ms OK
-gpu_static   mushroom    0.1      rep=3 total=     173.7 ms OK
-gpu_static   mushroom    0.1      rep=4 total=     177.0 ms OK
-gpu_static   mushroom    0.1      rep=5 total=     173.6 ms OK
-gpu_dynamic  mushroom    0.1      rep=1 total=     160.9 ms OK
-gpu_dynamic  mushroom    0.1      rep=2 total=     162.4 ms OK
-gpu_dynamic  mushroom    0.1      rep=3 total=     162.0 ms OK
-gpu_dynamic  mushroom    0.1      rep=4 total=     163.1 ms OK
-gpu_dynamic  mushroom    0.1      rep=5 total=     165.5 ms OK
-gpu_apriori  mushroom    0.1      rep=1 total=     284.9 ms OK
-gpu_apriori  mushroom    0.1      rep=2 total=     281.1 ms OK
-gpu_apriori  mushroom    0.1      rep=3 total=     283.5 ms OK
-gpu_apriori  mushroom    0.1      rep=4 total=     281.2 ms OK
-gpu_apriori  mushroom    0.1      rep=5 total=     281.4 ms OK
-gpu_eclat    mushroom    0.1      rep=1 total=     284.3 ms OK
-gpu_eclat    mushroom    0.1      rep=2 total=     280.2 ms OK
-gpu_eclat    mushroom    0.1      rep=3 total=     288.5 ms OK
-gpu_eclat    mushroom    0.1      rep=4 total=     285.9 ms OK
-gpu_eclat    mushroom    0.1      rep=5 total=     284.5 ms OK
-seq          mushroom    0.05     rep=1 total=    1264.0 ms OK
-seq          mushroom    0.05     rep=2 total=    1257.1 ms OK
-seq          mushroom    0.05     rep=3 total=    1268.9 ms OK
-seq          mushroom    0.05     rep=4 total=    1267.8 ms OK
-seq          mushroom    0.05     rep=5 total=    1264.3 ms OK
-gpu_static   mushroom    0.05     rep=1 total=    1401.1 ms OK
-gpu_static   mushroom    0.05     rep=2 total=    1395.7 ms OK
-gpu_static   mushroom    0.05     rep=3 total=    1391.7 ms OK
-gpu_static   mushroom    0.05     rep=4 total=    1393.6 ms OK
-gpu_static   mushroom    0.05     rep=5 total=    1400.4 ms OK
-gpu_dynamic  mushroom    0.05     rep=1 total=    1197.4 ms OK
-gpu_dynamic  mushroom    0.05     rep=2 total=    1202.4 ms OK
-gpu_dynamic  mushroom    0.05     rep=3 total=    1206.0 ms OK
-gpu_dynamic  mushroom    0.05     rep=4 total=    1195.4 ms OK
-gpu_dynamic  mushroom    0.05     rep=5 total=    1201.6 ms OK
-gpu_apriori  mushroom    0.05     rep=1 total=    2525.6 ms OK
-gpu_apriori  mushroom    0.05     rep=2 total=    2612.1 ms OK
-gpu_apriori  mushroom    0.05     rep=3 total=    2550.8 ms OK
-gpu_apriori  mushroom    0.05     rep=4 total=    2598.0 ms OK
-gpu_apriori  mushroom    0.05     rep=5 total=    2628.1 ms OK
-gpu_eclat    mushroom    0.05     rep=1 total=    2088.0 ms OK
-gpu_eclat    mushroom    0.05     rep=2 total=    2088.7 ms OK
-gpu_eclat    mushroom    0.05     rep=3 total=    2096.5 ms OK
-gpu_eclat    mushroom    0.05     rep=4 total=    2084.9 ms OK
-gpu_eclat    mushroom    0.05     rep=5 total=    2093.8 ms OK
-seq          accidents   0.8      rep=1 total=     135.9 ms OK
-seq          accidents   0.8      rep=2 total=     136.1 ms OK
-seq          accidents   0.8      rep=3 total=     130.8 ms OK
-seq          accidents   0.8      rep=4 total=     132.2 ms OK
-seq          accidents   0.8      rep=5 total=     138.4 ms OK
-gpu_static   accidents   0.8      rep=1 total=      98.4 ms OK
-gpu_static   accidents   0.8      rep=2 total=      93.1 ms OK
-gpu_static   accidents   0.8      rep=3 total=      94.5 ms OK
-gpu_static   accidents   0.8      rep=4 total=      93.2 ms OK
-gpu_static   accidents   0.8      rep=5 total=      93.7 ms OK
-gpu_dynamic  accidents   0.8      rep=1 total=      94.0 ms OK
-gpu_dynamic  accidents   0.8      rep=2 total=      94.4 ms OK
-gpu_dynamic  accidents   0.8      rep=3 total=      94.5 ms OK
-gpu_dynamic  accidents   0.8      rep=4 total=      96.9 ms OK
-gpu_dynamic  accidents   0.8      rep=5 total=      94.4 ms OK
-gpu_apriori  accidents   0.8      rep=1 total=     128.2 ms OK
-gpu_apriori  accidents   0.8      rep=2 total=     127.0 ms OK
-gpu_apriori  accidents   0.8      rep=3 total=     128.6 ms OK
-gpu_apriori  accidents   0.8      rep=4 total=     127.4 ms OK
-gpu_apriori  accidents   0.8      rep=5 total=     124.6 ms OK
-gpu_eclat    accidents   0.8      rep=1 total=     121.1 ms OK
-gpu_eclat    accidents   0.8      rep=2 total=     122.1 ms OK
-gpu_eclat    accidents   0.8      rep=3 total=     122.3 ms OK
-gpu_eclat    accidents   0.8      rep=4 total=     122.9 ms OK
-gpu_eclat    accidents   0.8      rep=5 total=     119.6 ms OK
-seq          accidents   0.6      rep=1 total=     179.2 ms OK
-seq          accidents   0.6      rep=2 total=     183.4 ms OK
-seq          accidents   0.6      rep=3 total=     180.8 ms OK
-seq          accidents   0.6      rep=4 total=     178.2 ms OK
-seq          accidents   0.6      rep=5 total=     176.2 ms OK
-gpu_static   accidents   0.6      rep=1 total=      97.9 ms OK
-gpu_static   accidents   0.6      rep=2 total=      98.3 ms OK
-gpu_static   accidents   0.6      rep=3 total=      99.5 ms OK
-gpu_static   accidents   0.6      rep=4 total=      99.9 ms OK
-gpu_static   accidents   0.6      rep=5 total=     102.1 ms OK
-gpu_dynamic  accidents   0.6      rep=1 total=     109.8 ms OK
-gpu_dynamic  accidents   0.6      rep=2 total=     102.6 ms OK
-gpu_dynamic  accidents   0.6      rep=3 total=     103.5 ms OK
-gpu_dynamic  accidents   0.6      rep=4 total=     101.5 ms OK
-gpu_dynamic  accidents   0.6      rep=5 total=     101.2 ms OK
-gpu_apriori  accidents   0.6      rep=1 total=     155.8 ms OK
-gpu_apriori  accidents   0.6      rep=2 total=     153.6 ms OK
-gpu_apriori  accidents   0.6      rep=3 total=     155.2 ms OK
-gpu_apriori  accidents   0.6      rep=4 total=     152.4 ms OK
-gpu_apriori  accidents   0.6      rep=5 total=     154.8 ms OK
-gpu_eclat    accidents   0.6      rep=1 total=     144.9 ms OK
-gpu_eclat    accidents   0.6      rep=2 total=     146.8 ms OK
-gpu_eclat    accidents   0.6      rep=3 total=     147.9 ms OK
-gpu_eclat    accidents   0.6      rep=4 total=     147.0 ms OK
-gpu_eclat    accidents   0.6      rep=5 total=     156.7 ms OK
-seq          accidents   0.4      rep=1 total=     303.0 ms OK
-seq          accidents   0.4      rep=2 total=     304.9 ms OK
-seq          accidents   0.4      rep=3 total=     303.0 ms OK
-seq          accidents   0.4      rep=4 total=     303.8 ms OK
-seq          accidents   0.4      rep=5 total=     299.6 ms OK
-gpu_static   accidents   0.4      rep=1 total=     122.7 ms OK
-gpu_static   accidents   0.4      rep=2 total=     123.0 ms OK
-gpu_static   accidents   0.4      rep=3 total=     124.8 ms OK
-gpu_static   accidents   0.4      rep=4 total=     124.8 ms OK
-gpu_static   accidents   0.4      rep=5 total=     124.8 ms OK
-gpu_dynamic  accidents   0.4      rep=1 total=     128.3 ms OK
-gpu_dynamic  accidents   0.4      rep=2 total=     133.9 ms OK
-gpu_dynamic  accidents   0.4      rep=3 total=     129.3 ms OK
-gpu_dynamic  accidents   0.4      rep=4 total=     128.2 ms OK
-gpu_dynamic  accidents   0.4      rep=5 total=     130.4 ms OK
-gpu_apriori  accidents   0.4      rep=1 total=     185.4 ms OK
-gpu_apriori  accidents   0.4      rep=2 total=     183.8 ms OK
-gpu_apriori  accidents   0.4      rep=3 total=     184.8 ms OK
-gpu_apriori  accidents   0.4      rep=4 total=     184.0 ms OK
-gpu_apriori  accidents   0.4      rep=5 total=     185.8 ms OK
-gpu_eclat    accidents   0.4      rep=1 total=     179.2 ms OK
-gpu_eclat    accidents   0.4      rep=2 total=     179.8 ms OK
-gpu_eclat    accidents   0.4      rep=3 total=     178.2 ms OK
-gpu_eclat    accidents   0.4      rep=4 total=     180.2 ms OK
-gpu_eclat    accidents   0.4      rep=5 total=     178.8 ms OK
-seq          accidents   0.3      rep=1 total=     450.1 ms OK
-seq          accidents   0.3      rep=2 total=     443.1 ms OK
-seq          accidents   0.3      rep=3 total=     442.2 ms OK
-seq          accidents   0.3      rep=4 total=     442.2 ms OK
-seq          accidents   0.3      rep=5 total=     441.1 ms OK
-gpu_static   accidents   0.3      rep=1 total=     232.6 ms OK
-gpu_static   accidents   0.3      rep=2 total=     233.4 ms OK
-gpu_static   accidents   0.3      rep=3 total=     232.3 ms OK
-gpu_static   accidents   0.3      rep=4 total=     233.1 ms OK
-gpu_static   accidents   0.3      rep=5 total=     232.8 ms OK
-gpu_dynamic  accidents   0.3      rep=1 total=     196.4 ms OK
-gpu_dynamic  accidents   0.3      rep=2 total=     180.1 ms OK
-gpu_dynamic  accidents   0.3      rep=3 total=     183.2 ms OK
-gpu_dynamic  accidents   0.3      rep=4 total=     182.0 ms OK
-gpu_dynamic  accidents   0.3      rep=5 total=     182.7 ms OK
-gpu_apriori  accidents   0.3      rep=1 total=     239.9 ms OK
-gpu_apriori  accidents   0.3      rep=2 total=     239.5 ms OK
-gpu_apriori  accidents   0.3      rep=3 total=     245.9 ms OK
-gpu_apriori  accidents   0.3      rep=4 total=     240.6 ms OK
-gpu_apriori  accidents   0.3      rep=5 total=     240.6 ms OK
-gpu_eclat    accidents   0.3      rep=1 total=     231.8 ms OK
-gpu_eclat    accidents   0.3      rep=2 total=     232.5 ms OK
-gpu_eclat    accidents   0.3      rep=3 total=     231.7 ms OK
-gpu_eclat    accidents   0.3      rep=4 total=     230.3 ms OK
-gpu_eclat    accidents   0.3      rep=5 total=     235.2 ms OK
-seq          T10I4D100K  0.01     rep=1 total=      75.3 ms OK
-seq          T10I4D100K  0.01     rep=2 total=      72.3 ms OK
-seq          T10I4D100K  0.01     rep=3 total=      67.8 ms OK
-seq          T10I4D100K  0.01     rep=4 total=      68.4 ms OK
-seq          T10I4D100K  0.01     rep=5 total=      75.2 ms OK
+gpu_eclat    mushroom    0.2      rep=1 total=      50.8 ms OK
+gpu_eclat    mushroom    0.2      rep=2 total=      50.9 ms OK
+gpu_eclat    mushroom    0.2      rep=3 total=      50.6 ms OK
+gpu_eclat    mushroom    0.2      rep=4 total=      50.3 ms OK
+gpu_eclat    mushroom    0.2      rep=5 total=      50.4 ms OK
+seq          mushroom    0.1      rep=1 total=     176.2 ms OK
+seq          mushroom    0.1      rep=2 total=     176.2 ms OK
+seq          mushroom    0.1      rep=3 total=     181.0 ms OK
+seq          mushroom    0.1      rep=4 total=     176.9 ms OK
+seq          mushroom    0.1      rep=5 total=     177.0 ms OK
+gpu_static   mushroom    0.1      rep=1 total=     146.6 ms OK
+gpu_static   mushroom    0.1      rep=2 total=     147.3 ms OK
+gpu_static   mushroom    0.1      rep=3 total=     148.0 ms OK
+gpu_static   mushroom    0.1      rep=4 total=     147.9 ms OK
+gpu_static   mushroom    0.1      rep=5 total=     148.1 ms OK
+gpu_dynamic  mushroom    0.1      rep=1 total=     134.6 ms OK
+gpu_dynamic  mushroom    0.1      rep=2 total=     133.8 ms OK
+gpu_dynamic  mushroom    0.1      rep=3 total=     136.0 ms OK
+gpu_dynamic  mushroom    0.1      rep=4 total=     134.5 ms OK
+gpu_dynamic  mushroom    0.1      rep=5 total=     134.2 ms OK
+gpu_apriori  mushroom    0.1      rep=1 total=     280.8 ms OK
+gpu_apriori  mushroom    0.1      rep=2 total=     277.8 ms OK
+gpu_apriori  mushroom    0.1      rep=3 total=     277.7 ms OK
+gpu_apriori  mushroom    0.1      rep=4 total=     279.4 ms OK
+gpu_apriori  mushroom    0.1      rep=5 total=     274.8 ms OK
+gpu_eclat    mushroom    0.1      rep=1 total=     283.2 ms OK
+gpu_eclat    mushroom    0.1      rep=2 total=     284.3 ms OK
+gpu_eclat    mushroom    0.1      rep=3 total=     283.0 ms OK
+gpu_eclat    mushroom    0.1      rep=4 total=     283.0 ms OK
+gpu_eclat    mushroom    0.1      rep=5 total=     284.0 ms OK
+seq          mushroom    0.05     rep=1 total=    1247.2 ms OK
+seq          mushroom    0.05     rep=2 total=    1248.6 ms OK
+seq          mushroom    0.05     rep=3 total=    1255.9 ms OK
+seq          mushroom    0.05     rep=4 total=    1247.0 ms OK
+seq          mushroom    0.05     rep=5 total=    1247.3 ms OK
+gpu_static   mushroom    0.05     rep=1 total=    1166.4 ms OK
+gpu_static   mushroom    0.05     rep=2 total=    1164.7 ms OK
+gpu_static   mushroom    0.05     rep=3 total=    1159.2 ms OK
+gpu_static   mushroom    0.05     rep=4 total=    1158.8 ms OK
+gpu_static   mushroom    0.05     rep=5 total=    1157.8 ms OK
+gpu_dynamic  mushroom    0.05     rep=1 total=     945.5 ms OK
+gpu_dynamic  mushroom    0.05     rep=2 total=     940.4 ms OK
+gpu_dynamic  mushroom    0.05     rep=3 total=     935.6 ms OK
+gpu_dynamic  mushroom    0.05     rep=4 total=     937.1 ms OK
+gpu_dynamic  mushroom    0.05     rep=5 total=     937.9 ms OK
+gpu_apriori  mushroom    0.05     rep=1 total=    2539.6 ms OK
+gpu_apriori  mushroom    0.05     rep=2 total=    2547.5 ms OK
+gpu_apriori  mushroom    0.05     rep=3 total=    2527.6 ms OK
+gpu_apriori  mushroom    0.05     rep=4 total=    2513.4 ms OK
+gpu_apriori  mushroom    0.05     rep=5 total=    2539.6 ms OK
+gpu_eclat    mushroom    0.05     rep=1 total=    2112.4 ms OK
+gpu_eclat    mushroom    0.05     rep=2 total=    2112.5 ms OK
+gpu_eclat    mushroom    0.05     rep=3 total=    2108.5 ms OK
+gpu_eclat    mushroom    0.05     rep=4 total=    2110.4 ms OK
+gpu_eclat    mushroom    0.05     rep=5 total=    2113.5 ms OK
+seq          accidents   0.8      rep=1 total=     130.5 ms OK
+seq          accidents   0.8      rep=2 total=     132.6 ms OK
+seq          accidents   0.8      rep=3 total=     129.0 ms OK
+seq          accidents   0.8      rep=4 total=     135.9 ms OK
+seq          accidents   0.8      rep=5 total=     131.6 ms OK
+gpu_static   accidents   0.8      rep=1 total=      92.2 ms OK
+gpu_static   accidents   0.8      rep=2 total=      89.0 ms OK
+gpu_static   accidents   0.8      rep=3 total=      89.0 ms OK
+gpu_static   accidents   0.8      rep=4 total=      89.3 ms OK
+gpu_static   accidents   0.8      rep=5 total=      90.5 ms OK
+gpu_dynamic  accidents   0.8      rep=1 total=      89.5 ms OK
+gpu_dynamic  accidents   0.8      rep=2 total=      91.2 ms OK
+gpu_dynamic  accidents   0.8      rep=3 total=      90.0 ms OK
+gpu_dynamic  accidents   0.8      rep=4 total=      90.0 ms OK
+gpu_dynamic  accidents   0.8      rep=5 total=      91.1 ms OK
+gpu_apriori  accidents   0.8      rep=1 total=     128.5 ms OK
+gpu_apriori  accidents   0.8      rep=2 total=     125.1 ms OK
+gpu_apriori  accidents   0.8      rep=3 total=     126.2 ms OK
+gpu_apriori  accidents   0.8      rep=4 total=     127.2 ms OK
+gpu_apriori  accidents   0.8      rep=5 total=     126.6 ms OK
+gpu_eclat    accidents   0.8      rep=1 total=     123.0 ms OK
+gpu_eclat    accidents   0.8      rep=2 total=     123.2 ms OK
+gpu_eclat    accidents   0.8      rep=3 total=     123.9 ms OK
+gpu_eclat    accidents   0.8      rep=4 total=     122.2 ms OK
+gpu_eclat    accidents   0.8      rep=5 total=     120.1 ms OK
+seq          accidents   0.6      rep=1 total=     185.6 ms OK
+seq          accidents   0.6      rep=2 total=     184.8 ms OK
+seq          accidents   0.6      rep=3 total=     178.3 ms OK
+seq          accidents   0.6      rep=4 total=     178.6 ms OK
+seq          accidents   0.6      rep=5 total=     178.7 ms OK
+gpu_static   accidents   0.6      rep=1 total=      95.3 ms OK
+gpu_static   accidents   0.6      rep=2 total=      95.9 ms OK
+gpu_static   accidents   0.6      rep=3 total=      96.1 ms OK
+gpu_static   accidents   0.6      rep=4 total=      97.4 ms OK
+gpu_static   accidents   0.6      rep=5 total=      95.5 ms OK
+gpu_dynamic  accidents   0.6      rep=1 total=      99.6 ms OK
+gpu_dynamic  accidents   0.6      rep=2 total=     102.9 ms OK
+gpu_dynamic  accidents   0.6      rep=3 total=      98.5 ms OK
+gpu_dynamic  accidents   0.6      rep=4 total=      99.9 ms OK
+gpu_dynamic  accidents   0.6      rep=5 total=      98.8 ms OK
+gpu_apriori  accidents   0.6      rep=1 total=     152.0 ms OK
+gpu_apriori  accidents   0.6      rep=2 total=     155.1 ms OK
+gpu_apriori  accidents   0.6      rep=3 total=     154.0 ms OK
+gpu_apriori  accidents   0.6      rep=4 total=     154.2 ms OK
+gpu_apriori  accidents   0.6      rep=5 total=     161.1 ms OK
+gpu_eclat    accidents   0.6      rep=1 total=     145.0 ms OK
+gpu_eclat    accidents   0.6      rep=2 total=     146.6 ms OK
+gpu_eclat    accidents   0.6      rep=3 total=     147.6 ms OK
+gpu_eclat    accidents   0.6      rep=4 total=     145.5 ms OK
+gpu_eclat    accidents   0.6      rep=5 total=     145.6 ms OK
+seq          accidents   0.4      rep=1 total=     300.3 ms OK
+seq          accidents   0.4      rep=2 total=     298.7 ms OK
+seq          accidents   0.4      rep=3 total=     305.3 ms OK
+seq          accidents   0.4      rep=4 total=     300.9 ms OK
+seq          accidents   0.4      rep=5 total=     300.9 ms OK
+gpu_static   accidents   0.4      rep=1 total=     121.5 ms OK
+gpu_static   accidents   0.4      rep=2 total=     119.6 ms OK
+gpu_static   accidents   0.4      rep=3 total=     119.6 ms OK
+gpu_static   accidents   0.4      rep=4 total=     119.6 ms OK
+gpu_static   accidents   0.4      rep=5 total=     120.6 ms OK
+gpu_dynamic  accidents   0.4      rep=1 total=     122.2 ms OK
+gpu_dynamic  accidents   0.4      rep=2 total=     123.6 ms OK
+gpu_dynamic  accidents   0.4      rep=3 total=     123.6 ms OK
+gpu_dynamic  accidents   0.4      rep=4 total=     122.3 ms OK
+gpu_dynamic  accidents   0.4      rep=5 total=     124.0 ms OK
+gpu_apriori  accidents   0.4      rep=1 total=     184.1 ms OK
+gpu_apriori  accidents   0.4      rep=2 total=     182.1 ms OK
+gpu_apriori  accidents   0.4      rep=3 total=     183.9 ms OK
+gpu_apriori  accidents   0.4      rep=4 total=     183.9 ms OK
+gpu_apriori  accidents   0.4      rep=5 total=     186.9 ms OK
+gpu_eclat    accidents   0.4      rep=1 total=     177.2 ms OK
+gpu_eclat    accidents   0.4      rep=2 total=     177.1 ms OK
+gpu_eclat    accidents   0.4      rep=3 total=     177.7 ms OK
+gpu_eclat    accidents   0.4      rep=4 total=     176.5 ms OK
+gpu_eclat    accidents   0.4      rep=5 total=     177.2 ms OK
+seq          accidents   0.3      rep=1 total=     435.6 ms OK
+seq          accidents   0.3      rep=2 total=     438.5 ms OK
+seq          accidents   0.3      rep=3 total=     435.8 ms OK
+seq          accidents   0.3      rep=4 total=     434.4 ms OK
+seq          accidents   0.3      rep=5 total=     436.0 ms OK
+gpu_static   accidents   0.3      rep=1 total=     217.4 ms OK
+gpu_static   accidents   0.3      rep=2 total=     216.5 ms OK
+gpu_static   accidents   0.3      rep=3 total=     216.5 ms OK
+gpu_static   accidents   0.3      rep=4 total=     217.8 ms OK
+gpu_static   accidents   0.3      rep=5 total=     216.3 ms OK
+gpu_dynamic  accidents   0.3      rep=1 total=     166.3 ms OK
+gpu_dynamic  accidents   0.3      rep=2 total=     166.9 ms OK
+gpu_dynamic  accidents   0.3      rep=3 total=     166.4 ms OK
+gpu_dynamic  accidents   0.3      rep=4 total=     167.3 ms OK
+gpu_dynamic  accidents   0.3      rep=5 total=     166.2 ms OK
+gpu_apriori  accidents   0.3      rep=1 total=     238.0 ms OK
+gpu_apriori  accidents   0.3      rep=2 total=     239.3 ms OK
+gpu_apriori  accidents   0.3      rep=3 total=     237.8 ms OK
+gpu_apriori  accidents   0.3      rep=4 total=     237.3 ms OK
+gpu_apriori  accidents   0.3      rep=5 total=     238.2 ms OK
+gpu_eclat    accidents   0.3      rep=1 total=     232.5 ms OK
+gpu_eclat    accidents   0.3      rep=2 total=     230.7 ms OK
+gpu_eclat    accidents   0.3      rep=3 total=     234.5 ms OK
+gpu_eclat    accidents   0.3      rep=4 total=     232.5 ms OK
+gpu_eclat    accidents   0.3      rep=5 total=     231.4 ms OK
+seq          T10I4D100K  0.01     rep=1 total=      68.7 ms OK
+seq          T10I4D100K  0.01     rep=2 total=      68.4 ms OK
+seq          T10I4D100K  0.01     rep=3 total=      70.5 ms OK
+seq          T10I4D100K  0.01     rep=4 total=      69.0 ms OK
+seq          T10I4D100K  0.01     rep=5 total=      66.2 ms OK
 gpu_static   T10I4D100K  0.01     rep=1 total=      13.1 ms OK
-gpu_static   T10I4D100K  0.01     rep=2 total=      13.1 ms OK
-gpu_static   T10I4D100K  0.01     rep=3 total=      13.1 ms OK
-gpu_static   T10I4D100K  0.01     rep=4 total=      13.3 ms OK
-gpu_static   T10I4D100K  0.01     rep=5 total=      13.5 ms OK
-gpu_dynamic  T10I4D100K  0.01     rep=1 total=      13.6 ms OK
-gpu_dynamic  T10I4D100K  0.01     rep=2 total=      13.9 ms OK
+gpu_static   T10I4D100K  0.01     rep=2 total=      13.2 ms OK
+gpu_static   T10I4D100K  0.01     rep=3 total=      13.6 ms OK
+gpu_static   T10I4D100K  0.01     rep=4 total=      13.5 ms OK
+gpu_static   T10I4D100K  0.01     rep=5 total=      13.1 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=1 total=      13.8 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=2 total=      14.0 ms OK
 gpu_dynamic  T10I4D100K  0.01     rep=3 total=      13.8 ms OK
-gpu_dynamic  T10I4D100K  0.01     rep=4 total=      13.7 ms OK
-gpu_dynamic  T10I4D100K  0.01     rep=5 total=      13.7 ms OK
-gpu_apriori  T10I4D100K  0.01     rep=1 total=      23.2 ms OK
-gpu_apriori  T10I4D100K  0.01     rep=2 total=      22.4 ms OK
-gpu_apriori  T10I4D100K  0.01     rep=3 total=      22.5 ms OK
-gpu_apriori  T10I4D100K  0.01     rep=4 total=      22.4 ms OK
-gpu_apriori  T10I4D100K  0.01     rep=5 total=      22.6 ms OK
-gpu_eclat    T10I4D100K  0.01     rep=1 total=      26.7 ms OK
-gpu_eclat    T10I4D100K  0.01     rep=2 total=      27.1 ms OK
-gpu_eclat    T10I4D100K  0.01     rep=3 total=      28.3 ms OK
-gpu_eclat    T10I4D100K  0.01     rep=4 total=      26.9 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=4 total=      13.9 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=5 total=      13.9 ms OK
+gpu_apriori  T10I4D100K  0.01     rep=1 total=      22.5 ms OK
+gpu_apriori  T10I4D100K  0.01     rep=2 total=      22.6 ms OK
+gpu_apriori  T10I4D100K  0.01     rep=3 total=      22.3 ms OK
+gpu_apriori  T10I4D100K  0.01     rep=4 total=      23.3 ms OK
+gpu_apriori  T10I4D100K  0.01     rep=5 total=      22.2 ms OK
+gpu_eclat    T10I4D100K  0.01     rep=1 total=      26.6 ms OK
+gpu_eclat    T10I4D100K  0.01     rep=2 total=      26.4 ms OK
+gpu_eclat    T10I4D100K  0.01     rep=3 total=      26.4 ms OK
+gpu_eclat    T10I4D100K  0.01     rep=4 total=      26.3 ms OK
 gpu_eclat    T10I4D100K  0.01     rep=5 total=      26.6 ms OK
-seq          T10I4D100K  0.005    rep=1 total=     100.7 ms OK
-seq          T10I4D100K  0.005    rep=2 total=     100.4 ms OK
-seq          T10I4D100K  0.005    rep=3 total=     100.4 ms OK
-seq          T10I4D100K  0.005    rep=4 total=     101.1 ms OK
-seq          T10I4D100K  0.005    rep=5 total=      97.3 ms OK
-gpu_static   T10I4D100K  0.005    rep=1 total=      13.6 ms OK
-gpu_static   T10I4D100K  0.005    rep=2 total=      13.4 ms OK
-gpu_static   T10I4D100K  0.005    rep=3 total=      13.8 ms OK
-gpu_static   T10I4D100K  0.005    rep=4 total=      13.7 ms OK
-gpu_static   T10I4D100K  0.005    rep=5 total=      13.7 ms OK
-gpu_dynamic  T10I4D100K  0.005    rep=1 total=      14.4 ms OK
-gpu_dynamic  T10I4D100K  0.005    rep=2 total=      14.4 ms OK
-gpu_dynamic  T10I4D100K  0.005    rep=3 total=      14.2 ms OK
-gpu_dynamic  T10I4D100K  0.005    rep=4 total=      14.3 ms OK
-gpu_dynamic  T10I4D100K  0.005    rep=5 total=      14.7 ms OK
-gpu_apriori  T10I4D100K  0.005    rep=1 total=      25.5 ms OK
-gpu_apriori  T10I4D100K  0.005    rep=2 total=      25.8 ms OK
-gpu_apriori  T10I4D100K  0.005    rep=3 total=      24.7 ms OK
-gpu_apriori  T10I4D100K  0.005    rep=4 total=      24.7 ms OK
-gpu_apriori  T10I4D100K  0.005    rep=5 total=      26.9 ms OK
-gpu_eclat    T10I4D100K  0.005    rep=1 total=      30.5 ms OK
-gpu_eclat    T10I4D100K  0.005    rep=2 total=      31.2 ms OK
-gpu_eclat    T10I4D100K  0.005    rep=3 total=      30.7 ms OK
-gpu_eclat    T10I4D100K  0.005    rep=4 total=      31.0 ms OK
-gpu_eclat    T10I4D100K  0.005    rep=5 total=      30.8 ms OK
-seq          T10I4D100K  0.002    rep=1 total=     124.2 ms OK
-seq          T10I4D100K  0.002    rep=2 total=     120.7 ms OK
-seq          T10I4D100K  0.002    rep=3 total=     121.0 ms OK
-seq          T10I4D100K  0.002    rep=4 total=     123.1 ms OK
-seq          T10I4D100K  0.002    rep=5 total=     119.8 ms OK
-gpu_static   T10I4D100K  0.002    rep=1 total=      16.7 ms OK
-gpu_static   T10I4D100K  0.002    rep=2 total=      17.2 ms OK
-gpu_static   T10I4D100K  0.002    rep=3 total=      16.8 ms OK
-gpu_static   T10I4D100K  0.002    rep=4 total=      16.8 ms OK
-gpu_static   T10I4D100K  0.002    rep=5 total=      16.6 ms OK
+seq          T10I4D100K  0.005    rep=1 total=      98.5 ms OK
+seq          T10I4D100K  0.005    rep=2 total=      99.5 ms OK
+seq          T10I4D100K  0.005    rep=3 total=      96.8 ms OK
+seq          T10I4D100K  0.005    rep=4 total=      97.1 ms OK
+seq          T10I4D100K  0.005    rep=5 total=     103.3 ms OK
+gpu_static   T10I4D100K  0.005    rep=1 total=      13.7 ms OK
+gpu_static   T10I4D100K  0.005    rep=2 total=      13.6 ms OK
+gpu_static   T10I4D100K  0.005    rep=3 total=      13.9 ms OK
+gpu_static   T10I4D100K  0.005    rep=4 total=      13.8 ms OK
+gpu_static   T10I4D100K  0.005    rep=5 total=      13.8 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=1 total=      14.5 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=2 total=      14.3 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=3 total=      14.3 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=4 total=      14.2 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=5 total=      14.4 ms OK
+gpu_apriori  T10I4D100K  0.005    rep=1 total=      25.1 ms OK
+gpu_apriori  T10I4D100K  0.005    rep=2 total=      25.1 ms OK
+gpu_apriori  T10I4D100K  0.005    rep=3 total=      25.0 ms OK
+gpu_apriori  T10I4D100K  0.005    rep=4 total=      24.9 ms OK
+gpu_apriori  T10I4D100K  0.005    rep=5 total=      25.0 ms OK
+gpu_eclat    T10I4D100K  0.005    rep=1 total=      30.3 ms OK
+gpu_eclat    T10I4D100K  0.005    rep=2 total=      30.5 ms OK
+gpu_eclat    T10I4D100K  0.005    rep=3 total=      30.5 ms OK
+gpu_eclat    T10I4D100K  0.005    rep=4 total=      30.3 ms OK
+gpu_eclat    T10I4D100K  0.005    rep=5 total=      30.3 ms OK
+seq          T10I4D100K  0.002    rep=1 total=     121.5 ms OK
+seq          T10I4D100K  0.002    rep=2 total=     118.7 ms OK
+seq          T10I4D100K  0.002    rep=3 total=     120.4 ms OK
+seq          T10I4D100K  0.002    rep=4 total=     123.7 ms OK
+seq          T10I4D100K  0.002    rep=5 total=     124.7 ms OK
+gpu_static   T10I4D100K  0.002    rep=1 total=      16.6 ms OK
+gpu_static   T10I4D100K  0.002    rep=2 total=      16.8 ms OK
+gpu_static   T10I4D100K  0.002    rep=3 total=      16.6 ms OK
+gpu_static   T10I4D100K  0.002    rep=4 total=      16.6 ms OK
+gpu_static   T10I4D100K  0.002    rep=5 total=      16.9 ms OK
 gpu_dynamic  T10I4D100K  0.002    rep=1 total=      16.3 ms OK
 gpu_dynamic  T10I4D100K  0.002    rep=2 total=      16.2 ms OK
-gpu_dynamic  T10I4D100K  0.002    rep=3 total=      21.0 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=3 total=      16.1 ms OK
 gpu_dynamic  T10I4D100K  0.002    rep=4 total=      16.1 ms OK
-gpu_dynamic  T10I4D100K  0.002    rep=5 total=      17.5 ms OK
-gpu_apriori  T10I4D100K  0.002    rep=1 total=      31.3 ms OK
-gpu_apriori  T10I4D100K  0.002    rep=2 total=      30.8 ms OK
-gpu_apriori  T10I4D100K  0.002    rep=3 total=      31.3 ms OK
-gpu_apriori  T10I4D100K  0.002    rep=4 total=      31.1 ms OK
-gpu_apriori  T10I4D100K  0.002    rep=5 total=      30.7 ms OK
-gpu_eclat    T10I4D100K  0.002    rep=1 total=      37.7 ms OK
-gpu_eclat    T10I4D100K  0.002    rep=2 total=      36.9 ms OK
-gpu_eclat    T10I4D100K  0.002    rep=3 total=      38.8 ms OK
-gpu_eclat    T10I4D100K  0.002    rep=4 total=      38.3 ms OK
-gpu_eclat    T10I4D100K  0.002    rep=5 total=      37.7 ms OK
-seq          T10I4D100K  0.001    rep=1 total=     142.0 ms OK
-seq          T10I4D100K  0.001    rep=2 total=     141.9 ms OK
-seq          T10I4D100K  0.001    rep=3 total=     174.7 ms OK
-seq          T10I4D100K  0.001    rep=4 total=     166.4 ms OK
-seq          T10I4D100K  0.001    rep=5 total=     138.7 ms OK
-gpu_static   T10I4D100K  0.001    rep=1 total=      19.0 ms OK
-gpu_static   T10I4D100K  0.001    rep=2 total=      19.2 ms OK
-gpu_static   T10I4D100K  0.001    rep=3 total=      19.5 ms OK
-gpu_static   T10I4D100K  0.001    rep=4 total=      18.9 ms OK
-gpu_static   T10I4D100K  0.001    rep=5 total=      19.2 ms OK
-gpu_dynamic  T10I4D100K  0.001    rep=1 total=      18.5 ms OK
-gpu_dynamic  T10I4D100K  0.001    rep=2 total=      18.4 ms OK
-gpu_dynamic  T10I4D100K  0.001    rep=3 total=      19.8 ms OK
-gpu_dynamic  T10I4D100K  0.001    rep=4 total=      18.8 ms OK
-gpu_dynamic  T10I4D100K  0.001    rep=5 total=      18.7 ms OK
-gpu_apriori  T10I4D100K  0.001    rep=1 total=      38.4 ms OK
-gpu_apriori  T10I4D100K  0.001    rep=2 total=      39.4 ms OK
-gpu_apriori  T10I4D100K  0.001    rep=3 total=      38.5 ms OK
-gpu_apriori  T10I4D100K  0.001    rep=4 total=      38.2 ms OK
-gpu_apriori  T10I4D100K  0.001    rep=5 total=      38.8 ms OK
-gpu_eclat    T10I4D100K  0.001    rep=1 total=      42.5 ms OK
-gpu_eclat    T10I4D100K  0.001    rep=2 total=      43.6 ms OK
-gpu_eclat    T10I4D100K  0.001    rep=3 total=      42.4 ms OK
-gpu_eclat    T10I4D100K  0.001    rep=4 total=      42.5 ms OK
-gpu_eclat    T10I4D100K  0.001    rep=5 total=      43.1 ms OK
-seq          retail      0.01     rep=1 total=      17.6 ms OK
-seq          retail      0.01     rep=2 total=      18.0 ms OK
-seq          retail      0.01     rep=3 total=      17.8 ms OK
-seq          retail      0.01     rep=4 total=      18.6 ms OK
-seq          retail      0.01     rep=5 total=      17.5 ms OK
-gpu_static   retail      0.01     rep=1 total=      13.5 ms OK
-gpu_static   retail      0.01     rep=2 total=      13.5 ms OK
-gpu_static   retail      0.01     rep=3 total=      14.1 ms OK
-gpu_static   retail      0.01     rep=4 total=      13.6 ms OK
-gpu_static   retail      0.01     rep=5 total=      13.8 ms OK
-gpu_dynamic  retail      0.01     rep=1 total=      13.9 ms OK
-gpu_dynamic  retail      0.01     rep=2 total=      14.0 ms OK
-gpu_dynamic  retail      0.01     rep=3 total=      13.9 ms OK
-gpu_dynamic  retail      0.01     rep=4 total=      14.7 ms OK
-gpu_dynamic  retail      0.01     rep=5 total=      25.5 ms OK
-gpu_apriori  retail      0.01     rep=1 total=      15.8 ms OK
-gpu_apriori  retail      0.01     rep=2 total=      15.8 ms OK
-gpu_apriori  retail      0.01     rep=3 total=      16.2 ms OK
-gpu_apriori  retail      0.01     rep=4 total=      16.3 ms OK
-gpu_apriori  retail      0.01     rep=5 total=      16.3 ms OK
-gpu_eclat    retail      0.01     rep=1 total=      19.9 ms OK
-gpu_eclat    retail      0.01     rep=2 total=      19.9 ms OK
-gpu_eclat    retail      0.01     rep=3 total=      20.9 ms OK
-gpu_eclat    retail      0.01     rep=4 total=      20.2 ms OK
-gpu_eclat    retail      0.01     rep=5 total=      19.7 ms OK
-seq          retail      0.005    rep=1 total=      25.5 ms OK
-seq          retail      0.005    rep=2 total=      26.2 ms OK
-seq          retail      0.005    rep=3 total=      27.2 ms OK
-seq          retail      0.005    rep=4 total=      26.1 ms OK
-seq          retail      0.005    rep=5 total=      25.7 ms OK
-gpu_static   retail      0.005    rep=1 total=      13.7 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=5 total=      16.2 ms OK
+gpu_apriori  T10I4D100K  0.002    rep=1 total=      30.8 ms OK
+gpu_apriori  T10I4D100K  0.002    rep=2 total=      30.9 ms OK
+gpu_apriori  T10I4D100K  0.002    rep=3 total=      30.8 ms OK
+gpu_apriori  T10I4D100K  0.002    rep=4 total=      30.9 ms OK
+gpu_apriori  T10I4D100K  0.002    rep=5 total=      30.8 ms OK
+gpu_eclat    T10I4D100K  0.002    rep=1 total=      37.3 ms OK
+gpu_eclat    T10I4D100K  0.002    rep=2 total=      37.1 ms OK
+gpu_eclat    T10I4D100K  0.002    rep=3 total=      37.4 ms OK
+gpu_eclat    T10I4D100K  0.002    rep=4 total=      37.2 ms OK
+gpu_eclat    T10I4D100K  0.002    rep=5 total=      37.2 ms OK
+seq          T10I4D100K  0.001    rep=1 total=     137.1 ms OK
+seq          T10I4D100K  0.001    rep=2 total=     139.1 ms OK
+seq          T10I4D100K  0.001    rep=3 total=     143.1 ms OK
+seq          T10I4D100K  0.001    rep=4 total=     140.5 ms OK
+seq          T10I4D100K  0.001    rep=5 total=     138.3 ms OK
+gpu_static   T10I4D100K  0.001    rep=1 total=      17.9 ms OK
+gpu_static   T10I4D100K  0.001    rep=2 total=      18.0 ms OK
+gpu_static   T10I4D100K  0.001    rep=3 total=      18.1 ms OK
+gpu_static   T10I4D100K  0.001    rep=4 total=      18.1 ms OK
+gpu_static   T10I4D100K  0.001    rep=5 total=      18.4 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=1 total=      18.1 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=2 total=      17.8 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=3 total=      17.8 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=4 total=      19.0 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=5 total=      17.8 ms OK
+gpu_apriori  T10I4D100K  0.001    rep=1 total=      38.5 ms OK
+gpu_apriori  T10I4D100K  0.001    rep=2 total=      38.1 ms OK
+gpu_apriori  T10I4D100K  0.001    rep=3 total=      38.1 ms OK
+gpu_apriori  T10I4D100K  0.001    rep=4 total=      38.9 ms OK
+gpu_apriori  T10I4D100K  0.001    rep=5 total=      38.1 ms OK
+gpu_eclat    T10I4D100K  0.001    rep=1 total=      43.0 ms OK
+gpu_eclat    T10I4D100K  0.001    rep=2 total=      43.1 ms OK
+gpu_eclat    T10I4D100K  0.001    rep=3 total=      42.8 ms OK
+gpu_eclat    T10I4D100K  0.001    rep=4 total=      42.8 ms OK
+gpu_eclat    T10I4D100K  0.001    rep=5 total=      42.8 ms OK
+seq          retail      0.01     rep=1 total=      17.5 ms OK
+seq          retail      0.01     rep=2 total=      17.4 ms OK
+seq          retail      0.01     rep=3 total=      17.1 ms OK
+seq          retail      0.01     rep=4 total=      17.5 ms OK
+seq          retail      0.01     rep=5 total=      18.5 ms OK
+gpu_static   retail      0.01     rep=1 total=      13.6 ms OK
+gpu_static   retail      0.01     rep=2 total=      13.6 ms OK
+gpu_static   retail      0.01     rep=3 total=      13.7 ms OK
+gpu_static   retail      0.01     rep=4 total=      13.5 ms OK
+gpu_static   retail      0.01     rep=5 total=      13.5 ms OK
+gpu_dynamic  retail      0.01     rep=1 total=      14.4 ms OK
+gpu_dynamic  retail      0.01     rep=2 total=      13.7 ms OK
+gpu_dynamic  retail      0.01     rep=3 total=      13.8 ms OK
+gpu_dynamic  retail      0.01     rep=4 total=      13.8 ms OK
+gpu_dynamic  retail      0.01     rep=5 total=      13.9 ms OK
+gpu_apriori  retail      0.01     rep=1 total=      15.9 ms OK
+gpu_apriori  retail      0.01     rep=2 total=      15.9 ms OK
+gpu_apriori  retail      0.01     rep=3 total=      16.1 ms OK
+gpu_apriori  retail      0.01     rep=4 total=      15.9 ms OK
+gpu_apriori  retail      0.01     rep=5 total=      15.9 ms OK
+gpu_eclat    retail      0.01     rep=1 total=      19.8 ms OK
+gpu_eclat    retail      0.01     rep=2 total=      19.7 ms OK
+gpu_eclat    retail      0.01     rep=3 total=      19.8 ms OK
+gpu_eclat    retail      0.01     rep=4 total=      19.7 ms OK
+gpu_eclat    retail      0.01     rep=5 total=      19.8 ms OK
+seq          retail      0.005    rep=1 total=      26.0 ms OK
+seq          retail      0.005    rep=2 total=      25.7 ms OK
+seq          retail      0.005    rep=3 total=      25.8 ms OK
+seq          retail      0.005    rep=4 total=      26.6 ms OK
+seq          retail      0.005    rep=5 total=      26.6 ms OK
+gpu_static   retail      0.005    rep=1 total=      13.8 ms OK
 gpu_static   retail      0.005    rep=2 total=      13.7 ms OK
-gpu_static   retail      0.005    rep=3 total=      14.3 ms OK
-gpu_static   retail      0.005    rep=4 total=      14.0 ms OK
-gpu_static   retail      0.005    rep=5 total=      14.1 ms OK
-gpu_dynamic  retail      0.005    rep=1 total=      14.1 ms OK
-gpu_dynamic  retail      0.005    rep=2 total=      14.3 ms OK
+gpu_static   retail      0.005    rep=3 total=      13.9 ms OK
+gpu_static   retail      0.005    rep=4 total=      13.8 ms OK
+gpu_static   retail      0.005    rep=5 total=      13.4 ms OK
+gpu_dynamic  retail      0.005    rep=1 total=      14.2 ms OK
+gpu_dynamic  retail      0.005    rep=2 total=      14.1 ms OK
 gpu_dynamic  retail      0.005    rep=3 total=      14.2 ms OK
-gpu_dynamic  retail      0.005    rep=4 total=      14.1 ms OK
+gpu_dynamic  retail      0.005    rep=4 total=      14.2 ms OK
 gpu_dynamic  retail      0.005    rep=5 total=      14.1 ms OK
-gpu_apriori  retail      0.005    rep=1 total=      18.2 ms OK
-gpu_apriori  retail      0.005    rep=2 total=      17.9 ms OK
+gpu_apriori  retail      0.005    rep=1 total=      18.1 ms OK
+gpu_apriori  retail      0.005    rep=2 total=      18.7 ms OK
 gpu_apriori  retail      0.005    rep=3 total=      18.0 ms OK
-gpu_apriori  retail      0.005    rep=4 total=      18.1 ms OK
-gpu_apriori  retail      0.005    rep=5 total=      18.0 ms OK
-gpu_eclat    retail      0.005    rep=1 total=      21.4 ms OK
-gpu_eclat    retail      0.005    rep=2 total=      21.6 ms OK
-gpu_eclat    retail      0.005    rep=3 total=      21.6 ms OK
-gpu_eclat    retail      0.005    rep=4 total=      21.5 ms OK
-gpu_eclat    retail      0.005    rep=5 total=      22.0 ms OK
-seq          retail      0.002    rep=1 total=      58.4 ms OK
-seq          retail      0.002    rep=2 total=      58.6 ms OK
-seq          retail      0.002    rep=3 total=      54.2 ms OK
-seq          retail      0.002    rep=4 total=      54.5 ms OK
-seq          retail      0.002    rep=5 total=      56.2 ms OK
-gpu_static   retail      0.002    rep=1 total=      15.1 ms OK
-gpu_static   retail      0.002    rep=2 total=      14.6 ms OK
+gpu_apriori  retail      0.005    rep=4 total=      17.9 ms OK
+gpu_apriori  retail      0.005    rep=5 total=      18.3 ms OK
+gpu_eclat    retail      0.005    rep=1 total=      21.3 ms OK
+gpu_eclat    retail      0.005    rep=2 total=      21.3 ms OK
+gpu_eclat    retail      0.005    rep=3 total=      21.3 ms OK
+gpu_eclat    retail      0.005    rep=4 total=      21.2 ms OK
+gpu_eclat    retail      0.005    rep=5 total=      21.5 ms OK
+seq          retail      0.002    rep=1 total=      58.1 ms OK
+seq          retail      0.002    rep=2 total=      53.8 ms OK
+seq          retail      0.002    rep=3 total=      54.0 ms OK
+seq          retail      0.002    rep=4 total=      58.2 ms OK
+seq          retail      0.002    rep=5 total=      54.3 ms OK
+gpu_static   retail      0.002    rep=1 total=      14.6 ms OK
+gpu_static   retail      0.002    rep=2 total=      14.8 ms OK
 gpu_static   retail      0.002    rep=3 total=      14.6 ms OK
 gpu_static   retail      0.002    rep=4 total=      14.6 ms OK
-gpu_static   retail      0.002    rep=5 total=      14.7 ms OK
-gpu_dynamic  retail      0.002    rep=1 total=      25.0 ms OK
-gpu_dynamic  retail      0.002    rep=2 total=      15.1 ms OK
-gpu_dynamic  retail      0.002    rep=3 total=      15.3 ms OK
-gpu_dynamic  retail      0.002    rep=4 total=      15.0 ms OK
-gpu_dynamic  retail      0.002    rep=5 total=      15.3 ms OK
-gpu_apriori  retail      0.002    rep=1 total=      34.6 ms OK
-gpu_apriori  retail      0.002    rep=2 total=      33.7 ms OK
-gpu_apriori  retail      0.002    rep=3 total=      31.7 ms OK
-gpu_apriori  retail      0.002    rep=4 total=      31.7 ms OK
-gpu_apriori  retail      0.002    rep=5 total=      31.8 ms OK
-gpu_eclat    retail      0.002    rep=1 total=      38.7 ms OK
+gpu_static   retail      0.002    rep=5 total=      14.5 ms OK
+gpu_dynamic  retail      0.002    rep=1 total=      15.1 ms OK
+gpu_dynamic  retail      0.002    rep=2 total=      15.2 ms OK
+gpu_dynamic  retail      0.002    rep=3 total=      15.2 ms OK
+gpu_dynamic  retail      0.002    rep=4 total=      14.9 ms OK
+gpu_dynamic  retail      0.002    rep=5 total=      15.2 ms OK
+gpu_apriori  retail      0.002    rep=1 total=      31.9 ms OK
+gpu_apriori  retail      0.002    rep=2 total=      31.9 ms OK
+gpu_apriori  retail      0.002    rep=3 total=      31.8 ms OK
+gpu_apriori  retail      0.002    rep=4 total=      32.0 ms OK
+gpu_apriori  retail      0.002    rep=5 total=      32.2 ms OK
+gpu_eclat    retail      0.002    rep=1 total=      38.1 ms OK
 gpu_eclat    retail      0.002    rep=2 total=      38.3 ms OK
-gpu_eclat    retail      0.002    rep=3 total=      38.9 ms OK
-gpu_eclat    retail      0.002    rep=4 total=      38.8 ms OK
-gpu_eclat    retail      0.002    rep=5 total=      38.6 ms OK
-seq          retail      0.001    rep=1 total=      75.2 ms OK
-seq          retail      0.001    rep=2 total=      75.8 ms OK
-seq          retail      0.001    rep=3 total=      75.0 ms OK
-seq          retail      0.001    rep=4 total=      76.4 ms OK
-seq          retail      0.001    rep=5 total=      79.8 ms OK
-gpu_static   retail      0.001    rep=1 total=      15.9 ms OK
-gpu_static   retail      0.001    rep=2 total=      16.1 ms OK
-gpu_static   retail      0.001    rep=3 total=      16.2 ms OK
-gpu_static   retail      0.001    rep=4 total=      16.2 ms OK
-gpu_static   retail      0.001    rep=5 total=      16.2 ms OK
-gpu_dynamic  retail      0.001    rep=1 total=      16.9 ms OK
-gpu_dynamic  retail      0.001    rep=2 total=      16.8 ms OK
-gpu_dynamic  retail      0.001    rep=3 total=      16.9 ms OK
-gpu_dynamic  retail      0.001    rep=4 total=      16.9 ms OK
-gpu_dynamic  retail      0.001    rep=5 total=      17.2 ms OK
-gpu_apriori  retail      0.001    rep=1 total=      93.9 ms OK
-gpu_apriori  retail      0.001    rep=2 total=      94.7 ms OK
+gpu_eclat    retail      0.002    rep=3 total=      38.0 ms OK
+gpu_eclat    retail      0.002    rep=4 total=      38.6 ms OK
+gpu_eclat    retail      0.002    rep=5 total=      38.3 ms OK
+seq          retail      0.001    rep=1 total=      73.5 ms OK
+seq          retail      0.001    rep=2 total=      75.6 ms OK
+seq          retail      0.001    rep=3 total=      72.9 ms OK
+seq          retail      0.001    rep=4 total=      74.5 ms OK
+seq          retail      0.001    rep=5 total=      74.3 ms OK
+gpu_static   retail      0.001    rep=1 total=      16.0 ms OK
+gpu_static   retail      0.001    rep=2 total=      16.2 ms OK
+gpu_static   retail      0.001    rep=3 total=      15.9 ms OK
+gpu_static   retail      0.001    rep=4 total=      15.9 ms OK
+gpu_static   retail      0.001    rep=5 total=      16.1 ms OK
+gpu_dynamic  retail      0.001    rep=1 total=      17.2 ms OK
+gpu_dynamic  retail      0.001    rep=2 total=      16.9 ms OK
+gpu_dynamic  retail      0.001    rep=3 total=      16.8 ms OK
+gpu_dynamic  retail      0.001    rep=4 total=      16.8 ms OK
+gpu_dynamic  retail      0.001    rep=5 total=      16.6 ms OK
+gpu_apriori  retail      0.001    rep=1 total=      94.2 ms OK
+gpu_apriori  retail      0.001    rep=2 total=      93.9 ms OK
 gpu_apriori  retail      0.001    rep=3 total=      94.6 ms OK
-gpu_apriori  retail      0.001    rep=4 total=      94.2 ms OK
-gpu_apriori  retail      0.001    rep=5 total=      94.7 ms OK
-gpu_eclat    retail      0.001    rep=1 total=      93.9 ms OK
-gpu_eclat    retail      0.001    rep=2 total=      93.7 ms OK
-gpu_eclat    retail      0.001    rep=3 total=      94.3 ms OK
-gpu_eclat    retail      0.001    rep=4 total=      93.3 ms OK
-gpu_eclat    retail      0.001    rep=5 total=      93.3 ms OK
-seq          kosarak     0.01     rep=1 total=     247.7 ms OK
-seq          kosarak     0.01     rep=2 total=     245.6 ms OK
-seq          kosarak     0.01     rep=3 total=     241.4 ms OK
-seq          kosarak     0.01     rep=4 total=     241.2 ms OK
-seq          kosarak     0.01     rep=5 total=     249.4 ms OK
+gpu_apriori  retail      0.001    rep=4 total=      93.5 ms OK
+gpu_apriori  retail      0.001    rep=5 total=      93.8 ms OK
+gpu_eclat    retail      0.001    rep=1 total=      94.0 ms OK
+gpu_eclat    retail      0.001    rep=2 total=      93.5 ms OK
+gpu_eclat    retail      0.001    rep=3 total=      94.4 ms OK
+gpu_eclat    retail      0.001    rep=4 total=      93.5 ms OK
+gpu_eclat    retail      0.001    rep=5 total=      92.6 ms OK
+seq          kosarak     0.01     rep=1 total=     244.9 ms OK
+seq          kosarak     0.01     rep=2 total=     245.9 ms OK
+seq          kosarak     0.01     rep=3 total=     248.4 ms OK
+seq          kosarak     0.01     rep=4 total=     249.1 ms OK
+seq          kosarak     0.01     rep=5 total=     245.6 ms OK
 gpu_static   kosarak     0.01     rep=1 total=     162.8 ms OK
-gpu_static   kosarak     0.01     rep=2 total=     164.9 ms OK
-gpu_static   kosarak     0.01     rep=3 total=     162.6 ms OK
-gpu_static   kosarak     0.01     rep=4 total=     164.0 ms OK
-gpu_static   kosarak     0.01     rep=5 total=     167.7 ms OK
-gpu_dynamic  kosarak     0.01     rep=1 total=     167.1 ms OK
-gpu_dynamic  kosarak     0.01     rep=2 total=     166.8 ms OK
-gpu_dynamic  kosarak     0.01     rep=3 total=     166.3 ms OK
-gpu_dynamic  kosarak     0.01     rep=4 total=     168.2 ms OK
-gpu_dynamic  kosarak     0.01     rep=5 total=     166.4 ms OK
-gpu_apriori  kosarak     0.01     rep=1 total=     202.5 ms OK
-gpu_apriori  kosarak     0.01     rep=2 total=     204.6 ms OK
-gpu_apriori  kosarak     0.01     rep=3 total=     201.1 ms OK
-gpu_apriori  kosarak     0.01     rep=4 total=     206.1 ms OK
-gpu_apriori  kosarak     0.01     rep=5 total=     201.8 ms OK
-gpu_eclat    kosarak     0.01     rep=1 total=     201.1 ms OK
-gpu_eclat    kosarak     0.01     rep=2 total=     200.3 ms OK
-gpu_eclat    kosarak     0.01     rep=3 total=     200.2 ms OK
-gpu_eclat    kosarak     0.01     rep=4 total=     206.1 ms OK
-gpu_eclat    kosarak     0.01     rep=5 total=     203.3 ms OK
-seq          kosarak     0.005    rep=1 total=     401.1 ms OK
-seq          kosarak     0.005    rep=2 total=     378.0 ms OK
-seq          kosarak     0.005    rep=3 total=     367.6 ms OK
-seq          kosarak     0.005    rep=4 total=     373.3 ms OK
-seq          kosarak     0.005    rep=5 total=     368.4 ms OK
-gpu_static   kosarak     0.005    rep=1 total=     166.3 ms OK
-gpu_static   kosarak     0.005    rep=2 total=     164.1 ms OK
-gpu_static   kosarak     0.005    rep=3 total=     165.5 ms OK
-gpu_static   kosarak     0.005    rep=4 total=     166.0 ms OK
-gpu_static   kosarak     0.005    rep=5 total=     165.7 ms OK
-gpu_dynamic  kosarak     0.005    rep=1 total=     169.3 ms OK
-gpu_dynamic  kosarak     0.005    rep=2 total=     169.3 ms OK
-gpu_dynamic  kosarak     0.005    rep=3 total=     167.8 ms OK
-gpu_dynamic  kosarak     0.005    rep=4 total=     171.3 ms OK
-gpu_dynamic  kosarak     0.005    rep=5 total=     175.0 ms OK
-gpu_apriori  kosarak     0.005    rep=1 total=     214.7 ms OK
-gpu_apriori  kosarak     0.005    rep=2 total=     215.7 ms OK
-gpu_apriori  kosarak     0.005    rep=3 total=     217.5 ms OK
-gpu_apriori  kosarak     0.005    rep=4 total=     215.5 ms OK
-gpu_apriori  kosarak     0.005    rep=5 total=     215.5 ms OK
-gpu_eclat    kosarak     0.005    rep=1 total=     216.0 ms OK
-gpu_eclat    kosarak     0.005    rep=2 total=     216.4 ms OK
-gpu_eclat    kosarak     0.005    rep=3 total=     216.3 ms OK
-gpu_eclat    kosarak     0.005    rep=4 total=     214.8 ms OK
-gpu_eclat    kosarak     0.005    rep=5 total=     215.6 ms OK
-seq          kosarak     0.002    rep=1 total=     802.3 ms OK
-seq          kosarak     0.002    rep=2 total=     791.7 ms OK
-seq          kosarak     0.002    rep=3 total=     785.7 ms OK
-seq          kosarak     0.002    rep=4 total=     779.4 ms OK
-seq          kosarak     0.002    rep=5 total=     789.4 ms OK
-gpu_static   kosarak     0.002    rep=1 total=     210.0 ms OK
-gpu_static   kosarak     0.002    rep=2 total=     210.0 ms OK
-gpu_static   kosarak     0.002    rep=3 total=     211.7 ms OK
-gpu_static   kosarak     0.002    rep=4 total=     209.0 ms OK
-gpu_static   kosarak     0.002    rep=5 total=     210.4 ms OK
-gpu_dynamic  kosarak     0.002    rep=1 total=     187.8 ms OK
-gpu_dynamic  kosarak     0.002    rep=2 total=     185.8 ms OK
-gpu_dynamic  kosarak     0.002    rep=3 total=     188.6 ms OK
-gpu_dynamic  kosarak     0.002    rep=4 total=     183.7 ms OK
-gpu_dynamic  kosarak     0.002    rep=5 total=     185.3 ms OK
-gpu_apriori  kosarak     0.002    rep=1 total=     287.8 ms OK
-gpu_apriori  kosarak     0.002    rep=2 total=     291.0 ms OK
-gpu_apriori  kosarak     0.002    rep=3 total=     290.4 ms OK
-gpu_apriori  kosarak     0.002    rep=4 total=     289.3 ms OK
-gpu_apriori  kosarak     0.002    rep=5 total=     292.7 ms OK
-gpu_eclat    kosarak     0.002    rep=1 total=     325.3 ms OK
-gpu_eclat    kosarak     0.002    rep=2 total=     326.6 ms OK
-gpu_eclat    kosarak     0.002    rep=3 total=     330.0 ms OK
-gpu_eclat    kosarak     0.002    rep=4 total=     324.2 ms OK
-gpu_eclat    kosarak     0.002    rep=5 total=     323.3 ms OK
-seq          kosarak     0.001    rep=1 total=    1923.8 ms OK
-seq          kosarak     0.001    rep=2 total=    1929.0 ms OK
-seq          kosarak     0.001    rep=3 total=    1923.0 ms OK
-seq          kosarak     0.001    rep=4 total=    1931.1 ms OK
-seq          kosarak     0.001    rep=5 total=    1940.4 ms OK
-gpu_static   kosarak     0.001    rep=1 total=    1000.0 ms OK
-gpu_static   kosarak     0.001    rep=2 total=     996.5 ms OK
-gpu_static   kosarak     0.001    rep=3 total=    1002.1 ms OK
-gpu_static   kosarak     0.001    rep=4 total=    1003.3 ms OK
-gpu_static   kosarak     0.001    rep=5 total=     997.1 ms OK
-gpu_dynamic  kosarak     0.001    rep=1 total=     502.1 ms OK
-gpu_dynamic  kosarak     0.001    rep=2 total=     499.5 ms OK
-gpu_dynamic  kosarak     0.001    rep=3 total=     500.9 ms OK
-gpu_dynamic  kosarak     0.001    rep=4 total=     497.9 ms OK
-gpu_dynamic  kosarak     0.001    rep=5 total=     508.3 ms OK
-gpu_apriori  kosarak     0.001    rep=1 total=     898.3 ms OK
-gpu_apriori  kosarak     0.001    rep=2 total=     895.9 ms OK
+gpu_static   kosarak     0.01     rep=2 total=     161.2 ms OK
+gpu_static   kosarak     0.01     rep=3 total=     161.9 ms OK
+gpu_static   kosarak     0.01     rep=4 total=     163.3 ms OK
+gpu_static   kosarak     0.01     rep=5 total=     161.3 ms OK
+gpu_dynamic  kosarak     0.01     rep=1 total=     165.3 ms OK
+gpu_dynamic  kosarak     0.01     rep=2 total=     168.3 ms OK
+gpu_dynamic  kosarak     0.01     rep=3 total=     165.2 ms OK
+gpu_dynamic  kosarak     0.01     rep=4 total=     163.6 ms OK
+gpu_dynamic  kosarak     0.01     rep=5 total=     165.4 ms OK
+gpu_apriori  kosarak     0.01     rep=1 total=     202.3 ms OK
+gpu_apriori  kosarak     0.01     rep=2 total=     199.9 ms OK
+gpu_apriori  kosarak     0.01     rep=3 total=     200.4 ms OK
+gpu_apriori  kosarak     0.01     rep=4 total=     202.1 ms OK
+gpu_apriori  kosarak     0.01     rep=5 total=     202.1 ms OK
+gpu_eclat    kosarak     0.01     rep=1 total=     198.6 ms OK
+gpu_eclat    kosarak     0.01     rep=2 total=     199.4 ms OK
+gpu_eclat    kosarak     0.01     rep=3 total=     198.2 ms OK
+gpu_eclat    kosarak     0.01     rep=4 total=     198.7 ms OK
+gpu_eclat    kosarak     0.01     rep=5 total=     198.6 ms OK
+seq          kosarak     0.005    rep=1 total=     362.7 ms OK
+seq          kosarak     0.005    rep=2 total=     364.5 ms OK
+seq          kosarak     0.005    rep=3 total=     369.2 ms OK
+seq          kosarak     0.005    rep=4 total=     362.6 ms OK
+seq          kosarak     0.005    rep=5 total=     367.6 ms OK
+gpu_static   kosarak     0.005    rep=1 total=     170.5 ms OK
+gpu_static   kosarak     0.005    rep=2 total=     163.8 ms OK
+gpu_static   kosarak     0.005    rep=3 total=     165.6 ms OK
+gpu_static   kosarak     0.005    rep=4 total=     165.3 ms OK
+gpu_static   kosarak     0.005    rep=5 total=     165.2 ms OK
+gpu_dynamic  kosarak     0.005    rep=1 total=     165.8 ms OK
+gpu_dynamic  kosarak     0.005    rep=2 total=     167.3 ms OK
+gpu_dynamic  kosarak     0.005    rep=3 total=     166.9 ms OK
+gpu_dynamic  kosarak     0.005    rep=4 total=     167.3 ms OK
+gpu_dynamic  kosarak     0.005    rep=5 total=     166.8 ms OK
+gpu_apriori  kosarak     0.005    rep=1 total=     216.8 ms OK
+gpu_apriori  kosarak     0.005    rep=2 total=     214.6 ms OK
+gpu_apriori  kosarak     0.005    rep=3 total=     216.5 ms OK
+gpu_apriori  kosarak     0.005    rep=4 total=     215.4 ms OK
+gpu_apriori  kosarak     0.005    rep=5 total=     215.9 ms OK
+gpu_eclat    kosarak     0.005    rep=1 total=     213.0 ms OK
+gpu_eclat    kosarak     0.005    rep=2 total=     213.1 ms OK
+gpu_eclat    kosarak     0.005    rep=3 total=     215.1 ms OK
+gpu_eclat    kosarak     0.005    rep=4 total=     214.6 ms OK
+gpu_eclat    kosarak     0.005    rep=5 total=     215.3 ms OK
+seq          kosarak     0.002    rep=1 total=     759.5 ms OK
+seq          kosarak     0.002    rep=2 total=     761.0 ms OK
+seq          kosarak     0.002    rep=3 total=     773.3 ms OK
+seq          kosarak     0.002    rep=4 total=     763.6 ms OK
+seq          kosarak     0.002    rep=5 total=     767.7 ms OK
+gpu_static   kosarak     0.002    rep=1 total=     207.9 ms OK
+gpu_static   kosarak     0.002    rep=2 total=     207.2 ms OK
+gpu_static   kosarak     0.002    rep=3 total=     208.0 ms OK
+gpu_static   kosarak     0.002    rep=4 total=     206.8 ms OK
+gpu_static   kosarak     0.002    rep=5 total=     205.8 ms OK
+gpu_dynamic  kosarak     0.002    rep=1 total=     181.0 ms OK
+gpu_dynamic  kosarak     0.002    rep=2 total=     181.3 ms OK
+gpu_dynamic  kosarak     0.002    rep=3 total=     180.9 ms OK
+gpu_dynamic  kosarak     0.002    rep=4 total=     183.0 ms OK
+gpu_dynamic  kosarak     0.002    rep=5 total=     183.0 ms OK
+gpu_apriori  kosarak     0.002    rep=1 total=     286.6 ms OK
+gpu_apriori  kosarak     0.002    rep=2 total=     287.3 ms OK
+gpu_apriori  kosarak     0.002    rep=3 total=     289.7 ms OK
+gpu_apriori  kosarak     0.002    rep=4 total=     286.3 ms OK
+gpu_apriori  kosarak     0.002    rep=5 total=     288.2 ms OK
+gpu_eclat    kosarak     0.002    rep=1 total=     323.2 ms OK
+gpu_eclat    kosarak     0.002    rep=2 total=     322.0 ms OK
+gpu_eclat    kosarak     0.002    rep=3 total=     323.7 ms OK
+gpu_eclat    kosarak     0.002    rep=4 total=     321.7 ms OK
+gpu_eclat    kosarak     0.002    rep=5 total=     320.2 ms OK
+seq          kosarak     0.001    rep=1 total=    1908.1 ms OK
+seq          kosarak     0.001    rep=2 total=    1876.9 ms OK
+seq          kosarak     0.001    rep=3 total=    1888.7 ms OK
+seq          kosarak     0.001    rep=4 total=    1877.9 ms OK
+seq          kosarak     0.001    rep=5 total=    1883.4 ms OK
+gpu_static   kosarak     0.001    rep=1 total=     891.8 ms OK
+gpu_static   kosarak     0.001    rep=2 total=     889.8 ms OK
+gpu_static   kosarak     0.001    rep=3 total=     893.2 ms OK
+gpu_static   kosarak     0.001    rep=4 total=     890.9 ms OK
+gpu_static   kosarak     0.001    rep=5 total=     891.3 ms OK
+gpu_dynamic  kosarak     0.001    rep=1 total=     400.5 ms OK
+gpu_dynamic  kosarak     0.001    rep=2 total=     400.8 ms OK
+gpu_dynamic  kosarak     0.001    rep=3 total=     400.0 ms OK
+gpu_dynamic  kosarak     0.001    rep=4 total=     399.4 ms OK
+gpu_dynamic  kosarak     0.001    rep=5 total=     401.5 ms OK
+gpu_apriori  kosarak     0.001    rep=1 total=     899.0 ms OK
+gpu_apriori  kosarak     0.001    rep=2 total=     896.4 ms OK
 gpu_apriori  kosarak     0.001    rep=3 total=     897.3 ms OK
-gpu_apriori  kosarak     0.001    rep=4 total=     897.8 ms OK
-gpu_apriori  kosarak     0.001    rep=5 total=     905.7 ms OK
-gpu_eclat    kosarak     0.001    rep=1 total=    1242.0 ms OK
-gpu_eclat    kosarak     0.001    rep=2 total=    1233.8 ms OK
-gpu_eclat    kosarak     0.001    rep=3 total=    1238.2 ms OK
-gpu_eclat    kosarak     0.001    rep=4 total=    1237.5 ms OK
-gpu_eclat    kosarak     0.001    rep=5 total=    1241.7 ms OK
-grain chess       0.6      g=0     rep=1 mine=     6.93 ms OK
-grain chess       0.6      g=0     rep=2 mine=     7.27 ms OK
-grain chess       0.6      g=0     rep=3 mine=     7.55 ms OK
-grain chess       0.6      g=0     rep=4 mine=     7.40 ms OK
-grain chess       0.6      g=0     rep=5 mine=     7.63 ms OK
-grain chess       0.6      g=16    rep=1 mine=     5.00 ms OK
-grain chess       0.6      g=16    rep=2 mine=     4.85 ms OK
-grain chess       0.6      g=16    rep=3 mine=     5.06 ms OK
-grain chess       0.6      g=16    rep=4 mine=     4.89 ms OK
-grain chess       0.6      g=16    rep=5 mine=     4.90 ms OK
-grain chess       0.6      g=64    rep=1 mine=     5.50 ms OK
-grain chess       0.6      g=64    rep=2 mine=     5.52 ms OK
-grain chess       0.6      g=64    rep=3 mine=     5.74 ms OK
-grain chess       0.6      g=64    rep=4 mine=     5.67 ms OK
-grain chess       0.6      g=64    rep=5 mine=     5.43 ms OK
-grain chess       0.6      g=256   rep=1 mine=    27.60 ms OK
-grain chess       0.6      g=256   rep=2 mine=    27.13 ms OK
-grain chess       0.6      g=256   rep=3 mine=    26.95 ms OK
-grain chess       0.6      g=256   rep=4 mine=    26.35 ms OK
-grain chess       0.6      g=256   rep=5 mine=    26.31 ms OK
-grain chess       0.6      g=1024  rep=1 mine=   125.35 ms OK
-grain chess       0.6      g=1024  rep=2 mine=   127.12 ms OK
-grain chess       0.6      g=1024  rep=3 mine=   125.66 ms OK
-grain chess       0.6      g=1024  rep=4 mine=   125.87 ms OK
-grain chess       0.6      g=1024  rep=5 mine=   125.75 ms OK
-grain chess       0.6      g=4096  rep=1 mine=   133.28 ms OK
-grain chess       0.6      g=4096  rep=2 mine=   129.00 ms OK
-grain chess       0.6      g=4096  rep=3 mine=   126.53 ms OK
-grain chess       0.6      g=4096  rep=4 mine=   129.01 ms OK
-grain chess       0.6      g=4096  rep=5 mine=   128.17 ms OK
-grain mushroom    0.1      g=0     rep=1 mine=     2.25 ms OK
-grain mushroom    0.1      g=0     rep=2 mine=     2.12 ms OK
-grain mushroom    0.1      g=0     rep=3 mine=     2.44 ms OK
-grain mushroom    0.1      g=0     rep=4 mine=     2.21 ms OK
-grain mushroom    0.1      g=0     rep=5 mine=     2.20 ms OK
-grain mushroom    0.1      g=16    rep=1 mine=     2.31 ms OK
-grain mushroom    0.1      g=16    rep=2 mine=     2.21 ms OK
-grain mushroom    0.1      g=16    rep=3 mine=     2.20 ms OK
-grain mushroom    0.1      g=16    rep=4 mine=     2.31 ms OK
-grain mushroom    0.1      g=16    rep=5 mine=     2.29 ms OK
-grain mushroom    0.1      g=64    rep=1 mine=     8.25 ms OK
-grain mushroom    0.1      g=64    rep=2 mine=     8.28 ms OK
-grain mushroom    0.1      g=64    rep=3 mine=     8.16 ms OK
-grain mushroom    0.1      g=64    rep=4 mine=     8.27 ms OK
-grain mushroom    0.1      g=64    rep=5 mine=     8.24 ms OK
-grain mushroom    0.1      g=256   rep=1 mine=    12.51 ms OK
-grain mushroom    0.1      g=256   rep=2 mine=    12.45 ms OK
-grain mushroom    0.1      g=256   rep=3 mine=    12.40 ms OK
-grain mushroom    0.1      g=256   rep=4 mine=    12.33 ms OK
-grain mushroom    0.1      g=256   rep=5 mine=    12.30 ms OK
-grain mushroom    0.1      g=1024  rep=1 mine=    23.17 ms OK
-grain mushroom    0.1      g=1024  rep=2 mine=    23.44 ms OK
-grain mushroom    0.1      g=1024  rep=3 mine=    23.77 ms OK
-grain mushroom    0.1      g=1024  rep=4 mine=    23.10 ms OK
-grain mushroom    0.1      g=1024  rep=5 mine=    23.28 ms OK
-grain mushroom    0.1      g=4096  rep=1 mine=    23.42 ms OK
-grain mushroom    0.1      g=4096  rep=2 mine=    23.40 ms OK
-grain mushroom    0.1      g=4096  rep=3 mine=    23.26 ms OK
-grain mushroom    0.1      g=4096  rep=4 mine=    22.88 ms OK
-grain mushroom    0.1      g=4096  rep=5 mine=    23.10 ms OK
-grain accidents   0.4      g=0     rep=1 mine=    26.22 ms OK
-grain accidents   0.4      g=0     rep=2 mine=    25.81 ms OK
-grain accidents   0.4      g=0     rep=3 mine=    30.17 ms OK
-grain accidents   0.4      g=0     rep=4 mine=    30.66 ms OK
-grain accidents   0.4      g=0     rep=5 mine=    25.78 ms OK
-grain accidents   0.4      g=16    rep=1 mine=    29.51 ms OK
-grain accidents   0.4      g=16    rep=2 mine=    30.57 ms OK
-grain accidents   0.4      g=16    rep=3 mine=    29.76 ms OK
-grain accidents   0.4      g=16    rep=4 mine=    31.11 ms OK
-grain accidents   0.4      g=16    rep=5 mine=    25.53 ms OK
-grain accidents   0.4      g=64    rep=1 mine=    25.56 ms OK
-grain accidents   0.4      g=64    rep=2 mine=    25.19 ms OK
-grain accidents   0.4      g=64    rep=3 mine=    31.45 ms OK
-grain accidents   0.4      g=64    rep=4 mine=    25.33 ms OK
-grain accidents   0.4      g=64    rep=5 mine=    25.71 ms OK
-grain accidents   0.4      g=256   rep=1 mine=    25.54 ms OK
-grain accidents   0.4      g=256   rep=2 mine=    31.13 ms OK
-grain accidents   0.4      g=256   rep=3 mine=    25.18 ms OK
-grain accidents   0.4      g=256   rep=4 mine=    25.69 ms OK
-grain accidents   0.4      g=256   rep=5 mine=    25.60 ms OK
-grain accidents   0.4      g=1024  rep=1 mine=    25.86 ms OK
-grain accidents   0.4      g=1024  rep=2 mine=    30.96 ms OK
-grain accidents   0.4      g=1024  rep=3 mine=    25.65 ms OK
-grain accidents   0.4      g=1024  rep=4 mine=    25.56 ms OK
-grain accidents   0.4      g=1024  rep=5 mine=    26.13 ms OK
-grain accidents   0.4      g=4096  rep=1 mine=    25.32 ms OK
-grain accidents   0.4      g=4096  rep=2 mine=    30.27 ms OK
-grain accidents   0.4      g=4096  rep=3 mine=    25.48 ms OK
-grain accidents   0.4      g=4096  rep=4 mine=    25.65 ms OK
-grain accidents   0.4      g=4096  rep=5 mine=    26.70 ms OK
-grain T10I4D100K  0.002    g=0     rep=1 mine=     2.14 ms OK
+gpu_apriori  kosarak     0.001    rep=4 total=     907.1 ms OK
+gpu_apriori  kosarak     0.001    rep=5 total=     894.8 ms OK
+gpu_eclat    kosarak     0.001    rep=1 total=    1239.6 ms OK
+gpu_eclat    kosarak     0.001    rep=2 total=    1239.6 ms OK
+gpu_eclat    kosarak     0.001    rep=3 total=    1241.1 ms OK
+gpu_eclat    kosarak     0.001    rep=4 total=    1251.2 ms OK
+gpu_eclat    kosarak     0.001    rep=5 total=    1244.6 ms OK
+grain chess       0.6      g=0     rep=1 mine=     6.92 ms OK
+grain chess       0.6      g=0     rep=2 mine=     7.34 ms OK
+grain chess       0.6      g=0     rep=3 mine=     7.46 ms OK
+grain chess       0.6      g=0     rep=4 mine=     7.26 ms OK
+grain chess       0.6      g=0     rep=5 mine=     7.42 ms OK
+grain chess       0.6      g=16    rep=1 mine=     4.85 ms OK
+grain chess       0.6      g=16    rep=2 mine=     4.87 ms OK
+grain chess       0.6      g=16    rep=3 mine=     4.87 ms OK
+grain chess       0.6      g=16    rep=4 mine=     4.97 ms OK
+grain chess       0.6      g=16    rep=5 mine=     4.85 ms OK
+grain chess       0.6      g=64    rep=1 mine=     5.60 ms OK
+grain chess       0.6      g=64    rep=2 mine=     5.74 ms OK
+grain chess       0.6      g=64    rep=3 mine=     5.70 ms OK
+grain chess       0.6      g=64    rep=4 mine=     5.46 ms OK
+grain chess       0.6      g=64    rep=5 mine=     5.58 ms OK
+grain chess       0.6      g=256   rep=1 mine=    26.66 ms OK
+grain chess       0.6      g=256   rep=2 mine=    27.27 ms OK
+grain chess       0.6      g=256   rep=3 mine=    26.50 ms OK
+grain chess       0.6      g=256   rep=4 mine=    26.57 ms OK
+grain chess       0.6      g=256   rep=5 mine=    26.20 ms OK
+grain chess       0.6      g=1024  rep=1 mine=   128.78 ms OK
+grain chess       0.6      g=1024  rep=2 mine=   129.38 ms OK
+grain chess       0.6      g=1024  rep=3 mine=   131.65 ms OK
+grain chess       0.6      g=1024  rep=4 mine=   125.95 ms OK
+grain chess       0.6      g=1024  rep=5 mine=   127.29 ms OK
+grain chess       0.6      g=4096  rep=1 mine=   131.87 ms OK
+grain chess       0.6      g=4096  rep=2 mine=   126.70 ms OK
+grain chess       0.6      g=4096  rep=3 mine=   126.73 ms OK
+grain chess       0.6      g=4096  rep=4 mine=   128.49 ms OK
+grain chess       0.6      g=4096  rep=5 mine=   129.18 ms OK
+grain mushroom    0.1      g=0     rep=1 mine=     2.14 ms OK
+grain mushroom    0.1      g=0     rep=2 mine=     2.07 ms OK
+grain mushroom    0.1      g=0     rep=3 mine=     2.30 ms OK
+grain mushroom    0.1      g=0     rep=4 mine=     2.17 ms OK
+grain mushroom    0.1      g=0     rep=5 mine=     2.23 ms OK
+grain mushroom    0.1      g=16    rep=1 mine=     2.24 ms OK
+grain mushroom    0.1      g=16    rep=2 mine=     2.16 ms OK
+grain mushroom    0.1      g=16    rep=3 mine=     2.33 ms OK
+grain mushroom    0.1      g=16    rep=4 mine=     2.18 ms OK
+grain mushroom    0.1      g=16    rep=5 mine=     2.17 ms OK
+grain mushroom    0.1      g=64    rep=1 mine=     8.17 ms OK
+grain mushroom    0.1      g=64    rep=2 mine=     8.27 ms OK
+grain mushroom    0.1      g=64    rep=3 mine=     8.32 ms OK
+grain mushroom    0.1      g=64    rep=4 mine=     8.16 ms OK
+grain mushroom    0.1      g=64    rep=5 mine=     8.02 ms OK
+grain mushroom    0.1      g=256   rep=1 mine=    12.21 ms OK
+grain mushroom    0.1      g=256   rep=2 mine=    12.51 ms OK
+grain mushroom    0.1      g=256   rep=3 mine=    12.33 ms OK
+grain mushroom    0.1      g=256   rep=4 mine=    12.58 ms OK
+grain mushroom    0.1      g=256   rep=5 mine=    12.37 ms OK
+grain mushroom    0.1      g=1024  rep=1 mine=    23.24 ms OK
+grain mushroom    0.1      g=1024  rep=2 mine=    23.01 ms OK
+grain mushroom    0.1      g=1024  rep=3 mine=    23.42 ms OK
+grain mushroom    0.1      g=1024  rep=4 mine=    23.51 ms OK
+grain mushroom    0.1      g=1024  rep=5 mine=    22.85 ms OK
+grain mushroom    0.1      g=4096  rep=1 mine=    23.26 ms OK
+grain mushroom    0.1      g=4096  rep=2 mine=    23.19 ms OK
+grain mushroom    0.1      g=4096  rep=3 mine=    22.95 ms OK
+grain mushroom    0.1      g=4096  rep=4 mine=    23.44 ms OK
+grain mushroom    0.1      g=4096  rep=5 mine=    23.71 ms OK
+grain accidents   0.4      g=0     rep=1 mine=    25.33 ms OK
+grain accidents   0.4      g=0     rep=2 mine=    25.48 ms OK
+grain accidents   0.4      g=0     rep=3 mine=    25.85 ms OK
+grain accidents   0.4      g=0     rep=4 mine=    27.86 ms OK
+grain accidents   0.4      g=0     rep=5 mine=    25.79 ms OK
+grain accidents   0.4      g=16    rep=1 mine=    26.05 ms OK
+grain accidents   0.4      g=16    rep=2 mine=    25.37 ms OK
+grain accidents   0.4      g=16    rep=3 mine=    25.41 ms OK
+grain accidents   0.4      g=16    rep=4 mine=    29.83 ms OK
+grain accidents   0.4      g=16    rep=5 mine=    29.41 ms OK
+grain accidents   0.4      g=64    rep=1 mine=    25.63 ms OK
+grain accidents   0.4      g=64    rep=2 mine=    26.20 ms OK
+grain accidents   0.4      g=64    rep=3 mine=    25.96 ms OK
+grain accidents   0.4      g=64    rep=4 mine=    25.46 ms OK
+grain accidents   0.4      g=64    rep=5 mine=    25.52 ms OK
+grain accidents   0.4      g=256   rep=1 mine=    32.32 ms OK
+grain accidents   0.4      g=256   rep=2 mine=    27.42 ms OK
+grain accidents   0.4      g=256   rep=3 mine=    26.09 ms OK
+grain accidents   0.4      g=256   rep=4 mine=    25.85 ms OK
+grain accidents   0.4      g=256   rep=5 mine=    25.46 ms OK
+grain accidents   0.4      g=1024  rep=1 mine=    25.59 ms OK
+grain accidents   0.4      g=1024  rep=2 mine=    25.73 ms OK
+grain accidents   0.4      g=1024  rep=3 mine=    25.60 ms OK
+grain accidents   0.4      g=1024  rep=4 mine=    25.49 ms OK
+grain accidents   0.4      g=1024  rep=5 mine=    26.43 ms OK
+grain accidents   0.4      g=4096  rep=1 mine=    25.45 ms OK
+grain accidents   0.4      g=4096  rep=2 mine=    25.21 ms OK
+grain accidents   0.4      g=4096  rep=3 mine=    30.47 ms OK
+grain accidents   0.4      g=4096  rep=4 mine=    26.03 ms OK
+grain accidents   0.4      g=4096  rep=5 mine=    26.66 ms OK
+grain T10I4D100K  0.002    g=0     rep=1 mine=     1.97 ms OK
 grain T10I4D100K  0.002    g=0     rep=2 mine=     2.12 ms OK
-grain T10I4D100K  0.002    g=0     rep=3 mine=     2.12 ms OK
+grain T10I4D100K  0.002    g=0     rep=3 mine=     2.14 ms OK
 grain T10I4D100K  0.002    g=0     rep=4 mine=     2.05 ms OK
 grain T10I4D100K  0.002    g=0     rep=5 mine=     2.04 ms OK
-grain T10I4D100K  0.002    g=16    rep=1 mine=     2.08 ms OK
-grain T10I4D100K  0.002    g=16    rep=2 mine=     1.91 ms OK
-grain T10I4D100K  0.002    g=16    rep=3 mine=     1.88 ms OK
-grain T10I4D100K  0.002    g=16    rep=4 mine=    11.53 ms OK
+grain T10I4D100K  0.002    g=16    rep=1 mine=     1.93 ms OK
+grain T10I4D100K  0.002    g=16    rep=2 mine=     7.25 ms OK
+grain T10I4D100K  0.002    g=16    rep=3 mine=     1.89 ms OK
+grain T10I4D100K  0.002    g=16    rep=4 mine=     1.90 ms OK
 grain T10I4D100K  0.002    g=16    rep=5 mine=     1.89 ms OK
-grain T10I4D100K  0.002    g=64    rep=1 mine=     2.16 ms OK
-grain T10I4D100K  0.002    g=64    rep=2 mine=     2.19 ms OK
-grain T10I4D100K  0.002    g=64    rep=3 mine=     2.17 ms OK
-grain T10I4D100K  0.002    g=64    rep=4 mine=     2.19 ms OK
+grain T10I4D100K  0.002    g=64    rep=1 mine=     2.17 ms OK
+grain T10I4D100K  0.002    g=64    rep=2 mine=     2.18 ms OK
+grain T10I4D100K  0.002    g=64    rep=3 mine=     2.21 ms OK
+grain T10I4D100K  0.002    g=64    rep=4 mine=     2.78 ms OK
 grain T10I4D100K  0.002    g=64    rep=5 mine=     2.18 ms OK
-grain T10I4D100K  0.002    g=256   rep=1 mine=     3.49 ms OK
-grain T10I4D100K  0.002    g=256   rep=2 mine=     3.52 ms OK
-grain T10I4D100K  0.002    g=256   rep=3 mine=     3.69 ms OK
-grain T10I4D100K  0.002    g=256   rep=4 mine=     3.61 ms OK
-grain T10I4D100K  0.002    g=256   rep=5 mine=     3.52 ms OK
-grain T10I4D100K  0.002    g=1024  rep=1 mine=     3.48 ms OK
-grain T10I4D100K  0.002    g=1024  rep=2 mine=     3.47 ms OK
-grain T10I4D100K  0.002    g=1024  rep=3 mine=     3.67 ms OK
-grain T10I4D100K  0.002    g=1024  rep=4 mine=     3.77 ms OK
-grain T10I4D100K  0.002    g=1024  rep=5 mine=     3.51 ms OK
+grain T10I4D100K  0.002    g=256   rep=1 mine=     3.47 ms OK
+grain T10I4D100K  0.002    g=256   rep=2 mine=     3.54 ms OK
+grain T10I4D100K  0.002    g=256   rep=3 mine=     3.58 ms OK
+grain T10I4D100K  0.002    g=256   rep=4 mine=     3.49 ms OK
+grain T10I4D100K  0.002    g=256   rep=5 mine=     3.49 ms OK
+grain T10I4D100K  0.002    g=1024  rep=1 mine=     3.57 ms OK
+grain T10I4D100K  0.002    g=1024  rep=2 mine=     3.54 ms OK
+grain T10I4D100K  0.002    g=1024  rep=3 mine=     3.53 ms OK
+grain T10I4D100K  0.002    g=1024  rep=4 mine=     3.50 ms OK
+grain T10I4D100K  0.002    g=1024  rep=5 mine=     3.46 ms OK
 grain T10I4D100K  0.002    g=4096  rep=1 mine=     3.29 ms OK
-grain T10I4D100K  0.002    g=4096  rep=2 mine=     3.38 ms OK
-grain T10I4D100K  0.002    g=4096  rep=3 mine=     3.45 ms OK
-grain T10I4D100K  0.002    g=4096  rep=4 mine=     3.28 ms OK
+grain T10I4D100K  0.002    g=4096  rep=2 mine=     3.31 ms OK
+grain T10I4D100K  0.002    g=4096  rep=3 mine=     3.32 ms OK
+grain T10I4D100K  0.002    g=4096  rep=4 mine=     3.39 ms OK
 grain T10I4D100K  0.002    g=4096  rep=5 mine=     3.28 ms OK
-grain retail      0.002    g=0     rep=1 mine=     1.27 ms OK
-grain retail      0.002    g=0     rep=2 mine=     1.08 ms OK
-grain retail      0.002    g=0     rep=3 mine=     8.73 ms OK
-grain retail      0.002    g=0     rep=4 mine=     1.19 ms OK
-grain retail      0.002    g=0     rep=5 mine=     1.08 ms OK
-grain retail      0.002    g=16    rep=1 mine=     1.10 ms OK
-grain retail      0.002    g=16    rep=2 mine=     1.11 ms OK
-grain retail      0.002    g=16    rep=3 mine=     1.25 ms OK
-grain retail      0.002    g=16    rep=4 mine=     1.26 ms OK
-grain retail      0.002    g=16    rep=5 mine=     1.13 ms OK
-grain retail      0.002    g=64    rep=1 mine=     1.09 ms OK
-grain retail      0.002    g=64    rep=2 mine=     1.23 ms OK
-grain retail      0.002    g=64    rep=3 mine=     1.22 ms OK
-grain retail      0.002    g=64    rep=4 mine=     1.31 ms OK
-grain retail      0.002    g=64    rep=5 mine=     1.11 ms OK
-grain retail      0.002    g=256   rep=1 mine=     1.09 ms OK
-grain retail      0.002    g=256   rep=2 mine=     1.11 ms OK
-grain retail      0.002    g=256   rep=3 mine=     1.12 ms OK
-grain retail      0.002    g=256   rep=4 mine=     1.12 ms OK
-grain retail      0.002    g=256   rep=5 mine=     1.26 ms OK
-grain retail      0.002    g=1024  rep=1 mine=     1.21 ms OK
-grain retail      0.002    g=1024  rep=2 mine=     1.11 ms OK
-grain retail      0.002    g=1024  rep=3 mine=     9.65 ms OK
-grain retail      0.002    g=1024  rep=4 mine=     1.21 ms OK
-grain retail      0.002    g=1024  rep=5 mine=     1.27 ms OK
-grain retail      0.002    g=4096  rep=1 mine=     1.09 ms OK
-grain retail      0.002    g=4096  rep=2 mine=     1.21 ms OK
-grain retail      0.002    g=4096  rep=3 mine=     1.10 ms OK
-grain retail      0.002    g=4096  rep=4 mine=     1.09 ms OK
-grain retail      0.002    g=4096  rep=5 mine=     1.33 ms OK
-grain kosarak     0.002    g=0     rep=1 mine=    15.36 ms OK
-grain kosarak     0.002    g=0     rep=2 mine=    14.28 ms OK
-grain kosarak     0.002    g=0     rep=3 mine=    14.72 ms OK
-grain kosarak     0.002    g=0     rep=4 mine=    14.42 ms OK
-grain kosarak     0.002    g=0     rep=5 mine=    14.72 ms OK
-grain kosarak     0.002    g=16    rep=1 mine=    14.47 ms OK
-grain kosarak     0.002    g=16    rep=2 mine=    14.35 ms OK
-grain kosarak     0.002    g=16    rep=3 mine=    15.38 ms OK
-grain kosarak     0.002    g=16    rep=4 mine=    14.46 ms OK
-grain kosarak     0.002    g=16    rep=5 mine=    14.48 ms OK
-grain kosarak     0.002    g=64    rep=1 mine=    14.81 ms OK
-grain kosarak     0.002    g=64    rep=2 mine=    20.71 ms OK
-grain kosarak     0.002    g=64    rep=3 mine=    15.13 ms OK
-grain kosarak     0.002    g=64    rep=4 mine=    14.55 ms OK
-grain kosarak     0.002    g=64    rep=5 mine=    14.95 ms OK
-grain kosarak     0.002    g=256   rep=1 mine=    14.38 ms OK
-grain kosarak     0.002    g=256   rep=2 mine=    14.28 ms OK
-grain kosarak     0.002    g=256   rep=3 mine=    14.82 ms OK
-grain kosarak     0.002    g=256   rep=4 mine=    14.36 ms OK
-grain kosarak     0.002    g=256   rep=5 mine=    21.49 ms OK
-grain kosarak     0.002    g=1024  rep=1 mine=    34.35 ms OK
-grain kosarak     0.002    g=1024  rep=2 mine=    28.21 ms OK
-grain kosarak     0.002    g=1024  rep=3 mine=    28.16 ms OK
-grain kosarak     0.002    g=1024  rep=4 mine=    28.23 ms OK
-grain kosarak     0.002    g=1024  rep=5 mine=    28.75 ms OK
-grain kosarak     0.002    g=4096  rep=1 mine=    42.50 ms OK
+grain retail      0.002    g=0     rep=1 mine=     1.08 ms OK
+grain retail      0.002    g=0     rep=2 mine=     1.19 ms OK
+grain retail      0.002    g=0     rep=3 mine=     1.10 ms OK
+grain retail      0.002    g=0     rep=4 mine=     1.09 ms OK
+grain retail      0.002    g=0     rep=5 mine=     1.09 ms OK
+grain retail      0.002    g=16    rep=1 mine=     1.11 ms OK
+grain retail      0.002    g=16    rep=2 mine=     1.12 ms OK
+grain retail      0.002    g=16    rep=3 mine=     1.13 ms OK
+grain retail      0.002    g=16    rep=4 mine=     1.23 ms OK
+grain retail      0.002    g=16    rep=5 mine=     1.10 ms OK
+grain retail      0.002    g=64    rep=1 mine=     1.13 ms OK
+grain retail      0.002    g=64    rep=2 mine=     1.11 ms OK
+grain retail      0.002    g=64    rep=3 mine=     1.10 ms OK
+grain retail      0.002    g=64    rep=4 mine=     1.09 ms OK
+grain retail      0.002    g=64    rep=5 mine=     1.28 ms OK
+grain retail      0.002    g=256   rep=1 mine=     1.12 ms OK
+grain retail      0.002    g=256   rep=2 mine=     1.10 ms OK
+grain retail      0.002    g=256   rep=3 mine=     1.27 ms OK
+grain retail      0.002    g=256   rep=4 mine=     1.11 ms OK
+grain retail      0.002    g=256   rep=5 mine=     1.12 ms OK
+grain retail      0.002    g=1024  rep=1 mine=     1.20 ms OK
+grain retail      0.002    g=1024  rep=2 mine=     1.21 ms OK
+grain retail      0.002    g=1024  rep=3 mine=     1.09 ms OK
+grain retail      0.002    g=1024  rep=4 mine=     1.29 ms OK
+grain retail      0.002    g=1024  rep=5 mine=     1.11 ms OK
+grain retail      0.002    g=4096  rep=1 mine=     1.20 ms OK
+grain retail      0.002    g=4096  rep=2 mine=     1.10 ms OK
+grain retail      0.002    g=4096  rep=3 mine=     1.12 ms OK
+grain retail      0.002    g=4096  rep=4 mine=     1.12 ms OK
+grain retail      0.002    g=4096  rep=5 mine=     1.11 ms OK
+grain kosarak     0.002    g=0     rep=1 mine=    14.60 ms OK
+grain kosarak     0.002    g=0     rep=2 mine=    14.44 ms OK
+grain kosarak     0.002    g=0     rep=3 mine=    14.77 ms OK
+grain kosarak     0.002    g=0     rep=4 mine=    14.70 ms OK
+grain kosarak     0.002    g=0     rep=5 mine=    15.36 ms OK
+grain kosarak     0.002    g=16    rep=1 mine=    14.63 ms OK
+grain kosarak     0.002    g=16    rep=2 mine=    14.80 ms OK
+grain kosarak     0.002    g=16    rep=3 mine=    14.41 ms OK
+grain kosarak     0.002    g=16    rep=4 mine=    15.45 ms OK
+grain kosarak     0.002    g=16    rep=5 mine=    14.57 ms OK
+grain kosarak     0.002    g=64    rep=1 mine=    14.50 ms OK
+grain kosarak     0.002    g=64    rep=2 mine=    14.83 ms OK
+grain kosarak     0.002    g=64    rep=3 mine=    15.58 ms OK
+grain kosarak     0.002    g=64    rep=4 mine=    14.48 ms OK
+grain kosarak     0.002    g=64    rep=5 mine=    14.64 ms OK
+grain kosarak     0.002    g=256   rep=1 mine=    15.34 ms OK
+grain kosarak     0.002    g=256   rep=2 mine=    14.71 ms OK
+grain kosarak     0.002    g=256   rep=3 mine=    14.66 ms OK
+grain kosarak     0.002    g=256   rep=4 mine=    15.54 ms OK
+grain kosarak     0.002    g=256   rep=5 mine=    14.64 ms OK
+grain kosarak     0.002    g=1024  rep=1 mine=    28.53 ms OK
+grain kosarak     0.002    g=1024  rep=2 mine=    28.51 ms OK
+grain kosarak     0.002    g=1024  rep=3 mine=    27.99 ms OK
+grain kosarak     0.002    g=1024  rep=4 mine=    28.25 ms OK
+grain kosarak     0.002    g=1024  rep=5 mine=    28.34 ms OK
+grain kosarak     0.002    g=4096  rep=1 mine=    42.66 ms OK
 grain kosarak     0.002    g=4096  rep=2 mine=    42.08 ms OK
-grain kosarak     0.002    g=4096  rep=3 mine=    42.31 ms OK
-grain kosarak     0.002    g=4096  rep=4 mine=    41.78 ms OK
-grain kosarak     0.002    g=4096  rep=5 mine=    42.08 ms OK
+grain kosarak     0.002    g=4096  rep=3 mine=    42.54 ms OK
+grain kosarak     0.002    g=4096  rep=4 mine=    42.01 ms OK
+grain kosarak     0.002    g=4096  rep=5 mine=    42.12 ms OK
 blocks gpu_static   chess       0.6      desbalanceamento=5.96 OK
-blocks gpu_dynamic  chess       0.6      desbalanceamento=1.27 OK
+blocks gpu_dynamic  chess       0.6      desbalanceamento=1.32 OK
 blocks gpu_static   mushroom    0.1      desbalanceamento=6.18 OK
-blocks gpu_dynamic  mushroom    0.1      desbalanceamento=8.53 OK
+blocks gpu_dynamic  mushroom    0.1      desbalanceamento=8.78 OK
 blocks gpu_static   accidents   0.4      desbalanceamento=2.11 OK
-blocks gpu_dynamic  accidents   0.4      desbalanceamento=16.79 OK
-blocks gpu_static   T10I4D100K  0.002    desbalanceamento=10.05 OK
-blocks gpu_dynamic  T10I4D100K  0.002    desbalanceamento=1.62 OK
-blocks gpu_static   retail      0.002    desbalanceamento=3.80 OK
-blocks gpu_dynamic  retail      0.002    desbalanceamento=1.74 OK
-blocks gpu_static   kosarak     0.002    desbalanceamento=16.03 OK
-blocks gpu_dynamic  kosarak     0.002    desbalanceamento=1.62 OK
-== fim Fri Oct 23 07:52:11 PM UTC 2026
+blocks gpu_dynamic  accidents   0.4      desbalanceamento=16.88 OK
+blocks gpu_static   T10I4D100K  0.002    desbalanceamento=10.11 OK
+blocks gpu_dynamic  T10I4D100K  0.002    desbalanceamento=1.59 OK
+blocks gpu_static   retail      0.002    desbalanceamento=3.55 OK
+blocks gpu_dynamic  retail      0.002    desbalanceamento=1.55 OK
+blocks gpu_static   kosarak     0.002    desbalanceamento=16.22 OK
+blocks gpu_dynamic  kosarak     0.002    desbalanceamento=1.69 OK
+== common fim Fri Oct 23 09:09:46 PM UTC 2026
+== low inicio Fri Oct 23 09:09:46 PM UTC 2026
+chess       0.5     nos=   15653 mem=    0.0MB seq=    1.075 gpu=   1.304 speedup=   0.8x | sort=1.058 lcp=0.017 scan=0.015 nos=0.033 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.137
+chess       0.45    nos=   18634 mem=    0.0MB seq=    1.558 gpu=   1.331 speedup=   1.2x | sort=1.083 lcp=0.017 scan=0.015 nos=0.033 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.139
+chess       0.4     nos=   19994 mem=    0.0MB seq=    1.558 gpu=   1.340 speedup=   1.2x | sort=1.096 lcp=0.017 scan=0.015 nos=0.034 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.136
+chess       0.35    nos=   25971 mem=    0.0MB seq=    1.649 gpu=   1.353 speedup=   1.2x | sort=1.105 lcp=0.017 scan=0.015 nos=0.034 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.136
+mushroom    0.05    nos=   22292 mem=    0.0MB seq=    2.309 gpu=   2.016 speedup=   1.1x | sort=1.768 lcp=0.015 scan=0.015 nos=0.031 sparse=0.032 pais=0.006 contadores=0.005 cabecalho=0.143
+mushroom    0.03    nos=   25276 mem=    0.0MB seq=    2.589 gpu=   2.025 speedup=   1.3x | sort=1.775 lcp=0.015 scan=0.016 nos=0.031 sparse=0.032 pais=0.005 contadores=0.005 cabecalho=0.142
+mushroom    0.02    nos=   26086 mem=    0.0MB seq=    2.527 gpu=   2.026 speedup=   1.2x | sort=1.780 lcp=0.015 scan=0.015 nos=0.031 sparse=0.032 pais=0.006 contadores=0.005 cabecalho=0.141
+mushroom    0.01    nos=   26636 mem=    0.0MB seq=    2.402 gpu=   2.004 speedup=   1.2x | sort=1.759 lcp=0.015 scan=0.015 nos=0.031 sparse=0.031 pais=0.005 contadores=0.005 cabecalho=0.140
+accidents   0.3     nos=  528018 mem=    0.0MB seq=   98.697 gpu=   5.400 speedup=  18.3x | sort=4.985 lcp=0.064 scan=0.018 nos=0.061 sparse=0.080 pais=0.014 contadores=0.013 cabecalho=0.163
+accidents   0.2     nos= 1592785 mem=    0.0MB seq=  225.163 gpu=   5.834 speedup=  38.6x | sort=5.250 lcp=0.083 scan=0.018 nos=0.136 sparse=0.079 pais=0.034 contadores=0.030 cabecalho=0.204
+accidents   0.15    nos= 2266409 mem=    0.0MB seq=  340.627 gpu=   6.061 speedup=  56.2x | sort=5.344 lcp=0.092 scan=0.018 nos=0.199 sparse=0.077 pais=0.046 contadores=0.039 cabecalho=0.242
+accidents   0.1     nos= 2869852 mem=    0.0MB seq=  391.577 gpu=   6.272 speedup=  62.4x | sort=5.421 lcp=0.099 scan=0.018 nos=0.265 sparse=0.077 pais=0.058 contadores=0.048 cabecalho=0.288
+T10I4D100K  0.0002  nos=  714608 mem=   32.0MB seq=   49.858 gpu=   1.132 speedup=  44.0x | sort=0.714 lcp=0.015 scan=0.016 nos=0.077 sparse=0.044 pais=0.016 contadores=0.015 cabecalho=0.235
+T10I4D100K  0.0001  nos=  714718 mem=   32.0MB seq=   50.678 gpu=   1.132 speedup=  44.8x | sort=0.710 lcp=0.015 scan=0.016 nos=0.079 sparse=0.044 pais=0.016 contadores=0.015 cabecalho=0.235
+T10I4D100K  5e-05   nos=  714729 mem=   32.0MB seq=   51.401 gpu=   1.126 speedup=  45.7x | sort=0.711 lcp=0.014 scan=0.016 nos=0.078 sparse=0.044 pais=0.016 contadores=0.015 cabecalho=0.232
+T10I4D100K  3e-05   nos=  714729 mem=   32.0MB seq=   53.378 gpu=   1.133 speedup=  47.1x | sort=0.711 lcp=0.014 scan=0.016 nos=0.079 sparse=0.044 pais=0.016 contadores=0.014 cabecalho=0.235
+retail      0.0002  nos=  625616 mem=   32.0MB seq=   45.420 gpu=   1.266 speedup=  35.9x | sort=0.852 lcp=0.014 scan=0.016 nos=0.079 sparse=0.044 pais=0.015 contadores=0.014 cabecalho=0.232
+retail      0.0001  nos=  653217 mem=   32.0MB seq=   48.394 gpu=   1.273 speedup=  38.0x | sort=0.851 lcp=0.015 scan=0.016 nos=0.082 sparse=0.044 pais=0.015 contadores=0.014 cabecalho=0.233
+retail      5e-05   nos=  666204 mem=   32.0MB seq=   49.360 gpu=   1.279 speedup=  38.6x | sort=0.846 lcp=0.014 scan=0.016 nos=0.083 sparse=0.044 pais=0.015 contadores=0.014 cabecalho=0.246
+retail      3e-05   nos=  672709 mem=   32.0MB seq=   49.548 gpu=   1.272 speedup=  39.0x | sort=0.850 lcp=0.015 scan=0.016 nos=0.083 sparse=0.044 pais=0.015 contadores=0.014 cabecalho=0.235
+kosarak     0.002   nos= 1994699 mem=    0.0MB seq=  176.159 gpu=   3.881 speedup=  45.4x | sort=3.047 lcp=0.026 scan=0.020 nos=0.243 sparse=0.175 pais=0.058 contadores=0.050 cabecalho=0.259
+kosarak     0.001   nos= 2898483 mem=   32.0MB seq=  301.060 gpu=   4.447 speedup=  67.7x | sort=3.224 lcp=0.027 scan=0.020 nos=0.433 sparse=0.179 pais=0.096 contadores=0.099 cabecalho=0.364
+kosarak     0.0009  nos= 3020931 mem=   32.0MB seq=  305.543 gpu=   4.401 speedup=  69.4x | sort=3.170 lcp=0.027 scan=0.020 nos=0.414 sparse=0.179 pais=0.099 contadores=0.105 cabecalho=0.379
+kosarak     0.00085 nos= 3079672 mem=   32.0MB seq=  314.834 gpu=   4.471 speedup=  70.4x | sort=3.204 lcp=0.027 scan=0.021 nos=0.454 sparse=0.178 pais=0.100 contadores=0.110 cabecalho=0.377
+gravado /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/results/low_support/build.csv
+seq          chess       0.5      rep=1 total=     556.6 ms OK
+seq          chess       0.5      rep=2 total=     555.0 ms OK
+seq          chess       0.5      rep=3 total=     556.2 ms OK
+seq          chess       0.5      rep=4 total=     554.6 ms OK
+seq          chess       0.5      rep=5 total=     558.0 ms OK
+gpu_static   chess       0.5      rep=1 total=     751.8 ms OK
+gpu_static   chess       0.5      rep=2 total=     750.6 ms OK
+gpu_static   chess       0.5      rep=3 total=     749.5 ms OK
+gpu_static   chess       0.5      rep=4 total=     749.2 ms OK
+gpu_static   chess       0.5      rep=5 total=     752.3 ms OK
+gpu_dynamic  chess       0.5      rep=1 total=     303.5 ms OK
+gpu_dynamic  chess       0.5      rep=2 total=     304.2 ms OK
+gpu_dynamic  chess       0.5      rep=3 total=     302.7 ms OK
+gpu_dynamic  chess       0.5      rep=4 total=     306.4 ms OK
+gpu_dynamic  chess       0.5      rep=5 total=     306.1 ms OK
+seq          chess       0.45     rep=1 total=    1254.3 ms OK
+seq          chess       0.45     rep=2 total=    1257.6 ms OK
+seq          chess       0.45     rep=3 total=    1266.0 ms OK
+seq          chess       0.45     rep=4 total=    1261.5 ms OK
+seq          chess       0.45     rep=5 total=    1268.3 ms OK
+gpu_static   chess       0.45     rep=1 total=    1580.7 ms OK
+gpu_static   chess       0.45     rep=2 total=    1578.9 ms OK
+gpu_static   chess       0.45     rep=3 total=    1577.4 ms OK
+gpu_static   chess       0.45     rep=4 total=    1578.7 ms OK
+gpu_static   chess       0.45     rep=5 total=    1578.8 ms OK
+gpu_dynamic  chess       0.45     rep=1 total=     728.3 ms OK
+gpu_dynamic  chess       0.45     rep=2 total=     730.0 ms OK
+gpu_dynamic  chess       0.45     rep=3 total=     724.6 ms OK
+gpu_dynamic  chess       0.45     rep=4 total=     731.3 ms OK
+gpu_dynamic  chess       0.45     rep=5 total=     730.1 ms OK
+seq          chess       0.4      rep=1 total=    3082.5 ms OK
+seq          chess       0.4      rep=2 total=    3082.1 ms OK
+seq          chess       0.4      rep=3 total=    3088.0 ms OK
+seq          chess       0.4      rep=4 total=    3080.2 ms OK
+seq          chess       0.4      rep=5 total=    3058.1 ms OK
+gpu_static   chess       0.4      rep=1 total=    4552.9 ms OK
+gpu_static   chess       0.4      rep=2 total=    4538.6 ms OK
+gpu_static   chess       0.4      rep=3 total=    4545.3 ms OK
+gpu_static   chess       0.4      rep=4 total=    4538.9 ms OK
+gpu_static   chess       0.4      rep=5 total=    4545.5 ms OK
+gpu_dynamic  chess       0.4      rep=1 total=    1854.4 ms OK
+gpu_dynamic  chess       0.4      rep=2 total=    1842.8 ms OK
+gpu_dynamic  chess       0.4      rep=3 total=    1844.6 ms OK
+gpu_dynamic  chess       0.4      rep=4 total=    1843.4 ms OK
+gpu_dynamic  chess       0.4      rep=5 total=    1840.2 ms OK
+seq          chess       0.35     rep=1 total=    7457.1 ms OK
+seq          chess       0.35     rep=2 total=    7448.2 ms OK
+seq          chess       0.35     rep=3 total=    7462.5 ms OK
+seq          chess       0.35     rep=4 total=    7455.3 ms OK
+seq          chess       0.35     rep=5 total=    7467.2 ms OK
+gpu_static   chess       0.35     rep=1 total=   10463.2 ms OK
+gpu_static   chess       0.35     rep=2 total=   10469.5 ms OK
+gpu_static   chess       0.35     rep=3 total=   10477.7 ms OK
+gpu_static   chess       0.35     rep=4 total=   10460.5 ms OK
+gpu_static   chess       0.35     rep=5 total=   10467.7 ms OK
+gpu_dynamic  chess       0.35     rep=1 total=    4699.9 ms OK
+gpu_dynamic  chess       0.35     rep=2 total=    4676.1 ms OK
+gpu_dynamic  chess       0.35     rep=3 total=    4665.9 ms OK
+gpu_dynamic  chess       0.35     rep=4 total=    4669.5 ms OK
+gpu_dynamic  chess       0.35     rep=5 total=    4665.3 ms OK
+seq          mushroom    0.05     rep=1 total=    1248.1 ms OK
+seq          mushroom    0.05     rep=2 total=    1258.7 ms OK
+seq          mushroom    0.05     rep=3 total=    1246.0 ms OK
+seq          mushroom    0.05     rep=4 total=    1249.5 ms OK
+seq          mushroom    0.05     rep=5 total=    1250.8 ms OK
+gpu_static   mushroom    0.05     rep=1 total=    1171.7 ms OK
+gpu_static   mushroom    0.05     rep=2 total=    1166.8 ms OK
+gpu_static   mushroom    0.05     rep=3 total=    1163.3 ms OK
+gpu_static   mushroom    0.05     rep=4 total=    1160.5 ms OK
+gpu_static   mushroom    0.05     rep=5 total=    1162.9 ms OK
+gpu_dynamic  mushroom    0.05     rep=1 total=     936.2 ms OK
+gpu_dynamic  mushroom    0.05     rep=2 total=     942.4 ms OK
+gpu_dynamic  mushroom    0.05     rep=3 total=     935.0 ms OK
+gpu_dynamic  mushroom    0.05     rep=4 total=     940.6 ms OK
+gpu_dynamic  mushroom    0.05     rep=5 total=     935.0 ms OK
+seq          mushroom    0.03     rep=1 total=    3582.6 ms OK
+seq          mushroom    0.03     rep=2 total=    3601.3 ms OK
+seq          mushroom    0.03     rep=3 total=    3598.2 ms OK
+seq          mushroom    0.03     rep=4 total=    3580.0 ms OK
+seq          mushroom    0.03     rep=5 total=    3574.9 ms OK
+gpu_static   mushroom    0.03     rep=1 total=    2995.9 ms OK
+gpu_static   mushroom    0.03     rep=2 total=    3037.9 ms OK
+gpu_static   mushroom    0.03     rep=3 total=    2962.9 ms OK
+gpu_static   mushroom    0.03     rep=4 total=    2951.7 ms OK
+gpu_static   mushroom    0.03     rep=5 total=    2962.5 ms OK
+gpu_dynamic  mushroom    0.03     rep=1 total=    2608.5 ms OK
+gpu_dynamic  mushroom    0.03     rep=2 total=    2602.3 ms OK
+gpu_dynamic  mushroom    0.03     rep=3 total=    2604.5 ms OK
+gpu_dynamic  mushroom    0.03     rep=4 total=    2598.5 ms OK
+gpu_dynamic  mushroom    0.03     rep=5 total=    2599.0 ms OK
+seq          mushroom    0.02     rep=1 total=    8572.6 ms OK
+seq          mushroom    0.02     rep=2 total=    8560.7 ms OK
+seq          mushroom    0.02     rep=3 total=    8626.5 ms OK
+seq          mushroom    0.02     rep=4 total=    8581.9 ms OK
+seq          mushroom    0.02     rep=5 total=    8547.4 ms OK
+gpu_static   mushroom    0.02     rep=1 total=    7206.1 ms OK
+gpu_static   mushroom    0.02     rep=2 total=    7222.8 ms OK
+gpu_static   mushroom    0.02     rep=3 total=    7233.6 ms OK
+gpu_static   mushroom    0.02     rep=4 total=    7205.1 ms OK
+gpu_static   mushroom    0.02     rep=5 total=    7177.3 ms OK
+gpu_dynamic  mushroom    0.02     rep=1 total=    6242.4 ms OK
+gpu_dynamic  mushroom    0.02     rep=2 total=    6243.6 ms OK
+gpu_dynamic  mushroom    0.02     rep=3 total=    6232.3 ms OK
+gpu_dynamic  mushroom    0.02     rep=4 total=    6242.3 ms OK
+gpu_dynamic  mushroom    0.02     rep=5 total=    6257.4 ms OK
+== low retomada Tue Oct 27 11:54:19 PM UTC 2026
+seq          mushroom    0.01     rep=1 total=   45991.0 ms OK
+seq          mushroom    0.01     rep=2 total=   47135.7 ms OK
+seq          mushroom    0.01     rep=3 total=   48187.1 ms OK
+seq          mushroom    0.01     rep=4 total=   46662.6 ms OK
+seq          mushroom    0.01     rep=5 total=   46290.4 ms OK
+gpu_static   mushroom    0.01     rep=1 total=   37367.2 ms OK
+gpu_static   mushroom    0.01     rep=2 total=   36857.3 ms OK
+gpu_static   mushroom    0.01     rep=3 total=   36821.9 ms OK
+gpu_static   mushroom    0.01     rep=4 total=   45378.5 ms OK
+gpu_static   mushroom    0.01     rep=5 total=   45335.7 ms OK
+gpu_dynamic  mushroom    0.01     rep=1 total=   43684.1 ms OK
+gpu_dynamic  mushroom    0.01     rep=2 total=   31279.2 ms OK
+gpu_dynamic  mushroom    0.01     rep=3 total=   41736.0 ms OK
+gpu_dynamic  mushroom    0.01     rep=4 total=   42678.9 ms OK
+gpu_dynamic  mushroom    0.01     rep=5 total=   31868.8 ms OK
+seq          accidents   0.3      rep=1 total=     437.9 ms OK
+seq          accidents   0.3      rep=2 total=     439.3 ms OK
+seq          accidents   0.3      rep=3 total=     439.0 ms OK
+seq          accidents   0.3      rep=4 total=     438.4 ms OK
+seq          accidents   0.3      rep=5 total=     439.8 ms OK
+gpu_static   accidents   0.3      rep=1 total=     217.7 ms OK
+gpu_static   accidents   0.3      rep=2 total=     218.4 ms OK
+gpu_static   accidents   0.3      rep=3 total=     218.5 ms OK
+gpu_static   accidents   0.3      rep=4 total=     217.1 ms OK
+gpu_static   accidents   0.3      rep=5 total=     217.9 ms OK
+gpu_dynamic  accidents   0.3      rep=1 total=     166.1 ms OK
+gpu_dynamic  accidents   0.3      rep=2 total=     167.1 ms OK
+gpu_dynamic  accidents   0.3      rep=3 total=     167.6 ms OK
+gpu_dynamic  accidents   0.3      rep=4 total=     178.2 ms OK
+gpu_dynamic  accidents   0.3      rep=5 total=     168.5 ms OK
+seq          accidents   0.2      rep=1 total=    1332.3 ms OK
+seq          accidents   0.2      rep=2 total=    1338.0 ms OK
+seq          accidents   0.2      rep=3 total=    1339.3 ms OK
+seq          accidents   0.2      rep=4 total=    1325.1 ms OK
+seq          accidents   0.2      rep=5 total=    1330.2 ms OK
+gpu_static   accidents   0.2      rep=1 total=     833.9 ms OK
+gpu_static   accidents   0.2      rep=2 total=     833.8 ms OK
+gpu_static   accidents   0.2      rep=3 total=     831.2 ms OK
+gpu_static   accidents   0.2      rep=4 total=     835.9 ms OK
+gpu_static   accidents   0.2      rep=5 total=     833.3 ms OK
+gpu_dynamic  accidents   0.2      rep=1 total=     423.9 ms OK
+gpu_dynamic  accidents   0.2      rep=2 total=     426.2 ms OK
+gpu_dynamic  accidents   0.2      rep=3 total=     424.1 ms OK
+gpu_dynamic  accidents   0.2      rep=4 total=     415.2 ms OK
+gpu_dynamic  accidents   0.2      rep=5 total=     420.3 ms OK
+seq          accidents   0.15     rep=1 total=    3052.9 ms OK
+seq          accidents   0.15     rep=2 total=    3015.6 ms OK
+seq          accidents   0.15     rep=3 total=    3050.7 ms OK
+seq          accidents   0.15     rep=4 total=    3025.8 ms OK
+seq          accidents   0.15     rep=5 total=    3083.2 ms OK
+gpu_static   accidents   0.15     rep=1 total=    1865.0 ms OK
+gpu_static   accidents   0.15     rep=2 total=    1865.0 ms OK
+gpu_static   accidents   0.15     rep=3 total=    1861.7 ms OK
+gpu_static   accidents   0.15     rep=4 total=    1867.6 ms OK
+gpu_static   accidents   0.15     rep=5 total=    1869.2 ms OK
+gpu_dynamic  accidents   0.15     rep=1 total=    1025.6 ms OK
+gpu_dynamic  accidents   0.15     rep=2 total=     990.2 ms OK
+gpu_dynamic  accidents   0.15     rep=3 total=    1016.1 ms OK
+gpu_dynamic  accidents   0.15     rep=4 total=     996.0 ms OK
+gpu_dynamic  accidents   0.15     rep=5 total=    1015.0 ms OK
+seq          accidents   0.1      rep=1 total=   10154.4 ms OK
+seq          accidents   0.1      rep=2 total=   10330.9 ms OK
+seq          accidents   0.1      rep=3 total=   10191.6 ms OK
+seq          accidents   0.1      rep=4 total=   10159.4 ms OK
+seq          accidents   0.1      rep=5 total=   10087.3 ms OK
+gpu_static   accidents   0.1      rep=1 total=   13047.9 ms OK
+gpu_static   accidents   0.1      rep=2 total=   13025.0 ms OK
+gpu_static   accidents   0.1      rep=3 total=   13039.2 ms OK
+gpu_static   accidents   0.1      rep=4 total=   13031.0 ms OK
+gpu_static   accidents   0.1      rep=5 total=   13009.3 ms OK
+gpu_dynamic  accidents   0.1      rep=1 total=    4611.1 ms OK
+gpu_dynamic  accidents   0.1      rep=2 total=    4658.0 ms OK
+gpu_dynamic  accidents   0.1      rep=3 total=    4647.6 ms OK
+gpu_dynamic  accidents   0.1      rep=4 total=    4702.4 ms OK
+gpu_dynamic  accidents   0.1      rep=5 total=    4694.6 ms OK
+seq          T10I4D100K  0.0002   rep=1 total=     273.6 ms OK
+seq          T10I4D100K  0.0002   rep=2 total=     270.2 ms OK
+seq          T10I4D100K  0.0002   rep=3 total=     269.4 ms OK
+seq          T10I4D100K  0.0002   rep=4 total=     273.1 ms OK
+seq          T10I4D100K  0.0002   rep=5 total=     270.6 ms OK
+gpu_static   T10I4D100K  0.0002   rep=1 total=      30.4 ms OK
+gpu_static   T10I4D100K  0.0002   rep=2 total=      30.4 ms OK
+gpu_static   T10I4D100K  0.0002   rep=3 total=      30.7 ms OK
+gpu_static   T10I4D100K  0.0002   rep=4 total=      30.8 ms OK
+gpu_static   T10I4D100K  0.0002   rep=5 total=      30.2 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=1 total=      30.3 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=2 total=      30.0 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=3 total=      30.5 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=4 total=      37.2 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=5 total=      30.4 ms OK
+seq          T10I4D100K  0.0001   rep=1 total=     448.2 ms OK
+seq          T10I4D100K  0.0001   rep=2 total=     444.7 ms OK
+seq          T10I4D100K  0.0001   rep=3 total=     453.1 ms OK
+seq          T10I4D100K  0.0001   rep=4 total=     442.8 ms OK
+seq          T10I4D100K  0.0001   rep=5 total=     447.5 ms OK
+gpu_static   T10I4D100K  0.0001   rep=1 total=      69.8 ms OK
+gpu_static   T10I4D100K  0.0001   rep=2 total=      71.8 ms OK
+gpu_static   T10I4D100K  0.0001   rep=3 total=      69.6 ms OK
+gpu_static   T10I4D100K  0.0001   rep=4 total=      69.2 ms OK
+gpu_static   T10I4D100K  0.0001   rep=5 total=      70.1 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=1 total=      65.8 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=2 total=      65.1 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=3 total=      65.0 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=4 total=      64.7 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=5 total=      65.2 ms OK
+seq          T10I4D100K  5e-05    rep=1 total=    1171.5 ms OK
+seq          T10I4D100K  5e-05    rep=2 total=    1178.8 ms OK
+seq          T10I4D100K  5e-05    rep=3 total=    1160.3 ms OK
+seq          T10I4D100K  5e-05    rep=4 total=    1185.4 ms OK
+seq          T10I4D100K  5e-05    rep=5 total=    1194.7 ms OK
+gpu_static   T10I4D100K  5e-05    rep=1 total=     291.3 ms OK
+gpu_static   T10I4D100K  5e-05    rep=2 total=     289.9 ms OK
+gpu_static   T10I4D100K  5e-05    rep=3 total=     289.1 ms OK
+gpu_static   T10I4D100K  5e-05    rep=4 total=     290.0 ms OK
+gpu_static   T10I4D100K  5e-05    rep=5 total=     289.5 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=1 total=     268.8 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=2 total=     266.3 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=3 total=     266.9 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=4 total=     269.2 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=5 total=     273.4 ms OK
+seq          T10I4D100K  3e-05    rep=1 total=    3032.2 ms OK
+seq          T10I4D100K  3e-05    rep=2 total=    3046.4 ms OK
+seq          T10I4D100K  3e-05    rep=3 total=    3025.2 ms OK
+seq          T10I4D100K  3e-05    rep=4 total=    3024.7 ms OK
+seq          T10I4D100K  3e-05    rep=5 total=    3032.5 ms OK
+gpu_static   T10I4D100K  3e-05    rep=1 total=    1134.7 ms OK
+gpu_static   T10I4D100K  3e-05    rep=2 total=    1136.8 ms OK
+gpu_static   T10I4D100K  3e-05    rep=3 total=    1135.2 ms OK
+gpu_static   T10I4D100K  3e-05    rep=4 total=    1135.8 ms OK
+gpu_static   T10I4D100K  3e-05    rep=5 total=    1137.4 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=1 total=     993.1 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=2 total=     984.8 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=3 total=     982.6 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=4 total=     985.6 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=5 total=     976.8 ms OK
+seq          retail      0.0002   rep=1 total=     158.2 ms OK
+seq          retail      0.0002   rep=2 total=     159.6 ms OK
+seq          retail      0.0002   rep=3 total=     157.1 ms OK
+seq          retail      0.0002   rep=4 total=     155.3 ms OK
+seq          retail      0.0002   rep=5 total=     157.4 ms OK
+gpu_static   retail      0.0002   rep=1 total=    4439.5 ms OK
+gpu_static   retail      0.0002   rep=2 total=    4425.8 ms OK
+gpu_static   retail      0.0002   rep=3 total=    4435.3 ms OK
+gpu_static   retail      0.0002   rep=4 total=    4441.7 ms OK
+gpu_static   retail      0.0002   rep=5 total=    4437.7 ms OK
+gpu_dynamic  retail      0.0002   rep=1 total=    4797.2 ms OK
+gpu_dynamic  retail      0.0002   rep=2 total=    4776.8 ms OK
+gpu_dynamic  retail      0.0002   rep=3 total=    4788.2 ms OK
+gpu_dynamic  retail      0.0002   rep=4 total=    4780.9 ms OK
+gpu_dynamic  retail      0.0002   rep=5 total=    4789.2 ms OK
+seq          retail      0.0001   rep=1 total=     258.6 ms OK
+seq          retail      0.0001   rep=2 total=     264.5 ms OK
+seq          retail      0.0001   rep=3 total=     257.0 ms OK
+seq          retail      0.0001   rep=4 total=     258.7 ms OK
+seq          retail      0.0001   rep=5 total=     258.8 ms OK
+gpu_static   retail      0.0001   rep=1 total=    6342.4 ms OK
+gpu_static   retail      0.0001   rep=2 total=    6385.8 ms OK
+gpu_static   retail      0.0001   rep=3 total=    6360.0 ms OK
+gpu_static   retail      0.0001   rep=4 total=    6377.5 ms OK
+gpu_static   retail      0.0001   rep=5 total=    6374.2 ms OK
+gpu_dynamic  retail      0.0001   rep=1 total=    6810.0 ms OK
+gpu_dynamic  retail      0.0001   rep=2 total=    6841.1 ms OK
+gpu_dynamic  retail      0.0001   rep=3 total=    6797.2 ms OK
+gpu_dynamic  retail      0.0001   rep=4 total=    6781.1 ms OK
+gpu_dynamic  retail      0.0001   rep=5 total=    6794.0 ms OK
+seq          retail      5e-05    rep=1 total=     933.9 ms OK
+seq          retail      5e-05    rep=2 total=     939.8 ms OK
+seq          retail      5e-05    rep=3 total=     934.3 ms OK
+seq          retail      5e-05    rep=4 total=     954.3 ms OK
+seq          retail      5e-05    rep=5 total=     953.7 ms OK
+gpu_static   retail      5e-05    rep=1 total=    9585.4 ms OK
+gpu_static   retail      5e-05    rep=2 total=    9548.8 ms OK
+gpu_static   retail      5e-05    rep=3 total=    9570.5 ms OK
+gpu_static   retail      5e-05    rep=4 total=    9548.6 ms OK
+gpu_static   retail      5e-05    rep=5 total=    9566.6 ms OK
+gpu_dynamic  retail      5e-05    rep=1 total=    9667.2 ms OK
+gpu_dynamic  retail      5e-05    rep=2 total=    9678.8 ms OK
+gpu_dynamic  retail      5e-05    rep=3 total=    9714.4 ms OK
+gpu_dynamic  retail      5e-05    rep=4 total=    9699.6 ms OK
+gpu_dynamic  retail      5e-05    rep=5 total=    9672.6 ms OK
+seq          retail      3e-05    rep=1 total=   13339.4 ms OK
+seq          retail      3e-05    rep=2 total=   13362.7 ms OK
+seq          retail      3e-05    rep=3 total=   13221.6 ms OK
+seq          retail      3e-05    rep=4 total=   13288.4 ms OK
+seq          retail      3e-05    rep=5 total=   13366.3 ms OK
+gpu_static   retail      3e-05    rep=1 total=   23807.0 ms OK
+gpu_static   retail      3e-05    rep=2 total=   23930.0 ms OK
+gpu_static   retail      3e-05    rep=3 total=   23867.0 ms OK
+gpu_static   retail      3e-05    rep=4 total=   23997.0 ms OK
+gpu_static   retail      3e-05    rep=5 total=   23831.5 ms OK
+gpu_dynamic  retail      3e-05    rep=1 total=   21146.1 ms OK
+gpu_dynamic  retail      3e-05    rep=2 total=   20724.2 ms OK
+gpu_dynamic  retail      3e-05    rep=3 total=   20718.9 ms OK
+gpu_dynamic  retail      3e-05    rep=4 total=   20702.9 ms OK
+gpu_dynamic  retail      3e-05    rep=5 total=   20774.0 ms OK
+seq          kosarak     0.002    rep=1 total=     769.7 ms OK
+seq          kosarak     0.002    rep=2 total=     782.4 ms OK
+seq          kosarak     0.002    rep=3 total=     767.7 ms OK
+seq          kosarak     0.002    rep=4 total=     789.5 ms OK
+seq          kosarak     0.002    rep=5 total=     773.1 ms OK
+gpu_static   kosarak     0.002    rep=1 total=     211.2 ms OK
+gpu_static   kosarak     0.002    rep=2 total=     208.8 ms OK
+gpu_static   kosarak     0.002    rep=3 total=     206.9 ms OK
+gpu_static   kosarak     0.002    rep=4 total=     208.2 ms OK
+gpu_static   kosarak     0.002    rep=5 total=     206.9 ms OK
+gpu_dynamic  kosarak     0.002    rep=1 total=     182.4 ms OK
+gpu_dynamic  kosarak     0.002    rep=2 total=     182.0 ms OK
+gpu_dynamic  kosarak     0.002    rep=3 total=     182.3 ms OK
+gpu_dynamic  kosarak     0.002    rep=4 total=     183.6 ms OK
+gpu_dynamic  kosarak     0.002    rep=5 total=     181.5 ms OK
+seq          kosarak     0.001    rep=1 total=    1895.1 ms OK
+seq          kosarak     0.001    rep=2 total=    1869.5 ms OK
+seq          kosarak     0.001    rep=3 total=    1896.6 ms OK
+seq          kosarak     0.001    rep=4 total=    1887.6 ms OK
+seq          kosarak     0.001    rep=5 total=    1878.0 ms OK
+gpu_static   kosarak     0.001    rep=1 total=     893.8 ms OK
+gpu_static   kosarak     0.001    rep=2 total=     891.5 ms OK
+gpu_static   kosarak     0.001    rep=3 total=     887.4 ms OK
+gpu_static   kosarak     0.001    rep=4 total=     891.5 ms OK
+gpu_static   kosarak     0.001    rep=5 total=     893.2 ms OK
+gpu_dynamic  kosarak     0.001    rep=1 total=     398.0 ms OK
+gpu_dynamic  kosarak     0.001    rep=2 total=     399.8 ms OK
+gpu_dynamic  kosarak     0.001    rep=3 total=     399.9 ms OK
+gpu_dynamic  kosarak     0.001    rep=4 total=     397.0 ms OK
+gpu_dynamic  kosarak     0.001    rep=5 total=     401.7 ms OK
+seq          kosarak     0.0009   rep=1 total=    3070.6 ms OK
+seq          kosarak     0.0009   rep=2 total=    3049.8 ms OK
+seq          kosarak     0.0009   rep=3 total=    3005.0 ms OK
+seq          kosarak     0.0009   rep=4 total=    3071.5 ms OK
+seq          kosarak     0.0009   rep=5 total=    3031.2 ms OK
+gpu_static   kosarak     0.0009   rep=1 total=    1659.3 ms OK
+gpu_static   kosarak     0.0009   rep=2 total=    1664.2 ms OK
+gpu_static   kosarak     0.0009   rep=3 total=    1655.7 ms OK
+gpu_static   kosarak     0.0009   rep=4 total=    1657.9 ms OK
+gpu_static   kosarak     0.0009   rep=5 total=    1655.0 ms OK
+gpu_dynamic  kosarak     0.0009   rep=1 total=     797.9 ms OK
+gpu_dynamic  kosarak     0.0009   rep=2 total=     797.3 ms OK
+gpu_dynamic  kosarak     0.0009   rep=3 total=     793.9 ms OK
+gpu_dynamic  kosarak     0.0009   rep=4 total=     792.5 ms OK
+gpu_dynamic  kosarak     0.0009   rep=5 total=     791.7 ms OK
+seq          kosarak     0.00085  rep=1 total=    8373.9 ms OK
+seq          kosarak     0.00085  rep=2 total=    8339.3 ms OK
+seq          kosarak     0.00085  rep=3 total=    8409.1 ms OK
+seq          kosarak     0.00085  rep=4 total=    8436.6 ms OK
+seq          kosarak     0.00085  rep=5 total=    8358.7 ms OK
+gpu_static   kosarak     0.00085  rep=1 total=   12201.1 ms OK
+gpu_static   kosarak     0.00085  rep=2 total=   12502.5 ms OK
+gpu_static   kosarak     0.00085  rep=3 total=   12200.2 ms OK
+gpu_static   kosarak     0.00085  rep=4 total=   12161.2 ms OK
+gpu_static   kosarak     0.00085  rep=5 total=   12127.7 ms OK
+gpu_dynamic  kosarak     0.00085  rep=1 total=    3162.1 ms OK
+gpu_dynamic  kosarak     0.00085  rep=2 total=    3163.8 ms OK
+gpu_dynamic  kosarak     0.00085  rep=3 total=    3161.7 ms OK
+gpu_dynamic  kosarak     0.00085  rep=4 total=    3156.1 ms OK
+gpu_dynamic  kosarak     0.00085  rep=5 total=    3164.6 ms OK
+grain chess       0.45     g=0     rep=1 mine=   150.97 ms OK
+grain chess       0.45     g=0     rep=2 mine=    65.44 ms OK
+grain chess       0.45     g=0     rep=3 mine=   154.13 ms OK
+grain chess       0.45     g=0     rep=4 mine=   121.39 ms OK
+grain chess       0.45     g=0     rep=5 mine=    80.21 ms OK
+grain chess       0.45     g=16    rep=1 mine=    34.10 ms OK
+grain chess       0.45     g=16    rep=2 mine=    34.18 ms OK
+grain chess       0.45     g=16    rep=3 mine=    34.11 ms OK
+grain chess       0.45     g=16    rep=4 mine=    34.18 ms OK
+grain chess       0.45     g=16    rep=5 mine=    34.18 ms OK
+grain chess       0.45     g=64    rep=1 mine=    33.28 ms OK
+grain chess       0.45     g=64    rep=2 mine=    33.39 ms OK
+grain chess       0.45     g=64    rep=3 mine=    33.24 ms OK
+grain chess       0.45     g=64    rep=4 mine=    33.69 ms OK
+grain chess       0.45     g=64    rep=5 mine=    33.81 ms OK
+grain chess       0.45     g=256   rep=1 mine=    60.87 ms OK
+grain chess       0.45     g=256   rep=2 mine=    61.17 ms OK
+grain chess       0.45     g=256   rep=3 mine=    59.01 ms OK
+grain chess       0.45     g=256   rep=4 mine=    58.90 ms OK
+grain chess       0.45     g=256   rep=5 mine=    60.11 ms OK
+grain chess       0.45     g=1024  rep=1 mine=   365.60 ms OK
+grain chess       0.45     g=1024  rep=2 mine=   365.57 ms OK
+grain chess       0.45     g=1024  rep=3 mine=   368.83 ms OK
+grain chess       0.45     g=1024  rep=4 mine=   358.02 ms OK
+grain chess       0.45     g=1024  rep=5 mine=   365.50 ms OK
+grain chess       0.45     g=4096  rep=1 mine=   916.60 ms OK
+grain chess       0.45     g=4096  rep=2 mine=   897.92 ms OK
+grain chess       0.45     g=4096  rep=3 mine=   904.99 ms OK
+grain chess       0.45     g=4096  rep=4 mine=   908.51 ms OK
+grain chess       0.45     g=4096  rep=5 mine=   906.38 ms OK
+grain mushroom    0.03     g=0     rep=1 mine=    20.50 ms OK
+grain mushroom    0.03     g=0     rep=2 mine=    20.49 ms OK
+grain mushroom    0.03     g=0     rep=3 mine=    22.80 ms OK
+grain mushroom    0.03     g=0     rep=4 mine=    20.51 ms OK
+grain mushroom    0.03     g=0     rep=5 mine=    20.49 ms OK
+grain mushroom    0.03     g=16    rep=1 mine=    19.22 ms OK
+grain mushroom    0.03     g=16    rep=2 mine=    19.18 ms OK
+grain mushroom    0.03     g=16    rep=3 mine=    19.18 ms OK
+grain mushroom    0.03     g=16    rep=4 mine=    19.17 ms OK
+grain mushroom    0.03     g=16    rep=5 mine=    19.19 ms OK
+grain mushroom    0.03     g=64    rep=1 mine=    29.05 ms OK
+grain mushroom    0.03     g=64    rep=2 mine=    27.83 ms OK
+grain mushroom    0.03     g=64    rep=3 mine=    28.07 ms OK
+grain mushroom    0.03     g=64    rep=4 mine=    28.85 ms OK
+grain mushroom    0.03     g=64    rep=5 mine=    27.94 ms OK
+grain mushroom    0.03     g=256   rep=1 mine=   122.55 ms OK
+grain mushroom    0.03     g=256   rep=2 mine=   123.18 ms OK
+grain mushroom    0.03     g=256   rep=3 mine=   122.26 ms OK
+grain mushroom    0.03     g=256   rep=4 mine=   123.84 ms OK
+grain mushroom    0.03     g=256   rep=5 mine=   123.09 ms OK
+grain mushroom    0.03     g=1024  rep=1 mine=   177.68 ms OK
+grain mushroom    0.03     g=1024  rep=2 mine=   180.31 ms OK
+grain mushroom    0.03     g=1024  rep=3 mine=   183.11 ms OK
+grain mushroom    0.03     g=1024  rep=4 mine=   180.52 ms OK
+grain mushroom    0.03     g=1024  rep=5 mine=   179.25 ms OK
+grain mushroom    0.03     g=4096  rep=1 mine=   300.39 ms OK
+grain mushroom    0.03     g=4096  rep=2 mine=   304.77 ms OK
+grain mushroom    0.03     g=4096  rep=3 mine=   301.34 ms OK
+grain mushroom    0.03     g=4096  rep=4 mine=   297.23 ms OK
+grain mushroom    0.03     g=4096  rep=5 mine=   302.83 ms OK
+grain accidents   0.2      g=0     rep=1 mine=   139.49 ms OK
+grain accidents   0.2      g=0     rep=2 mine=   127.70 ms OK
+grain accidents   0.2      g=0     rep=3 mine=   139.77 ms OK
+grain accidents   0.2      g=0     rep=4 mine=   126.40 ms OK
+grain accidents   0.2      g=0     rep=5 mine=   145.92 ms OK
+grain accidents   0.2      g=16    rep=1 mine=   134.51 ms OK
+grain accidents   0.2      g=16    rep=2 mine=   146.31 ms OK
+grain accidents   0.2      g=16    rep=3 mine=   138.01 ms OK
+grain accidents   0.2      g=16    rep=4 mine=   132.65 ms OK
+grain accidents   0.2      g=16    rep=5 mine=   134.42 ms OK
+grain accidents   0.2      g=64    rep=1 mine=   127.46 ms OK
+grain accidents   0.2      g=64    rep=2 mine=   129.86 ms OK
+grain accidents   0.2      g=64    rep=3 mine=   134.02 ms OK
+grain accidents   0.2      g=64    rep=4 mine=   152.23 ms OK
+grain accidents   0.2      g=64    rep=5 mine=   144.41 ms OK
+grain accidents   0.2      g=256   rep=1 mine=   139.63 ms OK
+grain accidents   0.2      g=256   rep=2 mine=   129.52 ms OK
+grain accidents   0.2      g=256   rep=3 mine=   148.14 ms OK
+grain accidents   0.2      g=256   rep=4 mine=   142.98 ms OK
+grain accidents   0.2      g=256   rep=5 mine=   154.29 ms OK
+grain accidents   0.2      g=1024  rep=1 mine=   149.79 ms OK
+grain accidents   0.2      g=1024  rep=2 mine=   137.47 ms OK
+grain accidents   0.2      g=1024  rep=3 mine=   130.82 ms OK
+grain accidents   0.2      g=1024  rep=4 mine=   135.31 ms OK
+grain accidents   0.2      g=1024  rep=5 mine=   154.09 ms OK
+grain accidents   0.2      g=4096  rep=1 mine=   155.87 ms OK
+grain accidents   0.2      g=4096  rep=2 mine=   168.83 ms OK
+grain accidents   0.2      g=4096  rep=3 mine=   174.90 ms OK
+grain accidents   0.2      g=4096  rep=4 mine=   161.97 ms OK
+grain accidents   0.2      g=4096  rep=5 mine=   149.10 ms OK
+grain T10I4D100K  0.0001   g=0     rep=1 mine=    11.33 ms OK
+grain T10I4D100K  0.0001   g=0     rep=2 mine=    11.27 ms OK
+grain T10I4D100K  0.0001   g=0     rep=3 mine=    12.03 ms OK
+grain T10I4D100K  0.0001   g=0     rep=4 mine=    12.17 ms OK
+grain T10I4D100K  0.0001   g=0     rep=5 mine=    11.99 ms OK
+grain T10I4D100K  0.0001   g=16    rep=1 mine=    11.31 ms OK
+grain T10I4D100K  0.0001   g=16    rep=2 mine=    11.17 ms OK
+grain T10I4D100K  0.0001   g=16    rep=3 mine=    11.18 ms OK
+grain T10I4D100K  0.0001   g=16    rep=4 mine=    11.17 ms OK
+grain T10I4D100K  0.0001   g=16    rep=5 mine=    11.19 ms OK
+grain T10I4D100K  0.0001   g=64    rep=1 mine=    11.56 ms OK
+grain T10I4D100K  0.0001   g=64    rep=2 mine=    16.92 ms OK
+grain T10I4D100K  0.0001   g=64    rep=3 mine=    11.52 ms OK
+grain T10I4D100K  0.0001   g=64    rep=4 mine=    11.47 ms OK
+grain T10I4D100K  0.0001   g=64    rep=5 mine=    11.56 ms OK
+grain T10I4D100K  0.0001   g=256   rep=1 mine=    11.84 ms OK
+grain T10I4D100K  0.0001   g=256   rep=2 mine=    11.75 ms OK
+grain T10I4D100K  0.0001   g=256   rep=3 mine=    11.76 ms OK
+grain T10I4D100K  0.0001   g=256   rep=4 mine=    11.76 ms OK
+grain T10I4D100K  0.0001   g=256   rep=5 mine=    11.74 ms OK
+grain T10I4D100K  0.0001   g=1024  rep=1 mine=    11.92 ms OK
+grain T10I4D100K  0.0001   g=1024  rep=2 mine=    11.99 ms OK
+grain T10I4D100K  0.0001   g=1024  rep=3 mine=    12.05 ms OK
+grain T10I4D100K  0.0001   g=1024  rep=4 mine=    11.97 ms OK
+grain T10I4D100K  0.0001   g=1024  rep=5 mine=    12.03 ms OK
+grain T10I4D100K  0.0001   g=4096  rep=1 mine=    14.82 ms OK
+grain T10I4D100K  0.0001   g=4096  rep=2 mine=    14.55 ms OK
+grain T10I4D100K  0.0001   g=4096  rep=3 mine=    14.65 ms OK
+grain T10I4D100K  0.0001   g=4096  rep=4 mine=    14.73 ms OK
+grain T10I4D100K  0.0001   g=4096  rep=5 mine=    14.73 ms OK
+grain retail      0.0001   g=0     rep=1 mine=  4113.66 ms OK
+grain retail      0.0001   g=0     rep=2 mine=  4103.58 ms OK
+grain retail      0.0001   g=0     rep=3 mine=  4139.99 ms OK
+grain retail      0.0001   g=0     rep=4 mine=  4116.88 ms OK
+grain retail      0.0001   g=0     rep=5 mine=  4109.81 ms OK
+grain retail      0.0001   g=16    rep=1 mine=  4111.95 ms OK
+grain retail      0.0001   g=16    rep=2 mine=  4109.54 ms OK
+grain retail      0.0001   g=16    rep=3 mine=  4109.54 ms OK
+grain retail      0.0001   g=16    rep=4 mine=  4136.82 ms OK
+grain retail      0.0001   g=16    rep=5 mine=  4104.86 ms OK
+grain retail      0.0001   g=64    rep=1 mine=  4156.98 ms OK
+grain retail      0.0001   g=64    rep=2 mine=  4140.87 ms OK
+grain retail      0.0001   g=64    rep=3 mine=  4124.28 ms OK
+grain retail      0.0001   g=64    rep=4 mine=  4116.92 ms OK
+grain retail      0.0001   g=64    rep=5 mine=  4132.09 ms OK
+grain retail      0.0001   g=256   rep=1 mine=  4145.04 ms OK
+grain retail      0.0001   g=256   rep=2 mine=  4171.65 ms OK
+grain retail      0.0001   g=256   rep=3 mine=  4150.98 ms OK
+grain retail      0.0001   g=256   rep=4 mine=  4150.99 ms OK
+grain retail      0.0001   g=256   rep=5 mine=  4148.46 ms OK
+grain retail      0.0001   g=1024  rep=1 mine=  4154.64 ms OK
+grain retail      0.0001   g=1024  rep=2 mine=  4139.20 ms OK
+grain retail      0.0001   g=1024  rep=3 mine=  4150.82 ms OK
+grain retail      0.0001   g=1024  rep=4 mine=  4128.08 ms OK
+grain retail      0.0001   g=1024  rep=5 mine=  4155.79 ms OK
+grain retail      0.0001   g=4096  rep=1 mine=  4151.01 ms OK
+grain retail      0.0001   g=4096  rep=2 mine=  4141.80 ms OK
+grain retail      0.0001   g=4096  rep=3 mine=  4136.33 ms OK
+grain retail      0.0001   g=4096  rep=4 mine=  4144.70 ms OK
+grain retail      0.0001   g=4096  rep=5 mine=  4179.72 ms OK
+grain kosarak     0.001    g=0     rep=1 mine=    32.01 ms OK
+grain kosarak     0.001    g=0     rep=2 mine=    32.06 ms OK
+grain kosarak     0.001    g=0     rep=3 mine=    31.99 ms OK
+grain kosarak     0.001    g=0     rep=4 mine=    30.59 ms OK
+grain kosarak     0.001    g=0     rep=5 mine=    30.33 ms OK
+grain kosarak     0.001    g=16    rep=1 mine=    28.17 ms OK
+grain kosarak     0.001    g=16    rep=2 mine=    28.13 ms OK
+grain kosarak     0.001    g=16    rep=3 mine=    29.76 ms OK
+grain kosarak     0.001    g=16    rep=4 mine=    28.21 ms OK
+grain kosarak     0.001    g=16    rep=5 mine=    28.28 ms OK
+grain kosarak     0.001    g=64    rep=1 mine=    26.87 ms OK
+grain kosarak     0.001    g=64    rep=2 mine=    26.87 ms OK
+grain kosarak     0.001    g=64    rep=3 mine=    26.91 ms OK
+grain kosarak     0.001    g=64    rep=4 mine=    26.74 ms OK
+grain kosarak     0.001    g=64    rep=5 mine=    26.84 ms OK
+grain kosarak     0.001    g=256   rep=1 mine=    28.43 ms OK
+grain kosarak     0.001    g=256   rep=2 mine=    28.63 ms OK
+grain kosarak     0.001    g=256   rep=3 mine=    28.31 ms OK
+grain kosarak     0.001    g=256   rep=4 mine=    28.34 ms OK
+grain kosarak     0.001    g=256   rep=5 mine=    28.48 ms OK
+grain kosarak     0.001    g=1024  rep=1 mine=   202.13 ms OK
+grain kosarak     0.001    g=1024  rep=2 mine=   202.86 ms OK
+grain kosarak     0.001    g=1024  rep=3 mine=   204.41 ms OK
+grain kosarak     0.001    g=1024  rep=4 mine=   203.03 ms OK
+grain kosarak     0.001    g=1024  rep=5 mine=   201.09 ms OK
+grain kosarak     0.001    g=4096  rep=1 mine=   538.15 ms OK
+grain kosarak     0.001    g=4096  rep=2 mine=   533.19 ms OK
+grain kosarak     0.001    g=4096  rep=3 mine=   535.89 ms OK
+grain kosarak     0.001    g=4096  rep=4 mine=   533.82 ms OK
+grain kosarak     0.001    g=4096  rep=5 mine=   547.52 ms OK
+blocks gpu_static   chess       0.45     desbalanceamento=5.15 OK
+blocks gpu_dynamic  chess       0.45     desbalanceamento=1.04 OK
+blocks gpu_static   mushroom    0.03     desbalanceamento=8.11 OK
+blocks gpu_dynamic  mushroom    0.03     desbalanceamento=1.66 OK
+blocks gpu_static   accidents   0.2      desbalanceamento=5.61 OK
+blocks gpu_dynamic  accidents   0.2      desbalanceamento=5.46 OK
+blocks gpu_static   T10I4D100K  0.0001   desbalanceamento=6.52 OK
+blocks gpu_dynamic  T10I4D100K  0.0001   desbalanceamento=1.25 OK
+blocks gpu_static   retail      0.0001   desbalanceamento=19.12 OK
+blocks gpu_dynamic  retail      0.0001   desbalanceamento=1.61 OK
+blocks gpu_static   kosarak     0.001    desbalanceamento=139.96 OK
+blocks gpu_dynamic  kosarak     0.001    desbalanceamento=1.03 OK
+== low FP fim Wed Oct 28 12:38:14 AM UTC 2026
+gpu_apriori  chess       0.5      rep=1 total=     744.4 ms OK
+gpu_apriori  chess       0.5      rep=2 total=     784.0 ms OK
+gpu_apriori  chess       0.5      rep=3 total=     745.9 ms OK
+gpu_apriori  chess       0.5      rep=4 total=     753.7 ms OK
+gpu_apriori  chess       0.5      rep=5 total=     753.7 ms OK
+gpu_eclat    chess       0.5      rep=1 total=     741.6 ms OK
+gpu_eclat    chess       0.5      rep=2 total=     740.8 ms OK
+gpu_eclat    chess       0.5      rep=3 total=     744.2 ms OK
+gpu_eclat    chess       0.5      rep=4 total=     739.9 ms OK
+gpu_eclat    chess       0.5      rep=5 total=     738.8 ms OK
+gpu_apriori  chess       0.45     rep=1 total=    1881.9 ms OK
+gpu_apriori  chess       0.45     rep=2 total=    1889.0 ms OK
+gpu_apriori  chess       0.45     rep=3 total=    1887.7 ms OK
+gpu_apriori  chess       0.45     rep=4 total=    1905.7 ms OK
+gpu_apriori  chess       0.45     rep=5 total=    1892.9 ms OK
+gpu_eclat    chess       0.45     rep=1 total=    1663.2 ms OK
+gpu_eclat    chess       0.45     rep=2 total=    1664.6 ms OK
+gpu_eclat    chess       0.45     rep=3 total=    1661.1 ms OK
+gpu_eclat    chess       0.45     rep=4 total=    1650.7 ms OK
+gpu_eclat    chess       0.45     rep=5 total=    1655.9 ms OK
+gpu_apriori  chess       0.4      rep=1 total=    5816.5 ms OK
+gpu_apriori  chess       0.4      rep=2 total=    5841.7 ms OK
+gpu_apriori  chess       0.4      rep=3 total=    5829.4 ms OK
+gpu_apriori  chess       0.4      rep=4 total=    5827.4 ms OK
+gpu_apriori  chess       0.4      rep=5 total=    6043.0 ms OK
+gpu_eclat    chess       0.4      rep=1 total=    3906.9 ms OK
+gpu_eclat    chess       0.4      rep=2 total=    3904.1 ms OK
+gpu_eclat    chess       0.4      rep=3 total=    3913.6 ms OK
+gpu_eclat    chess       0.4      rep=4 total=    3897.5 ms OK
+gpu_eclat    chess       0.4      rep=5 total=    3903.8 ms OK
+gpu_apriori  chess       0.35     rep=1 total=   18789.8 ms OK
+gpu_apriori  chess       0.35     rep=2 total=   18871.1 ms OK
+gpu_apriori  chess       0.35     rep=3 total=   18747.6 ms OK
+gpu_apriori  chess       0.35     rep=4 total=   18874.3 ms OK
+gpu_apriori  chess       0.35     rep=5 total=   18685.4 ms OK
+gpu_eclat    chess       0.35     rep=1 total=    9743.2 ms OK
+gpu_eclat    chess       0.35     rep=2 total=    9703.5 ms OK
+gpu_eclat    chess       0.35     rep=3 total=    9664.9 ms OK
+gpu_eclat    chess       0.35     rep=4 total=    9689.0 ms OK
+gpu_eclat    chess       0.35     rep=5 total=    9710.8 ms OK
+gpu_apriori  mushroom    0.05     rep=1 total=    2544.5 ms OK
+gpu_apriori  mushroom    0.05     rep=2 total=    2550.7 ms OK
+gpu_apriori  mushroom    0.05     rep=3 total=    2599.0 ms OK
+gpu_apriori  mushroom    0.05     rep=4 total=    2575.5 ms OK
+gpu_apriori  mushroom    0.05     rep=5 total=    2574.8 ms OK
+gpu_eclat    mushroom    0.05     rep=1 total=    2131.2 ms OK
+gpu_eclat    mushroom    0.05     rep=2 total=    2149.3 ms OK
+gpu_eclat    mushroom    0.05     rep=3 total=    2154.9 ms OK
+gpu_eclat    mushroom    0.05     rep=4 total=    2149.1 ms OK
+gpu_eclat    mushroom    0.05     rep=5 total=    2122.8 ms OK
+gpu_apriori  mushroom    0.03     rep=1 total=   10012.7 ms OK
+gpu_apriori  mushroom    0.03     rep=2 total=   10093.0 ms OK
+gpu_apriori  mushroom    0.03     rep=3 total=    9914.9 ms OK
+gpu_apriori  mushroom    0.03     rep=4 total=    9980.5 ms OK
+gpu_apriori  mushroom    0.03     rep=5 total=   10182.4 ms OK
+gpu_eclat    mushroom    0.03     rep=1 total=    6389.3 ms OK
+gpu_eclat    mushroom    0.03     rep=2 total=    6399.7 ms OK
+gpu_eclat    mushroom    0.03     rep=3 total=    6389.1 ms OK
+gpu_eclat    mushroom    0.03     rep=4 total=    6373.3 ms OK
+gpu_eclat    mushroom    0.03     rep=5 total=    6400.0 ms OK
+gpu_apriori  mushroom    0.02     rep=1 total=   27205.4 ms OK
+gpu_apriori  mushroom    0.02     rep=2 total=   27272.4 ms OK
+gpu_apriori  mushroom    0.02     rep=3 total=   27238.4 ms OK
+gpu_apriori  mushroom    0.02     rep=4 total=   27399.2 ms OK
+gpu_apriori  mushroom    0.02     rep=5 total=   27468.1 ms OK
+gpu_eclat    mushroom    0.02     rep=1 total=   15434.6 ms OK
+gpu_eclat    mushroom    0.02     rep=2 total=   15501.5 ms OK
+gpu_eclat    mushroom    0.02     rep=3 total=   15422.7 ms OK
+gpu_eclat    mushroom    0.02     rep=4 total=   15161.6 ms OK
+gpu_eclat    mushroom    0.02     rep=5 total=   15217.8 ms OK
+gpu_apriori  mushroom    0.01     rep=1 total=  147267.8 ms OK
+gpu_apriori  mushroom    0.01     rep=2 total=  145485.3 ms OK
+gpu_apriori  mushroom    0.01     rep=3 total=  144984.5 ms OK
+gpu_apriori  mushroom    0.01     rep=4 total=  145173.9 ms OK
+gpu_apriori  mushroom    0.01     rep=5 total=  146702.2 ms OK
+gpu_eclat    mushroom    0.01     rep=1 total=   78759.2 ms OK
+gpu_eclat    mushroom    0.01     rep=2 total=   79643.8 ms OK
+gpu_eclat    mushroom    0.01     rep=3 total=   77017.5 ms OK
+gpu_eclat    mushroom    0.01     rep=4 total=   76612.3 ms OK
+gpu_eclat    mushroom    0.01     rep=5 total=   79262.5 ms OK
+gpu_apriori  accidents   0.3      rep=1 total=     242.8 ms OK
+gpu_apriori  accidents   0.3      rep=2 total=     240.4 ms OK
+gpu_apriori  accidents   0.3      rep=3 total=     239.7 ms OK
+gpu_apriori  accidents   0.3      rep=4 total=     240.2 ms OK
+gpu_apriori  accidents   0.3      rep=5 total=     241.4 ms OK
+gpu_eclat    accidents   0.3      rep=1 total=     234.4 ms OK
+gpu_eclat    accidents   0.3      rep=2 total=     233.2 ms OK
+gpu_eclat    accidents   0.3      rep=3 total=     232.9 ms OK
+gpu_eclat    accidents   0.3      rep=4 total=     235.2 ms OK
+gpu_eclat    accidents   0.3      rep=5 total=     233.3 ms OK
+gpu_apriori  accidents   0.2      rep=1 total=     705.2 ms OK
+gpu_apriori  accidents   0.2      rep=2 total=     705.3 ms OK
+gpu_apriori  accidents   0.2      rep=3 total=     707.8 ms OK
+gpu_apriori  accidents   0.2      rep=4 total=     705.5 ms OK
+gpu_apriori  accidents   0.2      rep=5 total=     709.2 ms OK
+gpu_eclat    accidents   0.2      rep=1 total=     669.3 ms OK
+gpu_eclat    accidents   0.2      rep=2 total=     695.1 ms OK
+gpu_eclat    accidents   0.2      rep=3 total=     674.5 ms OK
+gpu_eclat    accidents   0.2      rep=4 total=     670.5 ms OK
+gpu_eclat    accidents   0.2      rep=5 total=     679.3 ms OK
+gpu_apriori  accidents   0.15     rep=1 total=    2091.0 ms OK
+gpu_apriori  accidents   0.15     rep=2 total=    2086.7 ms OK
+gpu_apriori  accidents   0.15     rep=3 total=    2086.2 ms OK
+gpu_apriori  accidents   0.15     rep=4 total=    2099.3 ms OK
+gpu_apriori  accidents   0.15     rep=5 total=    2084.4 ms OK
+gpu_eclat    accidents   0.15     rep=1 total=    1953.6 ms OK
+gpu_eclat    accidents   0.15     rep=2 total=    1947.3 ms OK
+gpu_eclat    accidents   0.15     rep=3 total=    1956.1 ms OK
+gpu_eclat    accidents   0.15     rep=4 total=    1951.8 ms OK
+gpu_eclat    accidents   0.15     rep=5 total=    1941.2 ms OK
+gpu_apriori  accidents   0.1      rep=1 total=   12379.1 ms OK
+gpu_apriori  accidents   0.1      rep=2 total=   12340.1 ms OK
+gpu_apriori  accidents   0.1      rep=3 total=   12321.4 ms OK
+gpu_apriori  accidents   0.1      rep=4 total=   12306.3 ms OK
+gpu_apriori  accidents   0.1      rep=5 total=   12352.0 ms OK
+gpu_eclat    accidents   0.1      rep=1 total=    8038.8 ms OK
+gpu_eclat    accidents   0.1      rep=2 total=    8009.2 ms OK
+gpu_eclat    accidents   0.1      rep=3 total=    8044.0 ms OK
+gpu_eclat    accidents   0.1      rep=4 total=    8041.5 ms OK
+gpu_eclat    accidents   0.1      rep=5 total=    8058.3 ms OK
+gpu_apriori  T10I4D100K  0.0002   rep=1 total=     291.5 ms OK
+gpu_apriori  T10I4D100K  0.0002   rep=2 total=     295.2 ms OK
+gpu_apriori  T10I4D100K  0.0002   rep=3 total=     294.1 ms OK
+gpu_apriori  T10I4D100K  0.0002   rep=4 total=     292.3 ms OK
+gpu_apriori  T10I4D100K  0.0002   rep=5 total=     293.0 ms OK
+gpu_eclat    T10I4D100K  0.0002   rep=1 total=     162.4 ms OK
+gpu_eclat    T10I4D100K  0.0002   rep=2 total=     163.9 ms OK
+gpu_eclat    T10I4D100K  0.0002   rep=3 total=     162.5 ms OK
+gpu_eclat    T10I4D100K  0.0002   rep=4 total=     163.2 ms OK
+gpu_eclat    T10I4D100K  0.0002   rep=5 total=     162.5 ms OK
+gpu_apriori  T10I4D100K  0.0001   rep=1 total=     800.3 ms OK
+gpu_apriori  T10I4D100K  0.0001   rep=2 total=     798.4 ms OK
+gpu_apriori  T10I4D100K  0.0001   rep=3 total=     802.7 ms OK
+gpu_apriori  T10I4D100K  0.0001   rep=4 total=     799.4 ms OK
+gpu_apriori  T10I4D100K  0.0001   rep=5 total=     804.1 ms OK
+gpu_eclat    T10I4D100K  0.0001   rep=1 total=     575.0 ms OK
+gpu_eclat    T10I4D100K  0.0001   rep=2 total=     573.9 ms OK
+gpu_eclat    T10I4D100K  0.0001   rep=3 total=     576.9 ms OK
+gpu_eclat    T10I4D100K  0.0001   rep=4 total=     579.9 ms OK
+gpu_eclat    T10I4D100K  0.0001   rep=5 total=     572.0 ms OK
+gpu_apriori  T10I4D100K  5e-05    rep=1 total=    2931.3 ms OK
+gpu_apriori  T10I4D100K  5e-05    rep=2 total=    2995.9 ms OK
+gpu_apriori  T10I4D100K  5e-05    rep=3 total=    2924.6 ms OK
+gpu_apriori  T10I4D100K  5e-05    rep=4 total=    2908.8 ms OK
+gpu_apriori  T10I4D100K  5e-05    rep=5 total=    2924.1 ms OK
+gpu_eclat    T10I4D100K  5e-05    rep=1 total=    2984.7 ms OK
+gpu_eclat    T10I4D100K  5e-05    rep=2 total=    2977.2 ms OK
+gpu_eclat    T10I4D100K  5e-05    rep=3 total=    2967.4 ms OK
+gpu_eclat    T10I4D100K  5e-05    rep=4 total=    2973.2 ms OK
+gpu_eclat    T10I4D100K  5e-05    rep=5 total=    2982.9 ms OK
+gpu_apriori  T10I4D100K  3e-05    rep=1 total=   11820.0 ms OK
+gpu_apriori  T10I4D100K  3e-05    rep=2 total=   11757.6 ms OK
+gpu_apriori  T10I4D100K  3e-05    rep=3 total=   11759.2 ms OK
+gpu_apriori  T10I4D100K  3e-05    rep=4 total=   11669.4 ms OK
+gpu_apriori  T10I4D100K  3e-05    rep=5 total=   11731.2 ms OK
+gpu_eclat    T10I4D100K  3e-05    rep=1 total=   10265.5 ms OK
+gpu_eclat    T10I4D100K  3e-05    rep=2 total=   10664.0 ms OK
+gpu_eclat    T10I4D100K  3e-05    rep=3 total=   10290.0 ms OK
+gpu_eclat    T10I4D100K  3e-05    rep=4 total=   10391.9 ms OK
+gpu_eclat    T10I4D100K  3e-05    rep=5 total=   10285.3 ms OK
+gpu_apriori  retail      0.0002   rep=1 total=    1137.1 ms OK
+gpu_apriori  retail      0.0002   rep=2 total=    1119.2 ms OK
+gpu_apriori  retail      0.0002   rep=3 total=    1122.4 ms OK
+gpu_apriori  retail      0.0002   rep=4 total=    1124.2 ms OK
+gpu_apriori  retail      0.0002   rep=5 total=    1126.4 ms OK
+gpu_eclat    retail      0.0002   rep=1 total=     662.6 ms OK
+gpu_eclat    retail      0.0002   rep=2 total=     665.6 ms OK
+gpu_eclat    retail      0.0002   rep=3 total=     664.1 ms OK
+gpu_eclat    retail      0.0002   rep=4 total=     664.3 ms OK
+gpu_eclat    retail      0.0002   rep=5 total=     661.9 ms OK
+gpu_apriori  retail      0.0001   rep=1 total=    3075.8 ms OK
+gpu_apriori  retail      0.0001   rep=2 total=    3094.8 ms OK
+gpu_apriori  retail      0.0001   rep=3 total=    3069.4 ms OK
+gpu_apriori  retail      0.0001   rep=4 total=    3072.2 ms OK
+gpu_apriori  retail      0.0001   rep=5 total=    3072.4 ms OK
+gpu_eclat    retail      0.0001   rep=1 total=    1357.1 ms OK
+gpu_eclat    retail      0.0001   rep=2 total=    1381.0 ms OK
+gpu_eclat    retail      0.0001   rep=3 total=    1358.9 ms OK
+gpu_eclat    retail      0.0001   rep=4 total=    1359.3 ms OK
+gpu_eclat    retail      0.0001   rep=5 total=    1359.7 ms OK
+gpu_apriori  retail      5e-05    rep=1 total=    7501.8 ms OK
+gpu_apriori  retail      5e-05    rep=2 total=    7482.4 ms OK
+gpu_apriori  retail      5e-05    rep=3 total=    7426.4 ms OK
+gpu_apriori  retail      5e-05    rep=4 total=    7457.6 ms OK
+gpu_apriori  retail      5e-05    rep=5 total=    7453.1 ms OK
+gpu_eclat    retail      5e-05    rep=1 total=    2869.7 ms OK
+gpu_eclat    retail      5e-05    rep=2 total=    2875.2 ms OK
+gpu_eclat    retail      5e-05    rep=3 total=    2871.7 ms OK
+gpu_eclat    retail      5e-05    rep=4 total=    2879.1 ms OK
+gpu_eclat    retail      5e-05    rep=5 total=    2875.4 ms OK
+gpu_apriori  retail      3e-05    rep=1 total=   48450.4 ms OK
+gpu_apriori  retail      3e-05    rep=2 total=   48110.3 ms OK
+gpu_apriori  retail      3e-05    rep=3 total=   48771.9 ms OK
+gpu_apriori  retail      3e-05    rep=4 total=   48307.0 ms OK
+gpu_apriori  retail      3e-05    rep=5 total=   48259.2 ms OK
+gpu_eclat    retail      3e-05    rep=1 total=   16778.5 ms OK
+gpu_eclat    retail      3e-05    rep=2 total=   16800.5 ms OK
+gpu_eclat    retail      3e-05    rep=3 total=   16727.8 ms OK
+gpu_eclat    retail      3e-05    rep=4 total=   16744.4 ms OK
+gpu_eclat    retail      3e-05    rep=5 total=   16773.3 ms OK
+gpu_apriori  kosarak     0.002    rep=1 total=     289.5 ms OK
+gpu_apriori  kosarak     0.002    rep=2 total=     288.9 ms OK
+gpu_apriori  kosarak     0.002    rep=3 total=     288.3 ms OK
+gpu_apriori  kosarak     0.002    rep=4 total=     290.7 ms OK
+gpu_apriori  kosarak     0.002    rep=5 total=     289.3 ms OK
+gpu_eclat    kosarak     0.002    rep=1 total=     323.7 ms OK
+gpu_eclat    kosarak     0.002    rep=2 total=     323.8 ms OK
+gpu_eclat    kosarak     0.002    rep=3 total=     322.7 ms OK
+gpu_eclat    kosarak     0.002    rep=4 total=     322.9 ms OK
+gpu_eclat    kosarak     0.002    rep=5 total=     324.0 ms OK
+gpu_apriori  kosarak     0.001    rep=1 total=     911.4 ms OK
+gpu_apriori  kosarak     0.001    rep=2 total=     908.3 ms OK
+gpu_apriori  kosarak     0.001    rep=3 total=     901.1 ms OK
+gpu_apriori  kosarak     0.001    rep=4 total=     899.8 ms OK
+gpu_apriori  kosarak     0.001    rep=5 total=     916.6 ms OK
+gpu_eclat    kosarak     0.001    rep=1 total=    1240.3 ms OK
+gpu_eclat    kosarak     0.001    rep=2 total=    1241.1 ms OK
+gpu_eclat    kosarak     0.001    rep=3 total=    1241.6 ms OK
+gpu_eclat    kosarak     0.001    rep=4 total=    1247.5 ms OK
+gpu_eclat    kosarak     0.001    rep=5 total=    1239.5 ms OK
+gpu_apriori  kosarak     0.0009   rep=1 total=    1666.1 ms OK
+gpu_apriori  kosarak     0.0009   rep=2 total=    1667.7 ms OK
+gpu_apriori  kosarak     0.0009   rep=3 total=    1675.3 ms OK
+gpu_apriori  kosarak     0.0009   rep=4 total=    1658.3 ms OK
+gpu_apriori  kosarak     0.0009   rep=5 total=    1652.5 ms OK
+gpu_eclat    kosarak     0.0009   rep=1 total=    2339.4 ms OK
+gpu_eclat    kosarak     0.0009   rep=2 total=    2346.8 ms OK
+gpu_eclat    kosarak     0.0009   rep=3 total=    2357.0 ms OK
+gpu_eclat    kosarak     0.0009   rep=4 total=    2342.4 ms OK
+gpu_eclat    kosarak     0.0009   rep=5 total=    2340.9 ms OK
+gpu_apriori  kosarak     0.00085  rep=1 total=    6561.4 ms OK
+gpu_apriori  kosarak     0.00085  rep=2 total=    6566.9 ms OK
+gpu_apriori  kosarak     0.00085  rep=3 total=    6515.4 ms OK
+gpu_apriori  kosarak     0.00085  rep=4 total=    6542.6 ms OK
+gpu_apriori  kosarak     0.00085  rep=5 total=    6512.3 ms OK
+gpu_eclat    kosarak     0.00085  rep=1 total=    7993.8 ms OK
+gpu_eclat    kosarak     0.00085  rep=2 total=    7999.6 ms OK
+gpu_eclat    kosarak     0.00085  rep=3 total=    8009.3 ms OK
+gpu_eclat    kosarak     0.00085  rep=4 total=    7998.8 ms OK
+gpu_eclat    kosarak     0.00085  rep=5 total=    7999.6 ms OK
+== low fim Wed Oct 28 01:31:59 AM UTC 2026

@@ -12,22 +12,14 @@ implementação nova · **[doc]** documentação · **[perf]** otimização.
 
 ## 1. Pendências imediatas
 
-### 1.1 [exp] Refazer o conjunto de suportes reduzidos com a correção da mineração
+### 1.1 [exp] Refazer o conjunto de suportes reduzidos com a correção da mineração — feito
 
-- **Estado:** os resultados do conjunto reduzido (`results/low_support/`)
-  foram apagados porque a última rodada foi interrompida no meio. Só ficaram as
-  medições antigas, anteriores à correção da preparação da mineração, em
-  `results/pre_fix/raw_low.csv`.
-- **Fazer:**
-  ```bash
-  STEPS="bench report" FPG_SET=low PY=<python> ./scripts/run_all.sh
-  ```
-  Leva ~1,5–2 h na RTX 4090; o mushroom 0,01 sozinho toma ~25 min, por causa
-  da escrita de 90 M itemsets. Isso gera `results/low_support/` e
-  `reports/relatorio_fases_suporte_reduzido.md`.
-- **Depois:** comparar o novo relatório com `reports/relatorio_fases.md`, que
-  foi escrito à mão com os números anteriores à correção. Decidir se ele é
-  atualizado ou substituído pelo gerado.
+- **Resultado:** `results/low_support/` (600 execuções válidas, Apriori e Eclat
+  sem timeout) e `reports/relatorio_fases_suporte_reduzido.md`. Núcleo 7,0× e
+  ponta a ponta 1,5× (médias geométricas).
+- **Revelou uma regressão** (ver 1.5): no retail com suporte baixo a mineração
+  da GPU ficou até 528× mais lenta que antes do dimensionamento das arenas
+  pela necessidade, por milhares de estouros de arena.
 
 ### 1.2 [exp] Refazer o teste de estresse da dinâmica — feito
 
@@ -62,6 +54,19 @@ implementação nova · **[doc]** documentação · **[perf]** otimização.
   ajuda. Saídas: ordenar as linhas inteiras na GPU (comparador sobre os ids,
   que reproduza a ordem do texto) ou gerar o texto já ordenado na GPU.
   Diagnóstico disponível com `FPG_WRITE_PROFILE=1`.
+
+### 1.5 [bug] Arena pequena demais com muitos itens frequentes (retail) — corrigido, a medir
+
+- **Sintoma:** retail 0,0002 a 0,00003 com 5–13 mil estouros de arena; a
+  mineração dinâmica foi de 5,6 ms para 2.958 ms em retail 0,0002.
+- **Causa:** a pilha de quadros era reservada para `n_items` níveis (6.686
+  quadros, ~600 KB em retail 0,0002) e a arena era `max(2·necessidade,
+  pilha + 16 KB)`, sobrando 16 KB de área de trabalho.
+- **Correção:** a pilha é dimensionada pelo caminho mais longo da árvore (um
+  sufixo nunca é mais longo que a maior transação) e somada à área de
+  trabalho. Retail 0,0002: 2.958 → 5,0 ms; 0,00003: 8.805 → 439 ms.
+- **Falta:** estresse, nova rodada de `gpu_static`/`gpu_dynamic` nos dois
+  conjuntos e comparação com `compare_runs.py` (antes em `results/pre_arena/`).
 
 ---
 
