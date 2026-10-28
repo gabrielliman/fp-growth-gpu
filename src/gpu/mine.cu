@@ -25,7 +25,9 @@
 #include <thrust/copy.h>
 #include <thrust/execution_policy.h>
 #include <thrust/fill.h>
+#include <thrust/functional.h>
 #include <thrust/gather.h>
+#include <thrust/reduce.h>
 #include <thrust/scan.h>
 #include <thrust/transform.h>
 
@@ -940,10 +942,20 @@ public:
         // a corretude: a tarefa estoura e é refeita pela projeção (4.8).
         size_t task_need = 0, tree_sum = 0;
         estimate_needs(tree, task_need, tree_sum);
-        if (!opt.arena_bytes) arena_bytes_ = std::min(arena_bytes_, (2 * task_need + 255) & ~size_t(255));
-        // A arena precisa ao menos da pilha de quadros e do sufixo de profundidade
-        // máxima (n_items + 1), mais uma folga mínima para trabalhar.
-        const size_t stack_bytes = (size_t(n_items) + 2) * (sizeof(Frame) + sizeof(int32_t)) + 64;
+        // Um sufixo nunca é mais longo que o caminho mais longo da árvore (a maior
+        // transação pré-processada), e isso vale também para as projeções de
+        // tarefas que estouram: prefixo + caminho projetado cabem numa transação
+        // original. A pilha de quadros e o sufixo ficam no fundo da arena e são
+        // dimensionados por esse caminho, não pelo número de itens (com milhares
+        // de itens frequentes, como no retail, n_items quadros ocupavam a arena
+        // quase toda e milhares de tarefas estouravam).
+        max_path_ = tree.n_nodes ? thrust::reduce(exec(), tree.depth.begin(), tree.depth.end(), int32_t(0),
+                                                  thrust::maximum<int32_t>()) + 1
+                                 : 0;
+        const size_t stack_bytes = (size_t(max_path_) + 2) * (sizeof(Frame) + sizeof(int32_t)) + 64;
+        // A pilha soma-se à área de trabalho (2x a maior construção condicional
+        // de primeiro nível), sem passar do limite acima.
+        if (!opt.arena_bytes) arena_bytes_ = std::min(arena_bytes_, (stack_bytes + 2 * task_need + 255) & ~size_t(255));
         arena_bytes_ = std::max(arena_bytes_, (stack_bytes + (size_t(16) << 10) + 255) & ~size_t(255));
         pool_bytes_ = dynamic_ ? (opt.pool_bytes ? opt.pool_bytes
                                                  : std::min<size_t>(std::min<size_t>(free_b * 15 / 100, size_t(3) << 30),
@@ -1051,7 +1063,7 @@ private:
         cx.root = view;
         cx.prefix = raw(d_prefix);
         cx.prefix_len = prefix_len;
-        cx.max_depth = prefix_len + view.n_items + 1;
+        cx.max_depth = std::min(prefix_len + view.n_items, max_path_) + 1;
         cx.minsup = minsup_;
         cx.grain = opt_.grain;
         cx.arenas = arenas_.p;
@@ -1337,6 +1349,7 @@ private:
     int clock_khz_ = 0;
     size_t smem_bytes_ = 0, arena_bytes_ = 0, pool_bytes_ = 0;
     int n_slots_ = 0;
+    int32_t max_path_ = 0;  // caminho mais longo da árvore global (limita o sufixo)
     DevBuf arenas_, pool_;
     dvec<char> q_task_;
     dvec<int> slot_lock_, error_, blk_tasks_, blk_slot_, out_ovf_, ovf_count_;

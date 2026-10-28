@@ -213,7 +213,7 @@ Mesmo formato de saída e de CSV; as saídas são idênticas à do sequencial.
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 584 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas
+./build/tests                 # 596 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```

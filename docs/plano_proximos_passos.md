@@ -56,7 +56,7 @@ prova de que a saída continua correta.
 
 | Teste | Comando | Quando |
 | --- | --- | --- |
-| Suíte | `./build-dev/tests` (584 verificações, 0 falhas) | sempre |
+| Suíte | `./build-dev/tests` (596 verificações, 0 falhas) | sempre |
 | Suíte com Eclat | `./build-dev/tests --with-eclat` | quando mexer em `src/common/` ou nos baselines |
 | GPU × sequencial etapa a etapa | `FPG_BUILD_DIR=build-dev ./scripts/validate_gpu.sh "--mine=dynamic" chess:0.6 mushroom:0.1 retail:0.002 T10I4D100K:0.002 kosarak:0.002 accidents:0.4` (e o mesmo com `--mine=static`) | sempre que mexer em `src/gpu/` |
 | Estresse da dinâmica | `FPG_BUILD_DIR=build-dev FPG_GPU_BUS=00000000:08:00.0 ./scripts/stress_dynamic.sh` (420/420, ~30 min, pode usar a GPU x4) | sempre que mexer em `mine.cu` ou `tree_core.cuh` |

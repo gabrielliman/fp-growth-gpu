@@ -1,4 +1,4 @@
-# Estresse da mineração dinâmica: versão do commit 34f1970 (build), GPU 00000000:08:00.0 (só corretude).
+# Estresse da mineração dinâmica: build-dev com a correção do tamanho da arena (pilha pelo caminho mais longo), GPU 00000000:08:00.0 (só corretude).
 chess:0.6 grain=0 ok=20 timeout=0 erro_ou_diferenca=0
 chess:0.6 grain=256 ok=20 timeout=0 erro_ou_diferenca=0
 chess:0.6 grain=4096 ok=20 timeout=0 erro_ou_diferenca=0

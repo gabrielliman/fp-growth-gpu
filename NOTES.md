@@ -492,3 +492,38 @@ Resultado (suportes padrão, versão atual): núcleo 8,6× e ponta a ponta 2,1×
 média geométrica sobre o sequencial; o FP-Growth dinâmico é o mais rápido no
 núcleo em 22 de 24 configurações (contra sequencial, Apriori e Eclat em GPU).
 Detalhes em `reports/relatorio_fases_suporte_padrao.md`.
+
+## 2026-10-28 — Regressão de arena no retail (TODO 1.5)
+
+- **Motivação:** a rodada do conjunto reduzido (TODO 1.1) mostrou a mineração
+  da GPU até 30× mais lenta que a do sequencial no retail (0,0002 a 0,00003),
+  com 5–13 mil estouros de arena por execução. Antes do dimensionamento das
+  arenas pela necessidade (`results/pre_fix/raw_low.csv`), retail 0,0002
+  minerava em 5,6 ms; agora, em 2.958 ms.
+- **Diagnóstico:** com `--arena-kb`, 512 KB dava os mesmos 5.159 estouros,
+  768 KB dava 1.730 e 1 MB, zero (5,1 ms). A pilha de quadros e o sufixo, no
+  fundo da arena, eram reservados para `n_items + 1` níveis: com 6.686 itens
+  frequentes e ~90 bytes por quadro, ~600 KB. A arena era
+  `max(min(limite, 2·necessidade), pilha + 16 KB)`, ou seja, a pilha mais 16 KB
+  de área de trabalho. Nos outros datasets `n_items` é pequeno (≤ ~2 mil no
+  kosarak) e o problema não aparecia.
+- **Hipótese:** um sufixo nunca é mais longo que o caminho mais longo da
+  árvore, então a pilha cabe em dezenas de quadros; com a pilha somada (e não
+  comparada) à área de trabalho, os estouros somem e retail volta a ~5 ms.
+- **O que foi feito (`mine.cu`):** `max_path_` = maior profundidade da árvore
+  global + 1 (`thrust::reduce` sobre `depth`); `cx.max_depth =
+  min(prefix_len + n_items, max_path_) + 1`; arena = `min(limite, pilha +
+  2·necessidade)`. Vale também para as projeções de tarefas que estouram:
+  prefixo + caminho projetado cabem numa transação original.
+- **Corretude:** suíte 596/596, com um teste novo (seção 5: bases sintéticas com
+  ~12 mil itens frequentes; com o código antigo, 8,5–12 mil estouros e 6 falhas);
+  `validate_gpu.sh` estático e dinâmico em 8
+  configurações (inclusive retail 0,0002 e 0,00005); caminho de estouro
+  forçado (`--arena-kb 512`, 467 estouros em kosarak 0,002) correto; estresse
+  em `results/stress_dynamic.txt`.
+- **Efeito medido:** _a preencher com `compare_runs.py`_ (antes em
+  `results/pre_arena/`).
+- **Lição:** a estimativa de memória precisa considerar tudo o que fica na
+  arena ao mesmo tempo. O teste de estouro forçado (arena pequena) verificava a
+  corretude do caminho de estouro, mas não que a arena automática bastasse;
+  falta um teste que falhe quando a arena automática estoura numa base conhecida.

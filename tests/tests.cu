@@ -222,6 +222,36 @@ int main(int argc, char** argv) {
         check_weighted("pesos=1 " + std::to_string(it), pre, ones, ranks.n_frequent());
     }
 
+    if (with_mining) {
+        // Com milhares de itens frequentes e transações curtas (como o retail), a
+        // arena automática tem de bastar: pilha de quadros pelo caminho mais longo
+        // da árvore, não pelo número de itens (TODO 1.5). Um estouro aqui não dá
+        // saída errada, mas cai na projeção, centenas de vezes mais lenta.
+        std::printf("[5] arena automatica sem estouros com muitos itens frequentes\n");
+        for (int it = 0; it < 3; ++it) {
+            Csr db = random_db(rng, 60000, 12000, 16, 2.0 + it);
+            const int32_t minsup = 3;
+            SeqResult s = run_seq(db, minsup);
+            int32_t max_id = -1;
+            for (int32_t x : db.items) max_id = std::max(max_id, x);
+            StageTimes times("test", "arena", 0);
+            gpu::DeviceCsr d = gpu::upload(db, times);
+            gpu::Preprocessed pre = gpu::preprocess(d, max_id, minsup, gpu::CountKernel::V2, times);
+            gpu::DeviceTree tree = gpu::build_tree(pre.db, {}, pre.n_frequent, gpu::BuildOptions{}, times);
+            const std::string label = "muitos itens " + std::to_string(it) + " (" +
+                                      std::to_string(pre.n_frequent) + " frequentes)";
+            for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
+                gpu::MineOptions mo;
+                mo.mode = mode;
+                gpu::MineStats ms;
+                ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                const std::string tag = label + (mode == gpu::MineMode::Static ? " static" : " dynamic");
+                expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag + ": itemsets");
+                expect(ms.n_overflow_tasks == 0, tag + ": sem estouros (" + std::to_string(ms.n_overflow_tasks) + ")");
+            }
+        }
+    }
+
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }
