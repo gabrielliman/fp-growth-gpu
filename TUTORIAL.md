@@ -262,6 +262,12 @@ Eclat) leem a base com `read_fimi`, que mapeia o arquivo (`mmap`) e o
 interpreta em pedaços de pelo menos 1 MB, um por thread (etapa 3.1 do plano).
 O Borgelt continua com a leitura dele.
 
+`fpg_gpu` (sem `--debug`) usa `gpu::read_upload` (etapa 3.3): cada thread copia
+a sua parte para a GPU assim que termina de interpretá-la, e a base é montada
+na GPU, sem juntar as partes no host. Nesse caso, a etapa `leitura` inclui as
+cópias das partes, e `transferencia_h2d` é só a montagem na GPU. O maior id da
+base (tamanho do histograma) é calculado na GPU, dentro da `contagem`.
+
 | Variável | Efeito |
 | --- | --- |
 | `FPG_READ_THREADS=N` | threads da leitura (padrão: todas as da máquina, 24) |
@@ -304,6 +310,14 @@ sort das linhas por rodadas de 16 bytes) e o host só grava o texto pronto. Nas
 implementações de CPU (sequencial, OpenMP, Apriori e Eclat), a escrita formata
 e ordena em paralelo (etapa 3.2, passos 1 e 2). A saída é a mesma, byte a byte.
 
+O texto da saída da GPU (canônica ou em qualquer ordem) fica na GPU até a
+escrita (etapa 3.3): a etapa `escrita` copia em pedaços de 8 MB e grava cada
+um, com uma thread auxiliar copiando o pedaço seguinte durante a gravação
+(dois buffers de 8 MB com páginas grandes; uma saída de até 8 MB é copiada de
+uma vez).
+Assim, na GPU, `transferencia_d2h` tem a formatação, a ordenação e a junção do
+texto na GPU, e a cópia para o host entra na `escrita`.
+
 | Variável | Efeito |
 | --- | --- |
 | `FPG_WRITE_THREADS=N` | threads da escrita no host (padrão: todas as da máquina, 24) |
@@ -314,7 +328,7 @@ e ordena em paralelo (etapa 3.2, passos 1 e 2). A saída é a mesma, byte a byte
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 1462 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela
+./build/tests                 # 1948 verificações: bases à mão, casos de borda (inclusive prefixos no fim da janela do radix), 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela, leitura direto para a GPU, construção com merge e com radix
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```

@@ -70,12 +70,12 @@ def main(out_path):
     w = L.append
     w("# Bases grandes: como o ganho da GPU escala com o tamanho da base\n")
     w("Etapa 2.2 de `docs/plano_proximos_passos.md`. Gerado por `scripts/relatorio_bases_grandes.py` a partir de "
-      "`results/large/` (`FPG_SET=large`); mediana de 5 execuções na RTX 4090 do slot x16, na mesma rodada (exceto a GPU no webdocs, ver abaixo). "
-      "Todas as execuções têm saída idêntica à do sequencial (Borgelt: mesma contagem; ver o relatório por fase). "
-      "Apriori e Eclat em GPU com limite de 300 s; as demais com 600 s. A GPU estática e a dinâmica no webdocs "
-      "foram medidas de novo depois da contagem automática (`--count=auto`: o kernel v2 relia a base uma vez "
-      "para cada faixa de 12 k ids, 432 vezes no webdocs, e a contagem caiu de 623 para 12 ms); a medida anterior "
-      "está em `results/pre_count_auto/`.\n")
+      "`results/large/` (`FPG_SET=large`); mediana de 5 execuções na RTX 4090 do slot x16. Todas as execuções têm "
+      "saída idêntica à do sequencial (Borgelt: mesma contagem; ver o relatório por fase). Apriori e Eclat em GPU "
+      "com limite de 300 s; as demais com 600 s. Versão da etapa 3 (leitura paralela direto para a GPU, texto da "
+      "saída gerado na GPU): as CPUs e as baselines vêm da rodada consolidada da etapa 3; a GPU estática e a "
+      "dinâmica, de uma rodada focada logo depois, com a correção das páginas grandes nos buffers da saída (ver "
+      "NOTES.md, etapa 3.3). As medidas anteriores estão em `results/pre_e3/large/`.\n")
 
     w("## 1. Bases\n")
     w("| Base | Tipo | Transações | Itens distintos | Tamanho médio | Arquivo |")

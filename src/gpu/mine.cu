@@ -16,6 +16,9 @@
 
 #include <algorithm>
 #include <memory>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
 #include <cstdio>
 #include <stdexcept>
 
@@ -36,6 +39,7 @@
 #include <thrust/transform.h>
 
 #include "gpu/gpu.cuh"
+#include "gpu/segment_sort.cuh"
 #include "gpu/tree_core.cuh"
 
 namespace fpg {
@@ -861,37 +865,23 @@ __global__ void canon_write_kernel(const int32_t* out_items, const int64_t* star
     }
 }
 
-// Ordenação das linhas canônicas na GPU, por rodadas de 16 bytes. Rodada r: a
-// chave do elemento j do conjunto ativo é formada pelos bytes [16r, 16r + 16)
-// da linha idx[pos[j]], como dois inteiros big-endian, com zeros depois do
-// fim da linha. Como '\n' é menor que qualquer outro byte de uma linha, a ordem
-// das chaves é a ordem de bytes das linhas (a de `LC_ALL=C sort`).
-__global__ void chunk_key_kernel(const char* text, const int64_t* off, const int32_t* idx, const int32_t* pos,
-                                 int64_t m, int64_t byte0, uint64_t* hi, uint64_t* lo) {
-    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
-        const int32_t line = idx[pos[j]];
-        const int64_t b = off[line] + byte0, e = off[line + 1];
+// Chave da janela r de uma linha canônica para refine_sort (segment_sort.cuh):
+// os bytes [16r, 16r + 16) como dois inteiros big-endian, com zeros depois do
+// fim da linha. Como '\n' é menor que qualquer outro byte de uma linha, a
+// ordem das chaves é a ordem de bytes das linhas (a de `LC_ALL=C sort`).
+struct TextKey {
+    const char* text;
+    const int64_t* off;
+    __device__ bool operator()(int32_t r, int32_t line, uint64_t& hi, uint64_t& lo) const {
+        const int64_t b = off[line] + 16 * int64_t(r), e = off[line + 1];
         uint64_t h = 0, l = 0;
         for (int k = 0; k < 8; ++k) h = (h << 8) | (b + k < e ? uint8_t(text[b + k]) : 0);
         for (int k = 8; k < 16; ++k) l = (l << 8) | (b + k < e ? uint8_t(text[b + k]) : 0);
-        hi[j] = h;
-        lo[j] = l;
+        hi = h;
+        lo = l;
+        return b + 16 < e;
     }
-}
-
-// Depois de ordenar o conjunto ativo por (grupo, hi, lo): tie[j] = 1 se o
-// elemento empata com um vizinho (continua ativo na próxima rodada), e
-// head[j] = pos[j] se ele começa um grupo novo (-1 senão; um scan de máximo
-// propaga o id do grupo, que é a posição do seu primeiro elemento).
-__global__ void tie_kernel(const uint32_t* grp, const uint64_t* hi, const uint64_t* lo, const int32_t* pos,
-                           int64_t m, uint8_t* tie, int32_t* head) {
-    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
-        const bool prev = j > 0 && grp[j] == grp[j - 1] && hi[j] == hi[j - 1] && lo[j] == lo[j - 1];
-        const bool next = j + 1 < m && grp[j] == grp[j + 1] && hi[j] == hi[j + 1] && lo[j] == lo[j + 1];
-        tie[j] = prev || next;
-        head[j] = prev ? -1 : pos[j];
-    }
-}
+};
 
 // Copia a linha idx[i] para dst[noff[i] ..]. Uma thread por linha.
 __global__ void gather_lines_kernel(const char* text, const int64_t* off, const int32_t* idx, int64_t n,
@@ -906,10 +896,6 @@ __global__ void gather_lines_kernel(const char* text, const int64_t* off, const 
 struct LineLen {
     const int64_t* off;
     __device__ int64_t operator()(int32_t line) const { return off[line + 1] - off[line]; }
-};
-
-struct NonZero8 {
-    __device__ bool operator()(uint8_t x) const { return x != 0; }
 };
 
 struct ToInt64 {
@@ -1000,32 +986,92 @@ T* grow(dvec<T>& v, size_t n) {
     return raw(v);
 }
 
-// Saída canônica acumulada na GPU: um pedaço por passada de escrita, com o
+// Saída formatada acumulada na GPU: um pedaço por passada de escrita, com o
 // texto das linhas e os inícios das linhas (n + 1, a partir de 0).
-struct CanonChunks {
+struct TextChunks {
     std::vector<dvec<char>> text;
     std::vector<dvec<int64_t>> off;
 };
 
-// Radix sort estável de (chave, valor) do CUB, com memória temporária do pool.
-template <typename K>
-void sort_pairs(dvec<K>& keys, dvec<K>& keys_tmp, dvec<int32_t>& vals, dvec<int32_t>& vals_out, int64_t m) {
-    size_t tb = 0;
-    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(nullptr, tb, raw(keys), raw(keys_tmp), raw(vals), raw(vals_out),
-                                               int(m)));
-    dvec<char> tmp(tb);
-    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(raw(tmp), tb, raw(keys), raw(keys_tmp), raw(vals), raw(vals_out),
-                                               int(m)));
-}
+// Texto pronto da saída, que fica na GPU até a escrita (etapa 3.3): write o
+// copia em pedaços de 8 MB e grava cada um, sem trazer o texto inteiro para o
+// host (um buffer novo do tamanho da saída custava as faltas de página: 3,2 GB
+// a ~2,7 GB/s). Dois buffers pagináveis reaproveitados (~17 GB/s; com
+// *pinned* seriam ~26 GB/s, mas reservá-los custa ~9 ms, e a cópia já fica
+// escondida atrás do fwrite): uma thread auxiliar copia o pedaço i + 1
+// enquanto a principal grava o pedaço i. Os buffers usam páginas grandes
+// (huge_alloc): com páginas de 4 KB, as faltas da primeira cópia em cada um
+// custavam ~5 ms (39 MB: 8,0 → 2,4 ms).
+struct GpuText final : DeviceText {
+    dvec<char> data;
+    static constexpr size_t kPiece = size_t(8) << 20;
 
-// Junta os pedaços, ordena todas as linhas pela ordem de bytes e copia o texto
-// ordenado para out.text. Rodada 0: radix sort de todas as linhas pelos 16
-// primeiros bytes. Rodadas seguintes: só as linhas que ainda empatam com uma
-// vizinha, ordenadas por (grupo de empate, próximos 16 bytes); cada grupo ocupa
-// posições contíguas, então a ordem dentro do conjunto ativo volta para as
-// mesmas posições. Termina quando não sobra empate (linhas distintas sempre
-// diferem antes do fim).
-void canonical_finish(CanonChunks& ch, ItemsetList& out) {
+    size_t bytes() const override { return data.size(); }
+    void fetch(char* dst) const override {
+        if (!data.empty()) CUDA_CHECK(cudaMemcpy(dst, raw(data), data.size(), cudaMemcpyDeviceToHost));
+    }
+    void write(FILE* f) const override {
+        const size_t n = data.size();
+        const char* src = raw(data);
+        const size_t pieces = (n + kPiece - 1) / kPiece;
+        if (pieces <= 1) {
+            std::unique_ptr<char[]> one(new char[n]);
+            if (n) CUDA_CHECK(cudaMemcpy(one.get(), src, n, cudaMemcpyDeviceToHost));
+            std::fwrite(one.get(), 1, n, f);
+            return;
+        }
+        struct HugeBuf {
+            char* p = static_cast<char*>(huge_alloc(kPiece));
+            ~HugeBuf() { huge_free(p, kPiece); }
+            char* get() const { return p; }
+        } buf[2];
+        std::mutex m;
+        std::condition_variable cv;
+        size_t copied = 0, written = 0;  // pedaços prontos e já gravados
+        std::exception_ptr error;
+        int dev = 0;
+        CUDA_CHECK(cudaGetDevice(&dev));
+        std::thread copier([&] {
+            try {
+                CUDA_CHECK(cudaSetDevice(dev));
+                for (size_t i = 0; i < pieces; ++i) {
+                    {
+                        // O buffer do pedaço i é o do pedaço i − 2: espera ele ser gravado.
+                        std::unique_lock<std::mutex> lk(m);
+                        cv.wait(lk, [&] { return i < written + 2; });
+                    }
+                    const size_t o = i * kPiece;
+                    CUDA_CHECK(cudaMemcpy(buf[i % 2].get(), src + o, std::min(kPiece, n - o), cudaMemcpyDeviceToHost));
+                    std::lock_guard<std::mutex> lk(m);
+                    copied = i + 1;
+                    cv.notify_all();
+                }
+            } catch (...) {
+                std::lock_guard<std::mutex> lk(m);
+                error = std::current_exception();
+                cv.notify_all();
+            }
+        });
+        for (size_t i = 0; i < pieces; ++i) {
+            {
+                std::unique_lock<std::mutex> lk(m);
+                cv.wait(lk, [&] { return copied > i || error; });
+                if (error) break;
+            }
+            std::fwrite(buf[i % 2].get(), 1, std::min(kPiece, n - i * kPiece), f);
+            std::lock_guard<std::mutex> lk(m);
+            written = i + 1;
+            cv.notify_all();
+        }
+        copier.join();
+        if (error) std::rethrow_exception(error);
+    }
+};
+
+// Junta os pedaços e, na saída canônica (sort), ordena todas as linhas pela
+// ordem de bytes com refine_sort (rodadas de 16 bytes, segment_sort.cuh); o
+// texto pronto fica na GPU, em out.device_text.
+void finish_text(TextChunks& ch, ItemsetList& out, bool sort) {
     int64_t n = 0, bytes = 0;
     for (size_t c = 0; c < ch.text.size(); ++c) {
         n += int64_t(ch.off[c].size()) - 1;
@@ -1049,71 +1095,28 @@ void canonical_finish(CanonChunks& ch, ItemsetList& out) {
         ch.off[c].shrink_to_fit();
     }
     off[n] = bytes;
-
-    dvec<int32_t> idx(n), pos(n);
-    thrust::sequence(exec(), idx.begin(), idx.end());
-    thrust::sequence(exec(), pos.begin(), pos.end());
-    dvec<uint32_t> grp(n, 0);
-    int64_t m = n;
-    const int64_t max_rounds = bytes / 16 + 2;
-    for (int64_t r = 0; m > 0; ++r) {
-        if (r > max_rounds) throw std::logic_error("canonical_finish: linhas repetidas na saída");
-        const int grid = int(std::max<int64_t>(1, std::min<int64_t>((m + 255) / 256, int64_t(1) << 16)));
-        dvec<uint64_t> hi(m), lo(m), k64(m);
-        chunk_key_kernel<<<grid, 256>>>(raw(text), raw(off), raw(idx), raw(pos), m, 16 * r, raw(hi), raw(lo));
-        CUDA_CHECK_KERNEL();
-        // LSD: lo, depois hi, depois o grupo (radix sort estável).
-        dvec<int32_t> v(m), v2(m);
-        thrust::sequence(exec(), v.begin(), v.end());
-        sort_pairs(lo, k64, v, v2, m);
-        thrust::gather(exec(), v2.begin(), v2.end(), hi.begin(), k64.begin());
-        dvec<uint64_t> k64b(m);
-        sort_pairs(k64, k64b, v2, v, m);
-        if (r > 0) {
-            dvec<uint32_t> g(m), g2(m);
-            thrust::gather(exec(), v.begin(), v.end(), grp.begin(), g.begin());
-            sort_pairs(g, g2, v, v2, m);
-            v.swap(v2);
-        }
-        // Linhas do conjunto ativo na nova ordem, de volta às mesmas posições.
-        dvec<int32_t> lines(m);
-        thrust::gather(exec(), v.begin(), v.end(),
-                       thrust::make_permutation_iterator(idx.begin(), pos.begin()), lines.begin());
-        thrust::scatter(exec(), lines.begin(), lines.end(), pos.begin(), idx.begin());
-        // Chaves na nova ordem, para achar os empates e os grupos.
-        dvec<uint64_t> shi(m), slo(m);
-        dvec<uint32_t> sg(m);
-        thrust::gather(exec(), v.begin(), v.end(), hi.begin(), shi.begin());
-        thrust::gather(exec(), v.begin(), v.end(), lo.begin(), slo.begin());
-        thrust::gather(exec(), v.begin(), v.end(), grp.begin(), sg.begin());
-        dvec<uint8_t> tie(m);
-        dvec<int32_t> head(m);
-        tie_kernel<<<grid, 256>>>(raw(sg), raw(shi), raw(slo), raw(pos), m, raw(tie), raw(head));
-        CUDA_CHECK_KERNEL();
-        thrust::inclusive_scan(exec(), head.begin(), head.end(), head.begin(), thrust::maximum<int32_t>());
-        const int64_t m2 = thrust::count(exec(), tie.begin(), tie.end(), uint8_t(1));
-        dvec<int32_t> pos2(m2);
-        dvec<uint32_t> grp2(m2);
-        thrust::copy_if(exec(), pos.begin(), pos.end(), tie.begin(), pos2.begin(), NonZero8{});
-        thrust::copy_if(exec(), head.begin(), head.end(), tie.begin(), grp2.begin(), NonZero8{});
-        pos.swap(pos2);
-        grp.swap(grp2);
-        m = m2;
+    auto result = std::make_shared<GpuText>();
+    out.n_text += uint64_t(n);
+    out.text_sorted = sort;
+    if (!sort) {
+        result->data.swap(text);
+        out.device_text = std::move(result);
+        return;
     }
+
+    dvec<int32_t> idx(n);
+    thrust::sequence(exec(), idx.begin(), idx.end());
+    refine_sort(idx, n, TextKey{raw(text), raw(off)}, true, int(bytes / 16 + 2));
 
     dvec<int64_t> noff(n + 1);
     thrust::transform(exec(), idx.begin(), idx.end(), noff.begin(), LineLen{raw(off)});
     noff[n] = 0;
     thrust::exclusive_scan(exec(), noff.begin(), noff.end(), noff.begin(), int64_t(0));
-    dvec<char> sorted(bytes);
+    result->data.resize(bytes);
     const int grid = int(std::max<int64_t>(1, std::min<int64_t>((n + 255) / 256, int64_t(1) << 16)));
-    gather_lines_kernel<<<grid, 256>>>(raw(text), raw(off), raw(idx), n, raw(noff), raw(sorted));
+    gather_lines_kernel<<<grid, 256>>>(raw(text), raw(off), raw(idx), n, raw(noff), raw(result->data));
     CUDA_CHECK_KERNEL();
-    const size_t base = out.text.size();
-    out.text.resize(base + size_t(bytes));
-    CUDA_CHECK(cudaMemcpy(out.text.data() + base, raw(sorted), size_t(bytes), cudaMemcpyDeviceToHost));
-    out.n_text += uint64_t(n);
-    out.text_sorted = true;
+    out.device_text = std::move(result);
 }
 
 struct BlockRecord {
@@ -1530,13 +1533,11 @@ private:
                                              raw(rank_to_id_), int64_t(ns), raw(toff), raw(text));
             CUDA_CHECK_KERNEL();
             times.add("transferencia_d2h_formatacao", tf.ms());
-            const size_t base = out.text.size();
-            out.text.resize(base + size_t(nb));
-            CUDA_CHECK(cudaMemcpy(out.text.data() + base, raw(text), size_t(nb), cudaMemcpyDeviceToHost));
-            out.n_text += ns;
+            text_.text.push_back(std::move(text));
+            text_.off.push_back(std::move(toff));
         } else if (ns && !rank_to_id_.empty()) {
             // Canônica: formata as linhas canônicas na GPU e guarda o pedaço lá;
-            // a ordenação de todos os pedaços e a cópia vêm no fim (canonical_finish).
+            // a ordenação de todos os pedaços vem no fim (finish_text).
             GpuTimer tf;
             dvec<int64_t> toff(ns + 1);
             text_len_kernel<<<grid, 256>>>(raw(out_items_), raw(out_start_), raw(out_len_), raw(out_sup_),
@@ -1550,8 +1551,8 @@ private:
                                               raw(rank_to_id_), int64_t(ns), raw(toff), raw(text));
             CUDA_CHECK_KERNEL();
             times.add("transferencia_d2h_formatacao", tf.ms());
-            canon_.text.push_back(std::move(text));
-            canon_.off.push_back(std::move(toff));
+            text_.text.push_back(std::move(text));
+            text_.off.push_back(std::move(toff));
         } else if (ns) {
             // Sem rank_to_id (testes, ou sem --out): itemsets em ranks, sem ordem.
             const size_t base_items = out.items.size();
@@ -1640,7 +1641,7 @@ private:
     std::vector<int64_t> root_base_;
 
 public:
-    CanonChunks canon_;  // saída canônica por passada, ordenada no fim por canonical_finish
+    TextChunks text_;  // saída formatada por passada, juntada (e ordenada) no fim por finish_text
 
 private:
     dvec<int32_t> rank_to_id_;
@@ -1656,18 +1657,21 @@ ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const
     auto m = std::make_unique<Miner>(minsup, opt, pre_db, stats, tree);
     float setup = prep.ms();
     ItemsetList out = m->run(tree, times);
-    CanonChunks canon = std::move(m->canon_);
+    TextChunks chunks = std::move(m->text_);
     prep.start();
     m.reset();
     setup += prep.ms();
     times.add("mineracao_preparacao", setup);
     times.add("mineracao", setup);
-    if (!canon.text.empty()) {
-        // Depois de liberar as arenas: ordenação na GPU e cópia do texto pronto.
+    if (!chunks.text.empty()) {
+        // Depois de liberar as arenas: junta os pedaços e, na saída canônica,
+        // ordena as linhas na GPU. O texto fica na GPU; a cópia para o host vem
+        // na escrita, em pedaços sobrepostos ao fwrite (GpuText::write).
         GpuTimer ts;
-        canonical_finish(canon, out);
+        const bool sort = !opt.out_text;
+        finish_text(chunks, out, sort);
         const float ms = ts.ms();
-        times.add("transferencia_d2h_ordenacao", ms);
+        times.add(sort ? "transferencia_d2h_ordenacao" : "transferencia_d2h_juncao", ms);
         times.add("transferencia_d2h", ms);
     }
     return out;

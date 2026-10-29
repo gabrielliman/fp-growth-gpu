@@ -14,6 +14,7 @@
 #include <thrust/sort.h>
 
 #include "gpu/gpu.cuh"
+#include "gpu/segment_sort.cuh"
 #include "gpu/tree_core.cuh"
 
 namespace fpg {
@@ -40,6 +41,27 @@ __global__ void __launch_bounds__(kSmallSortThreads)
     if (res != order)
         for (int32_t i = threadIdx.x; i < n; i += blockDim.x) order[i] = res[i];
 }
+
+// Chave da janela r de uma transação para refine_sort: `per` ranks seguidos,
+// cada um como rank + 1 em `bits` bits (0 depois do fim), do mais
+// significativo para o menos. A ordem das chaves é a de path_less (um prefixo
+// vem antes).
+struct RankKey {
+    const int32_t* items;
+    const int32_t* off;
+    int32_t bits, per;
+    __device__ bool operator()(int32_t r, int32_t tx, uint64_t& hi, uint64_t& lo) const {
+        const int32_t b = off[tx] + r * per, e = off[tx + 1];
+        uint64_t h = 0;
+        for (int32_t k = 0; k < per; ++k) h = (h << bits) | (b + k < e ? uint64_t(items[b + k]) + 1 : 0);
+        hi = h;
+        lo = 0;
+        // Uma transação que termina exatamente no fim da janela continua ativa:
+        // não há terminador, então ela empata com as mais longas de mesmo
+        // prefixo, e só a rodada seguinte (chave 0) a põe antes delas.
+        return b + per <= e;
+    }
+};
 
 struct PathLess {
     const int32_t* items;
@@ -141,7 +163,13 @@ DeviceTree build_tree(DeviceCsr& db, const dvec<int32_t>& weights, int32_t n_ite
     // 3.1 Ordenação lexicográfica dos caminhos e reescrita do CSR.
     dvec<int32_t> order(n);
     thrust::sequence(exec(), order.begin(), order.end());
-    if (n <= kSmallSort) {
+    const BuildSort how = opt.sort != BuildSort::Auto ? opt.sort : BuildSort::Merge;
+    if (how == BuildSort::Radix) {
+        int32_t bits = 1;
+        while ((int64_t(1) << bits) <= n_items) ++bits;  // rank + 1 <= n_items
+        const int32_t per = std::max(1, 64 / bits);
+        refine_sort(order, n, RankKey{raw(db.items), raw(db.offsets), bits, per}, false, n_items / per + 2);
+    } else if (n <= kSmallSort) {
         // Poucas transações: um único bloco ordena, sem os lançamentos e
         // temporários do merge sort do Thrust (~2 ms fixos).
         dvec<int32_t> tmp(n);

@@ -11,6 +11,8 @@
 // convertendo para a forma canônica (fpg_canon), fora do tempo medido.
 
 #include <cstdint>
+#include <cstdio>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -23,11 +25,22 @@ namespace fpg {
 // Itemsets em CSR. Os itens podem estar como ranks ou ids originais, conforme
 // quem produziu; to_canonical_lines recebe a tabela rank -> id quando preciso.
 //
-// Saída já formatada: `text` guarda linhas prontas (ids originais), somadas
-// aos itemsets em CSR; é como a GPU devolve a saída. `n_text` é o número de
-// linhas de `text`. Com `text_sorted`, as linhas já estão na forma canônica e
-// ordenadas (saída canônica da GPU) e write_canonical só as intercala com as
-// do CSR; sem ele (qualquer ordem), só write_any aceita o texto.
+// Texto da saída que ainda está em outro lugar (na GPU): write grava tudo em f
+// (em pedaços, sem trazer o texto inteiro para o host); fetch copia para dst
+// (bytes() bytes), quando é preciso intercalar ou conferir.
+struct DeviceText {
+    virtual ~DeviceText() = default;
+    virtual size_t bytes() const = 0;
+    virtual void write(FILE* f) const = 0;
+    virtual void fetch(char* dst) const = 0;
+};
+
+// Saída já formatada: linhas prontas (ids originais), somadas aos itemsets em
+// CSR, no host (`text`) ou na GPU (`device_text`, é como a GPU devolve a saída;
+// os dois não se misturam). `n_text` é o número de linhas formatadas. Com
+// `text_sorted`, as linhas já estão na forma canônica e ordenadas (saída
+// canônica da GPU) e write_canonical só as intercala com as do CSR; sem ele
+// (qualquer ordem), só write_any aceita o texto.
 //
 // Modo resumo (--no-output): com `summary` definido, add() só acumula o resumo
 // da saída (summary.hpp) e não guarda nada. `summary_ids`, se definido,
@@ -39,6 +52,7 @@ struct ItemsetList {
     std::vector<char, DefaultInitAllocator<char>> text;  // sem zerar em resize
     uint64_t n_text = 0;
     bool text_sorted = false;
+    std::shared_ptr<const DeviceText> device_text;
     OutputSummary* summary = nullptr;
     const int32_t* summary_ids = nullptr;
 

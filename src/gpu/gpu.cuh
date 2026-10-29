@@ -160,8 +160,20 @@ struct Preprocessed {
 // Copia a base para a GPU (2.1). Registra "transferencia_h2d".
 DeviceCsr upload(const Csr& db, StageTimes& times);
 
+// Lê o arquivo FIMI direto para a GPU (etapa 3.3): cada thread da leitura
+// paralela copia a sua parte para a GPU assim que termina de interpretá-la,
+// enquanto as outras ainda interpretam, e a base é montada na GPU (cópias D2D
+// e scan dos tamanhos), sem juntar as partes no host. Registra "leitura"
+// (interpretação + cópias das partes) e "transferencia_h2d" (montagem na
+// GPU). Mesmo resultado de upload(read_fimi(path)).
+DeviceCsr read_upload(const std::string& path, StageTimes& times, int threads = 0,
+                      size_t min_chunk = size_t(1) << 20);
+
 // Contagem de suporte por id (2.2 / 2.3). Retorna o vetor de suportes na GPU.
 dvec<int32_t> count_support(const DeviceCsr& db, int32_t max_id, CountKernel kernel);
+
+// Maior id de item da base (-1 se vazia), por redução na GPU.
+int32_t max_item(const DeviceCsr& db);
 
 // Pré-processamento completo (2.2–2.7). Registra "contagem" e "preprocessamento".
 Preprocessed preprocess(const DeviceCsr& db, int32_t max_id, int32_t minsup, CountKernel kernel,
@@ -181,10 +193,15 @@ struct DeviceTree {
     int32_t n_items = 0;
 };
 
+// Ordenação lexicográfica das transações na construção (etapa 4.1): Merge =
+// merge sort com comparador (um bloco só até 16 k transações, Thrust acima);
+// Radix = radix sort por chaves de 64 bits com vários ranks, em rodadas só
+// para as transações que empatam (refine_sort, segment_sort.cuh); Auto escolhe.
+enum class BuildSort { Auto, Merge, Radix };
+
 struct BuildOptions {
-    bool lsd_sort = false;      // ordenação lexicográfica por colunas (LSD) em vez de comparador
+    BuildSort sort = BuildSort::Auto;
     bool cross_check = false;   // 3.7: confere contadores com reduce_by_key
-    bool count_only_sort = false;
 };
 
 struct BuildStats {

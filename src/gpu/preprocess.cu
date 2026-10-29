@@ -6,8 +6,10 @@
 #include <thrust/count.h>
 #include <thrust/execution_policy.h>
 #include <thrust/fill.h>
+#include <thrust/functional.h>
 #include <thrust/gather.h>
 #include <thrust/iterator/counting_iterator.h>
+#include <thrust/reduce.h>
 #include <thrust/scan.h>
 #include <thrust/scatter.h>
 #include <thrust/sequence.h>
@@ -92,6 +94,63 @@ DeviceCsr upload(const Csr& db, StageTimes& times) {
     CUDA_CHECK(cudaMemcpy(raw(d.offsets), db.offsets.data(), db.offsets.size() * sizeof(int32_t),
                           cudaMemcpyHostToDevice));
     times.add("transferencia_h2d", t.ms());
+    return d;
+}
+
+int32_t max_item(const DeviceCsr& db) {
+    return thrust::reduce(exec(), db.items.begin(), db.items.end(), int32_t(-1), thrust::maximum<int32_t>());
+}
+
+DeviceCsr read_upload(const std::string& path, StageTimes& times, int threads, size_t min_chunk) {
+    CpuTimer t;
+    // Memória das partes na GPU, do pool (sem zerar), liberada no fim.
+    struct PartBuf {
+        int32_t* items = nullptr;
+        int32_t* lens = nullptr;
+        size_t n_items = 0, n_lens = 0;
+        ~PartBuf() {
+            pool_free(items);
+            pool_free(lens);
+        }
+    };
+    if (threads <= 0) threads = read_threads();
+    std::vector<PartBuf> bufs(static_cast<size_t>(threads));
+    std::vector<FimiPart> parts = read_fimi_parts(path, threads, min_chunk, [&](int k, const FimiPart& p) {
+        PartBuf& b = bufs[size_t(k)];
+        b.n_items = p.items.size();
+        b.n_lens = p.lens.size();
+        b.items = static_cast<int32_t*>(pool_alloc(b.n_items * sizeof(int32_t)));
+        b.lens = static_cast<int32_t*>(pool_alloc(b.n_lens * sizeof(int32_t)));
+        if (b.n_items)
+            CUDA_CHECK(cudaMemcpy(b.items, p.items.data(), b.n_items * sizeof(int32_t), cudaMemcpyHostToDevice));
+        if (b.n_lens) CUDA_CHECK(cudaMemcpy(b.lens, p.lens.data(), b.n_lens * sizeof(int32_t), cudaMemcpyHostToDevice));
+    });
+    parts.clear();
+    times.add("leitura", t.ms());
+
+    GpuTimer g;
+    size_t n_items = 0, n_tx = 0;
+    for (const PartBuf& b : bufs) {
+        n_items += b.n_items;
+        n_tx += b.n_lens;
+    }
+    if (n_items > size_t(INT32_MAX)) throw std::runtime_error("base grande demais para offsets int32");
+    DeviceCsr d;
+    d.items.resize(n_items);
+    d.offsets.resize(n_tx + 1);
+    size_t io = 0, to = 0;
+    for (const PartBuf& b : bufs) {
+        if (b.n_items)
+            CUDA_CHECK(cudaMemcpy(raw(d.items) + io, b.items, b.n_items * sizeof(int32_t), cudaMemcpyDeviceToDevice));
+        if (b.n_lens)
+            CUDA_CHECK(cudaMemcpy(raw(d.offsets) + 1 + to, b.lens, b.n_lens * sizeof(int32_t),
+                                  cudaMemcpyDeviceToDevice));
+        io += b.n_items;
+        to += b.n_lens;
+    }
+    // offsets[0] = 0 (resize zera) e offsets[1..] = soma acumulada dos tamanhos.
+    thrust::inclusive_scan(exec(), d.offsets.begin() + 1, d.offsets.end(), d.offsets.begin() + 1);
+    times.add("transferencia_h2d", g.ms());
     return d;
 }
 

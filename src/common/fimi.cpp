@@ -21,13 +21,7 @@ namespace fpg {
 namespace {
 
 // Linhas que começam em [begin, end) de buf (podem terminar depois de end).
-struct ReadPart {
-    ItemVec items;
-    std::vector<int32_t> lens;  // tamanho de cada transação, já sem duplicatas
-    std::exception_ptr error;
-};
-
-void parse_lines(const char* buf, size_t size, size_t begin, size_t end, const std::string& path, ReadPart& out) {
+void parse_lines(const char* buf, size_t size, size_t begin, size_t end, const std::string& path, FimiPart& out) {
     size_t p = begin;
     if (p > 0)
         while (p < size && buf[p - 1] != '\n') ++p;  // primeiro início de linha >= begin
@@ -80,7 +74,8 @@ int read_threads() {
     return std::max(1u, std::thread::hardware_concurrency());
 }
 
-Csr read_fimi(const std::string& path, int threads, size_t min_chunk) {
+std::vector<FimiPart> read_fimi_parts(const std::string& path, int threads, size_t min_chunk,
+                                      const std::function<void(int, const FimiPart&)>& on_part) {
     // FPG_READ_PROFILE=1 imprime o tempo de cada fase da leitura no stderr.
     const bool prof = std::getenv("FPG_READ_PROFILE") != nullptr;
     CpuTimer tp;
@@ -111,13 +106,15 @@ Csr read_fimi(const std::string& path, int threads, size_t min_chunk) {
     if (prof) std::fprintf(stderr, "[leitura] %d threads: arquivo %.1f ms\n", n, tp.ms()), tp.reset();
 
     // Fase 2: interpretação das linhas que começam em cada pedaço.
-    std::vector<ReadPart> parts(static_cast<size_t>(n));
+    std::vector<FimiPart> parts(static_cast<size_t>(n));
+    std::vector<std::exception_ptr> errors(static_cast<size_t>(n));
     {
         auto work = [&](int t) {
             try {
                 parse_lines(buf, size, bound(t), t + 1 == n ? size : bound(t + 1), path, parts[size_t(t)]);
+                if (on_part) on_part(t, parts[size_t(t)]);
             } catch (...) {
-                parts[size_t(t)].error = std::current_exception();
+                errors[size_t(t)] = std::current_exception();
             }
         };
         std::vector<std::thread> pool;
@@ -126,10 +123,17 @@ Csr read_fimi(const std::string& path, int threads, size_t min_chunk) {
         for (auto& th : pool) th.join();
     }
     // O erro da primeira parte com erro é o primeiro erro do arquivo.
-    for (auto& part : parts)
-        if (part.error) std::rethrow_exception(part.error);
-    if (prof) std::fprintf(stderr, "[leitura] interpretacao %.1f ms\n", tp.ms()), tp.reset();
-    mapping.reset();
+    for (auto& e : errors)
+        if (e) std::rethrow_exception(e);
+    if (prof) std::fprintf(stderr, "[leitura] interpretacao %.1f ms\n", tp.ms());
+    return parts;
+}
+
+Csr read_fimi(const std::string& path, int threads, size_t min_chunk) {
+    std::vector<FimiPart> parts = read_fimi_parts(path, threads, min_chunk);
+    const bool prof = std::getenv("FPG_READ_PROFILE") != nullptr;
+    CpuTimer tp;
+    const int n = static_cast<int>(parts.size());
 
     // Fase 3: junta as partes (prefix sum dos tamanhos, cópias em paralelo).
     std::vector<size_t> item_base(size_t(n) + 1, 0), tx_base(size_t(n) + 1, 0);
@@ -154,12 +158,12 @@ Csr read_fimi(const std::string& path, int threads, size_t min_chunk) {
     if (prof) std::fprintf(stderr, "[leitura] alocacao %.1f ms\n", tp.ms()), tp.reset();
     {
         auto merge = [&](int t) {
-            ReadPart& part = parts[size_t(t)];
+            FimiPart& part = parts[size_t(t)];
             std::copy(part.items.begin(), part.items.end(), db.items.begin() + static_cast<std::ptrdiff_t>(item_base[size_t(t)]));
             int32_t off = static_cast<int32_t>(item_base[size_t(t)]);
             int32_t* o = db.offsets.data() + tx_base[size_t(t)] + 1;
             for (int32_t len : part.lens) *o++ = off += len;
-            part = ReadPart();
+            part = FimiPart();
         };
         std::vector<std::thread> pool;
         for (int t = 1; t < n; ++t) pool.emplace_back(merge, t);

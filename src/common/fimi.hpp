@@ -2,6 +2,7 @@
 // Leitura de arquivos FIMI para o formato CSR.
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <utility>
@@ -77,6 +78,19 @@ struct DatasetStats {
 // sem ela, todas as threads da máquina. Resultado e erros idênticos aos de
 // read_fimi_seq.
 Csr read_fimi(const std::string& path, int threads = 0, size_t min_chunk = size_t(1) << 20);
+
+// Partes da leitura paralela, sem juntar: parte t = linhas que começam no
+// pedaço t do arquivo (itens já sem duplicatas e tamanho de cada transação).
+// Para quem consome as partes sem precisar da base inteira no host (fpg_gpu
+// copia cada parte para a GPU). on_part(t, parte), se dado, é chamado pela
+// thread que interpretou a parte t, logo depois de interpretá-la, enquanto as
+// outras ainda trabalham; uma exceção nele vale como erro da leitura.
+struct FimiPart {
+    ItemVec items;
+    std::vector<int32_t> lens;
+};
+std::vector<FimiPart> read_fimi_parts(const std::string& path, int threads = 0, size_t min_chunk = size_t(1) << 20,
+                                      const std::function<void(int, const FimiPart&)>& on_part = {});
 
 // Versão sequencial original, mantida como referência dos testes.
 Csr read_fimi_seq(const std::string& path);

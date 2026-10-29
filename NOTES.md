@@ -850,3 +850,159 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   4 MB de `write_canonical` é um `std::vector<char>`, que zera os 4 MB (e
   paga as faltas de página) a cada chamada. Corrigir junto com a etapa 3.3,
   para medir na mesma rodada.
+
+## 2026-10-29 — Etapa 3.3 (parte 1): saída da GPU em pedaços, maior id na GPU, buffer de E/S
+
+- **Revisão do plano pelos dados.** A etapa 3.3 previa memória *pinned* na
+  H2D (~1–3 ms). Na x16, porém, a H2D paginável já chega a 24,2 GB/s contra
+  26,6 GB/s com *pinned* (`results/micro/pcie.csv`), e a H2D é 0,1–15 ms. O
+  custo grande de transferência hoje é a D2H do texto das saídas grandes
+  (597 de 1.296 ms em mushroom 0,01). Micro (x16, D2H de 3,2 GB): buffer
+  paginável novo do tamanho da saída 1.227 ms (2,7 GB/s, faltas de página);
+  o mesmo já tocado 187 ms; buffer paginável de 8 MB reaproveitado 198 ms
+  (17 GB/s); dois buffers *pinned* de 8 MB 133 ms (25 GB/s) + 9 ms para
+  reservar e liberar (e cresce com o tamanho: 2 × 128 MB, 130 ms).
+- **O que mudou.** (1) O texto da saída da GPU (canônica e qualquer ordem)
+  fica na GPU até a escrita (`ItemsetList::device_text`, `GpuText`); a
+  escrita copia em pedaços de 8 MB e grava cada um: até 128 MB, num buffer
+  paginável reaproveitado; acima, em dois buffers *pinned*, com a cópia do
+  pedaço seguinte (assíncrona) sobreposta ao `fwrite` do atual. A cópia sai
+  da etapa `transferencia_d2h` e passa para `escrita` (sobreposta à
+  gravação); `transferencia_d2h` fica com formatação, ordenação e junção
+  (subetapa nova `transferencia_d2h_juncao` na saída em qualquer ordem). (2)
+  O maior id da base, que `fpg_gpu` calculava com um laço numa thread sobre
+  todos os itens dentro da `leitura` (~66 ms no webdocs pela diferença entre
+  a leitura isolada e a de ponta a ponta), passou a ser uma redução na GPU,
+  contada na `contagem`. (3) O buffer de E/S de `write_canonical` é alocado
+  sem zerar (piso de ~1,7 ms).
+- **Testes:** suíte (1462 verificações; a seção 9 passa pelo caminho
+  paginável, pela intercalação com o CSR do `split_min` e pelo `fetch`);
+  canônica idêntica ao sequencial (`cmp`) e qualquer ordem convertida
+  idêntica, em chess 0,5, mushroom 0,05, kosarak 0,001 e accidents 0,3, com
+  estática, dinâmica e `split_min`; caminho *pinned*: mushroom 0,01 (3,2 GB) e
+  retail 0,00003 (822 MB), nos dois modos, com o resumo do sequencial e (na
+  canônica) ordenados.
+- **Hipótese.** Escrita + D2H da GPU em mushroom 0,01: ~1.065 ms → ~500 ms
+  (a gravação, ~470 ms, passa a esconder a cópia); nas saídas médias
+  (10–100 MB), a cópia passa de ~7 para ~17 GB/s. Leitura da GPU no large:
+  webdocs −60 ms, kosarak ×8 −30 ms (o laço do maior id). Escrita canônica de
+  todas as implementações: −1,5 ms nas saídas pequenas.
+- **Resultado da rodada focada** (common com todas as implementações, low
+  com sequencial, Borgelt e GPUs, large só GPUs; 1.530 execuções válidas;
+  `results/comparacao_pinned/`, contra as rodadas canônicas atuais; o Borgelt
+  ficou 0,97–0,99×, então a máquina estava ~3 % mais lenta nesta rodada).
+  Confirmado: o piso da escrita canônica sumiu (1,7 → 0,2 ms em todas as
+  saídas pequenas; chess 0,8 7,1 → 5,6 ms no total da GPU, mushroom 0,3
+  7,5 → 6,0 ms; escrita 2,1–3,8× mais rápida em média geométrica no common,
+  em todas as implementações). Leitura da GPU no large 1,06× (webdocs
+  395 → 363 ms, kosarak ×8 165 → 155 ms): metade do previsto.
+  **Hipótese errada** em mushroom 0,01: escrita + D2H 1.065 → 935 ms, não
+  ~500: a cópia saiu da D2H (−227 ms), mas a ordenação na GPU continua lá
+  (~300 ms; a hipótese não separou ordenação de cópia) e a escrita subiu
+  97 ms. **Piorou** nas saídas médias abaixo do limiar de 128 MB do caminho
+  *pinned* (mushroom 0,05, ~120 MB: total 67,3 → 71,1 ms): pedaços de 8 MB
+  copiados e gravados alternadamente, sem sobreposição, são mais lentos que
+  uma cópia só.
+- **Correção:** sem *pinned*. Dois buffers pagináveis de 8 MB reaproveitados e
+  uma thread auxiliar que copia o pedaço i + 1 enquanto a principal grava o
+  pedaço i, em qualquer tamanho acima de 8 MB (a cópia a ~17 GB/s fica
+  escondida atrás do `fwrite`, sem os ~9 ms de reserva *pinned*).
+
+## 2026-10-29 — Etapa 3.3 (parte 2): leitura direto para a GPU
+
+- **O que mudou.** `read_fimi_parts` separa a leitura paralela da junção e
+  aceita um gancho por parte; `gpu::read_upload` copia cada parte para a GPU
+  na própria thread que a interpretou (as cópias se sobrepõem à interpretação
+  das outras partes) e monta a base na GPU (cópias D2D + scan dos tamanhos),
+  sem juntar as partes no host. `fpg_gpu` usa `read_upload`, a não ser com
+  `--debug` (que precisa da base no host). `leitura` passa a incluir as
+  cópias das partes; `transferencia_h2d` fica com a montagem na GPU.
+- **Testes:** seção 8 da suíte compara `read_upload` com a leitura sequencial
+  nos arquivos de borda, com 1, 2, 3, 7 e 24 threads e pedaços de 1 byte,
+  7 bytes e 4 MB, inclusive os erros (1702 verificações); `fpg_gpu` sem
+  `--debug` dá saída idêntica ao sequencial em 6 bases (estática e dinâmica,
+  canônica e qualquer ordem), e mushroom 0,01 e webdocs 0,1 conferem pelo
+  resumo e pela ordem.
+- **Hipótese.** Junção no host (webdocs ~73 ms, kosarak ~2 ms) e a H2D
+  (webdocs ~50 ms, kosarak ×8 ~15 ms) saem quase inteiras do caminho: leitura
+  + H2D da GPU no webdocs ~400 → ~300 ms, kosarak ×8 ~180 → ~150 ms, kosarak
+  ~23 → ~20 ms.
+- **Medição:** rodada consolidada da etapa 3 (três conjuntos, todas as
+  implementações, 27.080 linhas, todas válidas; `results/comparacao_etapa3/`),
+  contra as rodadas canônicas da etapa 3.2 (agora em `results/pre_e3/`). As
+  etapas mudaram de conteúdo, então comparo grupos: entrada = leitura + H2D +
+  contagem (o maior id foi para a contagem: +0,03–0,5 ms), saída = D2H +
+  escrita (a cópia em pedaços foi para a escrita).
+- **Resultado da parte 2: confirmada, acima do previsto.** Leitura + H2D da
+  dinâmica: webdocs 456 → 334 ms (previsto ~300), kosarak ×8 176 → 129 ms
+  (~150), kosarak 23,7 → 17,0 ms (~20), T10I4D10M 222 → 147 ms. A H2D virou
+  só a montagem (webdocs 61 → 5 ms). Entrada 1,37× no large, 1,06–1,17× no
+  common e low. (Os números incluem a parte 1: o laço do maior id saiu da
+  leitura.)
+- **Regressão achada na rodada:** saídas médias (10–40 MB) ficaram ~5 ms mais
+  lentas (low: chess 0,5 saída 14,2 → 19,7 ms, T10I4D100K 0,00005
+  14,4 → 20,0 ms). Causa, medida com um microbenchmark de cópia D2H em
+  buffers novos: as faltas de página dos dois buffers de 8 MB, alocados a
+  cada escrita (39 MB em pedaços de 8 MB: 8,0 ms com páginas de 4 KB, 2,4 ms
+  com páginas grandes; em 3,2 GB, 179 → 167 ms). Correção: os buffers de
+  `GpuText` usam `huge_alloc` (`MADV_HUGEPAGE`); saída de um pedaço só usa um
+  buffer do tamanho exato. chess 0,5: escrita 17 → 10 ms isolado.
+- **Rodada focada da correção** (GPU estática e dinâmica nos três conjuntos,
+  Borgelt como controle no common e low: 1,02× e 1,00×; 16.310 linhas, todas
+  válidas): saída 1,10–1,19× mais rápida que na rodada consolidada nos três
+  conjuntos, sem nenhuma configuração pior. Instalada no lugar das linhas da
+  GPU da rodada consolidada.
+- **Etapa 3 inteira** (contra a etapa 3.2, que já tinha a escrita da 3.2;
+  `relatorio_fases` seção 14.3 nova com a fração do teto de Amdahl):
+
+  | Conjunto | Total dinâmica | Total estática | Entrada | Saída |
+  | --- | ---: | ---: | ---: | ---: |
+  | common | 1,18× | 1,18× | 1,10–1,17× | 2,30× |
+  | low | 1,08× | 1,03× | 1,13–1,16× | 1,22× |
+  | large | 1,13× | 1,07× | 1,41× | 1,29–1,32× |
+
+  Fração do teto de Amdahl (com a E/S do sequencial) alcançada pela dinâmica:
+  mediana 74 % no common (7 de 24 acima de 100 %: a GPU já lê e escreve mais
+  rápido que o sequencial) e 344 % no low (20 de 24 acima). Com a E/S da
+  própria GPU como teto, mediana 56 % (common) e 43 % (low): o resto do tempo
+  da GPU é núcleo. Pioras restantes: leitura das bases de ~4 MB (T10I4D100K,
+  retail) 1–2 ms mais lenta em várias implementações, inclusive o sequencial,
+  que não mudou: 3–4 threads para ~3 ms de trabalho sofrem com a carga da
+  máquina (o mesmo binário leu retail em 4,4–8,8 ms em execuções seguidas).
+  O OpenMP teve picos de ~10 ms na contagem pelo mesmo motivo (código igual).
+
+## 2026-10-29 — Etapa 4.1: ordenação das transações por radix na construção
+
+- **O que mudou.** A ordenação por rodadas da saída canônica
+  (`refine_sort`) saiu de `mine.cu` para `gpu/segment_sort.cuh`, genérica na
+  chave (`TextKey` na saída, `RankKey` na construção). `RankKey` empacota
+  `64 / bits` ranks por chave de 64 bits (`bits` = menor com
+  `2^bits > n_itens`, cada posição guarda rank + 1, 0 depois do fim); a
+  primeira rodada é um radix sort de todas as transações, e as seguintes só
+  das que ainda empatam. `--build-sort=auto|merge|radix` (`BuildOptions::sort`);
+  `auto` ainda é merge até a medição.
+- **Bug achado na validação:** `--debug` com radix falhava em retail e kosarak
+  (número de nós). Uma transação que é prefixo exato de outra e termina no
+  fim de uma janela empata com ela na janela, sai do conjunto ativo na ordem
+  em que estava e nunca vai para antes da mais longa. A saída canônica não tem
+  o problema porque toda linha termina em `'\n'`; os ranks não têm
+  terminador. Correção: `RankKey` diz que a transação continua enquanto
+  `b + per <= e`; a rodada seguinte dá chave 0 e a põe antes. O contrato ficou
+  escrito em `segment_sort.cuh`. Teste novo na seção 2 (40 itens frequentes,
+  janelas de 10, prefixos de 10 e 20 itens depois das mais longas): sem a
+  correção, as 4 verificações da árvore com radix falham; com ela, 1948
+  verificações, 0 falhas, e `validate_gpu.sh` com merge e radix, estática e
+  dinâmica, em 8 configurações (inclusive retail 0,00003 e kosarak 0,00085).
+- **Hipótese** (antes de medir). O merge sort do Thrust compara caminhos
+  inteiros (O(n log n) comparações de comprimento médio L); o radix faz uma
+  passada de 64 bits por rodada, e a maioria das transações sai do conjunto
+  ativo nas primeiras rodadas. Nas bases grandes e esparsas (muitas
+  transações, L pequeno, poucos ranks por chave) a ordenação deve cair
+  2–4×: T10I4D10M ~70 → ~25 ms, kosarak ×8 ~35 → ~12 ms, webdocs ~25 →
+  ~12 ms; isso é 2–5 % do total da GPU nessas bases. Nas bases pequenas
+  (≤ 16.384 transações, chess e mushroom) o merge num bloco só (um
+  lançamento) deve continuar melhor: o radix lança ~10 kernels por rodada, e
+  com dezenas de µs cada perde para os ~0,3 ms do bloco. Nas densas grandes
+  (accidents, L ~ 34, ~10 ranks por chave) devem ser ~4 rodadas com muitos
+  empates: ganho menor, ~1,5×. Regra esperada para o auto: radix acima de
+  algumas dezenas de milhares de transações.

@@ -126,6 +126,16 @@ void format_range(const ItemsetList& sets, const std::vector<int32_t>& rank_to_i
     }
 }
 
+// Texto formatado de `sets` no host: o próprio `text` ou, se ele está na GPU,
+// uma cópia em `hold`.
+std::pair<const char*, size_t> host_text(const ItemsetList& sets, std::unique_ptr<char[]>& hold) {
+    if (!sets.device_text) return {sets.text.data(), sets.text.size()};
+    const size_t n = sets.device_text->bytes();
+    hold.reset(new char[std::max<size_t>(n, 1)]);
+    sets.device_text->fetch(hold.get());
+    return {hold.get(), n};
+}
+
 }  // namespace
 
 int write_threads() {
@@ -164,11 +174,22 @@ void write_canonical(const std::string& path, const ItemsetList& sets, const std
     if (prof) std::fprintf(stderr, "[escrita] ordenacao %.1f ms\n", tp.ms()), tp.reset();
     FILE* f = std::fopen(path.c_str(), "wb");
     if (!f) throw std::runtime_error("não foi possível escrever " + path);
-    std::vector<char> io(1 << 22);
-    std::setvbuf(f, io.data(), _IOFBF, io.size());
+    // Buffer de E/S sem zerar: um std::vector de 4 MB zerado (e as faltas de
+    // página) custava ~1,5 ms por execução, visível nas saídas pequenas.
+    std::unique_ptr<char[]> io(new char[size_t(1) << 22]);
+    std::setvbuf(f, io.get(), _IOFBF, size_t(1) << 22);
+    if (sets.device_text && lines.empty()) {
+        // Saída canônica da GPU sem nada do host: grava direto da GPU.
+        sets.device_text->write(f);
+        if (std::fclose(f) != 0) throw std::runtime_error("erro ao escrever " + path);
+        if (prof) std::fprintf(stderr, "[escrita] gravacao (da GPU) %.1f ms\n", tp.ms());
+        return;
+    }
     // Intercala com o texto já ordenado (vazio, a não ser na saída canônica da GPU).
-    const char* t = sets.text.data();
-    const char* t_end = t + sets.text.size();
+    std::unique_ptr<char[]> hold;
+    const auto [t0, tn] = host_text(sets, hold);
+    const char* t = t0;
+    const char* t_end = t0 + tn;
     for (const LineKey& l : lines) {
         const char* e = std::strchr(l.p, '\n');
         while (t < t_end && line_less(t, l.p)) {
@@ -204,7 +225,8 @@ void write_any(const std::string& path, const ItemsetList& sets, const std::vect
         for (int t = 0; t < k; ++t) std::fwrite(bufs[t].data(), 1, bufs[t].size(), f);
     }
     if (prof) std::fprintf(stderr, "[escrita] csr: formatacao + gravacao %.1f ms\n", tp.ms()), tp.reset();
-    if (!sets.text.empty()) std::fwrite(sets.text.data(), 1, sets.text.size(), f);
+    if (sets.device_text) sets.device_text->write(f);
+    else if (!sets.text.empty()) std::fwrite(sets.text.data(), 1, sets.text.size(), f);
     if (std::fclose(f) != 0) throw std::runtime_error("erro ao escrever " + path);
     if (prof) std::fprintf(stderr, "[escrita] texto pronto: gravacao %.1f ms\n", tp.ms());
 }
@@ -218,7 +240,9 @@ std::vector<std::string> to_canonical_lines_all(const ItemsetList& sets, const s
     if (sets.n_text) {
         ItemsetList t;
         ItemsetTextParser parser;
-        parser.feed(sets.text.data(), sets.text.size(), [&](const int32_t* it, int n, int32_t sup) { t.add(it, n, sup); });
+        std::unique_ptr<char[]> hold;
+        const auto [p, n] = host_text(sets, hold);
+        parser.feed(p, n, [&](const int32_t* it, int len, int32_t sup) { t.add(it, len, sup); });
         parser.finish();
         if (t.size() != sets.n_text) throw std::runtime_error("texto da saída com número de linhas errado");
         std::vector<std::string> more = to_canonical_lines(t, {});

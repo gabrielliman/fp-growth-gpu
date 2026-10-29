@@ -80,6 +80,22 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
         expect(csr_equal(gpu::download(pre.db), s.pre), label + ": CSR pre-processado");
         if (k == gpu::CountKernel::V1) continue;
 
+        // Etapa 4.1: a mesma árvore com as duas ordenações das transações.
+        for (auto how : {gpu::BuildSort::Merge, gpu::BuildSort::Radix}) {
+            gpu::DeviceCsr copy;
+            copy.items = pre.db.items;
+            copy.offsets = pre.db.offsets;
+            gpu::BuildOptions o;
+            o.sort = how;
+            o.cross_check = true;
+            gpu::BuildStats st2;
+            gpu::DeviceTree t2 = gpu::build_tree(copy, {}, pre.n_frequent, o, times, &st2);
+            std::vector<int32_t> it2, c2, p2;
+            gpu::download_tree(t2, it2, c2, p2);
+            const std::string tag = how == gpu::BuildSort::Merge ? " (merge)" : " (radix)";
+            expect(dump_linear_tree(it2, c2, p2) == s.tree, label + ": FP-tree" + tag);
+            expect(st2.counts_match, label + ": contadores 3.6 == 3.7" + tag);
+        }
         gpu::BuildOptions opt;
         opt.cross_check = true;
         gpu::BuildStats st;
@@ -299,6 +315,27 @@ int main(int argc, char** argv) {
         {"com vazias", {{}, {1, 2}, {}, {1}, {2}, {}}},
         {"irmaos na raiz", {{1, 9}, {2, 9}, {3, 9}, {4, 9}, {5, 9}}},
     };
+    {
+        // Radix da construção (etapa 4.1): 40 itens frequentes dão janelas de
+        // 10 ranks; uma transação que é prefixo exato (10 ou 20 ranks) de uma
+        // mais longa e vem depois dela na entrada precisa ir para antes dela.
+        // Os itens 12..40 só aparecem sozinhos (mineração pequena); a base com
+        // prefixo de 20 itens só confere a árvore (2^21 itemsets).
+        auto range = [](int32_t a, int32_t b) {
+            std::vector<int32_t> v;
+            for (int32_t x = a; x <= b; ++x) v.push_back(x);
+            return v;
+        };
+        for (int32_t len : {10, 20}) {
+            std::vector<std::vector<int32_t>> txs = {range(1, len + 1), range(1, len), range(1, len + 1),
+                                                     range(1, len)};
+            for (int32_t x = len + 2; x <= 40; ++x) txs.insert(txs.end(), 2, {x});
+            Csr db = make_csr(txs);
+            for (int32_t minsup : {1, 2})
+                check_gpu("prefixo de " + std::to_string(len) + " minsup=" + std::to_string(minsup), db, minsup,
+                          with_mining && len == 10);
+        }
+    }
     for (auto& [name, txs] : edge_cases) {
         Csr db = make_csr(txs);
         for (int32_t minsup : {1, 2})
@@ -444,6 +481,15 @@ int main(int argc, char** argv) {
                                got.first.offsets == want.first.offsets,
                            path + " threads=" + std::to_string(threads) + " pedaco=" + std::to_string(chunk) +
                                (want.second.empty() ? "" : " (erro: " + want.second + ")"));
+                    // Etapa 3.3: leitura direto para a GPU, partes montadas na GPU.
+                    auto dev = read_or_error([&] {
+                        StageTimes st("test", "leitura", 0);
+                        return gpu::download(gpu::read_upload(path, st, threads, chunk));
+                    });
+                    expect(dev.second == want.second && dev.first.items == want.first.items &&
+                               dev.first.offsets == want.first.offsets,
+                           path + " read_upload threads=" + std::to_string(threads) + " pedaco=" +
+                               std::to_string(chunk));
                 }
             }
         }

@@ -4,6 +4,7 @@
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
 //              [--block-stats blocos.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
 //              [--split-min N] [--no-output] [--out-order canonical|any]
+//              [--build-sort auto|merge|radix]
 // --no-output: só mineração; nenhum itemset é escrito nem copiado para o host, e
 // o resumo da saída (contagem, soma dos suportes, hash; summary.hpp) vai para o stderr.
 // --out-order any: saída na ordem da mineração, formatada na GPU (output.hpp).
@@ -71,15 +72,28 @@ int main(int argc, char** argv) try {
     gpu::MemTracker::init();
 
     CpuTimer total, t;
-    Csr db = read_fimi(path);
-    const int32_t minsup_abs = minsup_count(minsup, db.n_transactions());
-    int32_t max_id = -1;
-    for (int32_t x : db.items) max_id = std::max(max_id, x);
     StageTimes times(impl, name, minsup);
-    times.add("leitura", t.ms());
+    // Sem --debug, a base vai direto do arquivo para a GPU (read_upload: cada
+    // parte da leitura paralela é copiada assim que é interpretada, sem juntar
+    // no host). Com --debug, a base fica também no host, para comparar com o
+    // sequencial.
+    Csr db;
+    gpu::DeviceCsr d_db;
+    if (debug) {
+        db = read_fimi(path);
+        times.add("leitura", t.ms());
+        d_db = gpu::upload(db, times);
+    } else {
+        d_db = gpu::read_upload(path, times);
+    }
     times.add("inicializacao_gpu", init_ms);
-
-    gpu::DeviceCsr d_db = gpu::upload(db, times);
+    const int32_t minsup_abs = minsup_count(minsup, d_db.n());
+    // Maior id (tamanho do histograma): redução na GPU, contada na contagem.
+    // Antes era um laço numa thread sobre todos os itens, dentro da leitura
+    // (~66 ms no webdocs).
+    gpu::GpuTimer t_max;
+    const int32_t max_id = gpu::max_item(d_db);
+    times.add("contagem", t_max.ms());
     if (args.has("count-bench")) {
         count_bench(d_db, max_id, static_cast<int>(args.get_long("count-bench", 20)), name);
         return 0;
@@ -102,6 +116,10 @@ int main(int argc, char** argv) try {
     // Fase 3: construção da FP-tree.
     gpu::BuildOptions bopt;
     bopt.cross_check = debug;
+    const std::string bsort = args.get("build-sort", "auto");
+    if (bsort != "auto" && bsort != "merge" && bsort != "radix")
+        throw std::runtime_error("--build-sort deve ser auto, merge ou radix");
+    bopt.sort = bsort == "merge" ? gpu::BuildSort::Merge : bsort == "radix" ? gpu::BuildSort::Radix : gpu::BuildSort::Auto;
     gpu::BuildStats bstats;
     gpu::DeviceTree tree = gpu::build_tree(pre.db, {}, pre.n_frequent, bopt, times, &bstats);
 

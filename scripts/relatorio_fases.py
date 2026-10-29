@@ -134,6 +134,11 @@ def main(out_path):
                                       + M("gpu_dynamic", d, s, "transferencia_d2h")) for d, s in configs]
     tot_sp = [M("seq", d, s, "total") / M("gpu_dynamic", d, s, "total") for d, s in configs]
     amdahl = [M("seq", d, s, "total") / (M("seq", d, s, "leitura") + M("seq", d, s, "escrita")) for d, s in configs]
+    # Teto com a E/S da própria GPU (leitura paralela direto para a GPU, H2D, D2H com a formatação e a ordenação
+    # da saída, escrita): o que sobra se o núcleo levasse tempo zero.
+    gpu_io = [sum(np.nan_to_num(M("gpu_dynamic", d, s, st))
+                  for st in ["leitura", "transferencia_h2d", "transferencia_d2h", "escrita"]) for d, s in configs]
+    amdahl_gpu = [M("seq", d, s, "total") / io for (d, s), io in zip(configs, gpu_io)]
     sums = {i: (sum(core(i, d, s) for d, s in configs) / 1000, sum(M(i, d, s, "total") for d, s in configs) / 1000)
             for i in ["seq", "gpu_static", "gpu_dynamic"]}
     hid = {i: [hidden(i, d, s) for d, s in configs] for i in ["gpu_static", "gpu_dynamic"]}
@@ -926,8 +931,10 @@ def main(out_path):
 
     # ------------------------------------------------- 14. comparação final
     w("## 14. Comparação final: tudo junto\n")
-    w("**Versão final:** leitura (CPU) → H2D → contagem v2 → pré-processamento por primitivas → construção por "
-      "ordenação + LCP + sparse table → mineração dinâmica (`grain` 64) → D2H → escrita (CPU).\n")
+    w("**Versão final:** leitura paralela na CPU, cada parte copiada para a GPU pela thread que a interpretou → "
+      "montagem da base na GPU (H2D) → contagem v2 → pré-processamento por primitivas → construção por "
+      "ordenação + LCP + sparse table → mineração dinâmica (`grain` 64) → texto da saída formatado e ordenado na "
+      "GPU (D2H) → cópia em pedaços sobreposta à gravação (escrita).\n")
     w("### 14.1 Speedup de cada fase e total, por configuração\n")
     w("Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pré-processamento + "
       "construção + mineração. \"Amdahl\" é o teto do speedup ponta a ponta se o núcleo levasse tempo zero: "
@@ -951,6 +958,22 @@ def main(out_path):
         w(f"| {label} | {sp(a)} | {sp(b)} | {sp(c)} | {sp(g)} |")
     a, b, c, g = rng(amdahl)
     w(f"| Teto de Amdahl (núcleo = 0) | {sp(a)} | {sp(b)} | {sp(c)} | — |\n")
+    w("### 14.3 Fração do teto de Amdahl alcançada\n")
+    w("Teto com a E/S do sequencial: `T_seq / (T_leitura + T_escrita)` do sequencial (o da tabela 14.1). Como a "
+      "GPU agora lê e escreve mais rápido que o sequencial (leitura paralela, texto da saída gerado na GPU), esse "
+      "teto pode ser ultrapassado. Teto com a E/S da GPU: `T_seq / (leitura + H2D + D2H + escrita da GPU)`, o "
+      "speedup que a GPU teria se o núcleo levasse tempo zero; a fração mostra quanto do tempo da GPU já é E/S.\n")
+    w("| Dataset | minsup | **Total** | Teto (E/S seq.) | Fração | Teto (E/S GPU) | Fração |")
+    w("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
+    for k, (d, s) in enumerate(configs):
+        w(f"| {d} | {sup(s)} | **{sp(tot_sp[k])}** | {sp(amdahl[k])} | {pct(100 * tot_sp[k] / amdahl[k])} | "
+          f"{sp(amdahl_gpu[k])} | {pct(100 * tot_sp[k] / amdahl_gpu[k])} |")
+    fr_seq = [100 * t / a for t, a in zip(tot_sp, amdahl)]
+    fr_gpu = [100 * t / a for t, a in zip(tot_sp, amdahl_gpu)]
+    w(f"\nFração do teto com a E/S do sequencial: mediana {pct(float(np.median(fr_seq)))} "
+      f"(mín. {pct(min(fr_seq))}, máx. {pct(max(fr_seq))}; {sum(f > 100 for f in fr_seq)} de {len(configs)} acima "
+      f"de 100 %). Com a E/S da GPU: mediana {pct(float(np.median(fr_gpu)))} (mín. {pct(min(fr_gpu))}, máx. "
+      f"{pct(max(fr_gpu))}).\n")
     w(f"Soma das {len(configs)} configurações:\n")
     w("| Versão | Núcleo (s) | Total (s) |")
     w("| --- | ---: | ---: |")
@@ -961,7 +984,7 @@ def main(out_path):
     nz = sum(hid["gpu_dynamic"]) / 1000
     w(f"Do total somado da GPU dinâmica, {num(nz, 2)} s ({pct(100 * nz / sums['gpu_dynamic'][1])}) ficam fora "
       "das etapas medidas.\n")
-    w("### 14.3 Onde o tempo está na versão final (suporte intermediário)\n")
+    w("### 14.4 Onde o tempo está na versão final (suporte intermediário)\n")
     w("| Dataset | Leitura | H2D | Núcleo (GPU) | D2H | Escrita | Fora das etapas | Total |")
     w("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for d in DATASETS:
