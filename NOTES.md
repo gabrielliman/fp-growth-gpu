@@ -784,3 +784,69 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   (antes em `results/pre_read/low_support/`, comparação em
   `results/comparacao_leitura/low_*.md`); `relatorio_fases_suporte_reduzido.md`
   regenerado.
+
+## 2026-10-29 — Etapa 3.2, passos 1 e 2: ordem canônica na GPU e escrita paralela no host
+
+- **Passo 1 (GPU).** Na saída canônica (`--out`, que passa `rank_to_id`), cada
+  passada de escrita formata as linhas canônicas na GPU (ids em ordem
+  crescente; mesmo tamanho de linha da saída em qualquer ordem) e guarda o
+  pedaço na GPU. No fim da mineração, depois de liberar as arenas,
+  `canonical_finish` junta os pedaços e ordena todas as linhas pela ordem de
+  bytes: radix sort pelos 16 primeiros bytes e, para as linhas que ainda
+  empatam com uma vizinha, rodadas com os 16 bytes seguintes, ordenando por
+  (grupo de empate, chave); cada grupo ocupa posições contíguas, então o
+  resultado volta às mesmas posições. Depois, junta as linhas em ordem e copia
+  o texto pronto; o host só grava (intercalando com itemsets emitidos no host
+  pelo `split_min`, se houver). Substitui a chave de 16 bytes + radix sort de
+  antes, que só deixava a saída "quase em ordem" e ainda exigia a ordenação no
+  host. Subetapa nova `transferencia_d2h_ordenacao` (dentro de
+  `transferencia_d2h`). Sem `rank_to_id` (testes, ou sem `--out`), a saída
+  continua em ranks e sem ordem.
+- **Passo 2 (host, vale para sequencial, OpenMP, Apriori e Eclat).**
+  `write_canonical` formata em T faixas (uma thread cada; `FPG_WRITE_THREADS`,
+  padrão 24, no máximo uma por 16 k itemsets), ordena cada faixa e funde as
+  faixas duas a duas em paralelo; `write_any` formata em paralelo em blocos de
+  256 k itemsets por thread e grava em ordem.
+- **Testes:** saída idêntica com 1, 2, 7 e 24 threads (`cmp`) em 5 bases;
+  GPU canônica idêntica ao sequencial em 24 combinações (estática, dinâmica,
+  arena de 32 KB com até 4.206 estouros, `split_min`); mushroom 0,01
+  (90 M linhas, 3,2 GB, pico de 7 GB na GPU), webdocs 0,1 e T40I10D1M 0,0025
+  ordenados (`LC_ALL=C sort -c`) e com o mesmo resumo do sequencial; suíte com
+  1462 verificações (seção 9: canônica na GPU com e sem `split_min`, escrita
+  paralela com 1, 3, 7 e 24 threads em 300 k itemsets).
+- **Hipótese (antes de medir; tempos à mão indicativos, GPU x4 e CPU).** GPU,
+  mushroom 0,05: escrita 771 ms → ~20 ms, mais ~28 ms de ordenação na GPU; a
+  GPU canônica deve ficar perto da saída em qualquer ordem (diferença = a
+  ordenação na GPU, ~0,8 s em mushroom 0,01 contra ~29 s de antes). Host, com
+  24 threads: escrita 2,5–3× mais rápida (mushroom 0,05 1.037 → 389 ms, chess
+  0,5 346 → 133 ms, kosarak 0,001 272 → 98 ms); a formatação escala pouco
+  (260 → 146 ms com 24 threads), provavelmente pelas faltas de página dos
+  buffers.
+- **Resultado (rodadas canônicas novas dos três conjuntos, todas as
+  implementações; 2.415 execuções, todas válidas por sha256 contra o
+  sequencial; antes em `results/pre_write/`, comparação em
+  `results/comparacao_escrita/`, `reports/relatorio_escrita_canonica.md`).**
+  Custo da saída (escrita + D2H), soma: GPU dinâmica 62,0 → 2,5 s no low
+  (13×, média geométrica), 13,9 → 0,85 s no large (5,9×), 1,54 → 0,15 s no
+  common (2,0×). Total da GPU dinâmica 5,0× no low (65,4 → 5,9 s), 1,7× no
+  large, 1,5× no common. Host (24 threads): escrita 2,1× no low (sequencial
+  73,9 → 30,5 s; OpenMP 73,3 → 29,9 s), 1,6–1,7× no large; nas saídas grandes
+  do common, 2,4–2,7× (mushroom 0,05 994 → 387 ms), dentro da hipótese.
+  Borgelt 1,00–1,01× (controle).
+- **Hipótese conferida.** A GPU canônica ficou perto da saída em qualquer
+  ordem: mushroom 0,01 1,30 s contra 1,20 s (a ordenação + cópia final leva
+  521 ms; ~29 s antes). Contra o Borgelt (ponta a ponta), a GPU perde em 2 de
+  24 configurações do low (antes 13): chess 0,4 (201 contra 186 ms) e 0,35
+  (453 contra 413 ms), em que a diferença é a própria ordenação canônica, que
+  o Borgelt não faz (em qualquer ordem a GPU empata); no common, 6 de 24 (as
+  pequenas de chess e mushroom, custo fixo); no large, nenhuma.
+- **Custos fixos novos nas saídas pequenas** (aparecem como "pior" por
+  configuração, somam pouco): a ordenação na GPU acrescenta 0,2–0,8 ms à D2H
+  (rodadas de kernels e alocações; para saídas pequenas, valeria ordenar no
+  host), e a escrita em várias threads custa 0,1–0,5 ms a mais no host
+  (criação das threads; sequencial 0,90–0,96× nas saídas minúsculas).
+- **Achado: piso de ~1,7 ms na escrita canônica**, mesmo com texto minúsculo
+  (chess 0,8: 1,72 ms, contra 0,21 ms em qualquer ordem): o buffer de E/S de
+  4 MB de `write_canonical` é um `std::vector<char>`, que zera os 4 MB (e
+  paga as faltas de página) a cada chamada. Corrigir junto com a etapa 3.3,
+  para medir na mesma rodada.

@@ -206,8 +206,10 @@ std::vector<std::string> canonical_of_file(const std::string& path) {
     return to_canonical_lines(sets, {});
 }
 
-// Etapa 3.2, passo 0: a saída em qualquer ordem (sequencial e GPU, com o texto
-// formatado na GPU) tem as mesmas linhas que a canônica.
+// Etapa 3.2: a saída em qualquer ordem (passo 0; sequencial e GPU, com o texto
+// formatado na GPU) tem as mesmas linhas que a canônica, e a saída canônica
+// ordenada na GPU (passo 1) é a canônica, byte a byte, também intercalada com
+// itemsets emitidos no host (split_min).
 void check_any_order(const std::string& label, const Csr& db, int32_t minsup) {
     SeqResult s = run_seq(db, minsup);
     const std::string path = std::string(TESTS_TMP_DIR) + "/qualquer_ordem.txt";
@@ -225,21 +227,29 @@ void check_any_order(const std::string& label, const Csr& db, int32_t minsup) {
     for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
         for (size_t arena : {size_t(0), size_t(32) << 10}) {  // 32 KB força estouros (projeção)
             for (int64_t split : {int64_t(0), int64_t(1)}) {  // split_min 1: raízes emitidas no host (CSR)
+              for (bool any : {true, false}) {
                 if (split && mode == gpu::MineMode::Static) continue;
                 gpu::MineOptions mo;
                 mo.mode = mode;
-                mo.out_text = true;
+                mo.out_text = any;
                 mo.rank_to_id = pre.rank_to_id;
                 mo.arena_bytes = arena;
                 mo.split_min = split;
                 gpu::MineStats ms;
                 ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
-                const std::string tag = label + (mode == gpu::MineMode::Static ? ": qualquer ordem static" :
-                                                                                ": qualquer ordem dynamic") +
+                const std::string tag = label + (any ? ": qualquer ordem" : ": canonica na GPU") +
+                                        (mode == gpu::MineMode::Static ? " static" : " dynamic") +
                                         (arena ? " (arena 32 KB)" : "") + (split ? " (split_min 1)" : "");
                 expect(sets.n_all() == s.sets.size() && to_canonical_lines_all(sets, pre.rank_to_id) == s.sets, tag);
-                write_any(path, sets, pre.rank_to_id);
-                expect(canonical_of_file(path) == s.sets, tag + " (arquivo)");
+                if (any) {
+                    write_any(path, sets, pre.rank_to_id);
+                    expect(canonical_of_file(path) == s.sets, tag + " (arquivo)");
+                } else {
+                    expect(sets.text_sorted || s.sets.empty(), tag + " (texto ordenado)");
+                    write_canonical(path, sets, pre.rank_to_id);
+                    expect(read_lines(path) == s.sets, tag + " (arquivo identico)");
+                }
+              }
             }
         }
     }
@@ -493,6 +503,28 @@ int main(int argc, char** argv) {
             }
             expect(err, "leitor: erro em \"" + bad + "\"");
         }
+    }
+    {
+        // Escrita paralela no host (passo 2): mesma saída com qualquer número de
+        // threads; 300 k itemsets aleatórios (com repetições) para várias faixas.
+        ItemsetList big;
+        std::vector<int32_t> r2i(5000), it;
+        for (int32_t k = 0; k < 5000; ++k) r2i[k] = int32_t(rng() % 100000);
+        for (int s = 0; s < 300000; ++s) {
+            it.resize(1 + rng() % 12);
+            for (auto& x : it) x = int32_t(rng() % 5000);
+            big.add(it.data(), int(it.size()), 1 + int32_t(rng() % 1000));
+        }
+        std::vector<std::string> want = to_canonical_lines(big, r2i);
+        const std::string path = std::string(TESTS_TMP_DIR) + "/escrita_paralela.txt";
+        for (const char* th : {"1", "3", "7", "24"}) {
+            setenv("FPG_WRITE_THREADS", th, 1);
+            write_canonical(path, big, r2i);
+            expect(read_lines(path) == want, std::string("write_canonical com ") + th + " threads");
+            write_any(path, big, r2i);
+            expect(canonical_of_file(path) == want, std::string("write_any com ") + th + " threads");
+        }
+        unsetenv("FPG_WRITE_THREADS");
     }
     if (with_mining) {
         for (Hand h : {Hand{"han", 0.6}, Hand{"small", 0.4}, Hand{"edges", 0.25}, Hand{"identical", 0.5},

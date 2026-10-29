@@ -158,8 +158,9 @@ suporte mínimo como **fração**; a contagem absoluta é `ceil(minsup · n)`.
   etapas são `leitura`, `transferencia_h2d`, `contagem`, `preprocessamento`,
   `construcao` (e subetapas `construcao_sort`, `_lcp`, `_scan`, `_nos`,
   `_sparse`, `_pais`, `_contadores`, `_cabecalho`), `mineracao` (e
-  `mineracao_preparacao`, `_passada1`, `_passada2`), `transferencia_d2h` (com
-  `--out-order any` na GPU, a subetapa `transferencia_d2h_formatacao`),
+  `mineracao_preparacao`, `_passada1`, `_passada2`), `transferencia_d2h` (na GPU com
+  `--out`, as subetapas `transferencia_d2h_formatacao` e, na saída canônica,
+  `transferencia_d2h_ordenacao`),
   `escrita` e `total`.
 - `inicializacao_gpu` (só nos binários de GPU): criação do contexto, carregamento
   dos kernels e do memory pool. É medida à parte e **não entra no `total`**. Os
@@ -296,12 +297,24 @@ por cima de um arquivo existente custa ~1 s a mais no fechamento (ext4 força a
 escrita dos dados de um arquivo truncado e regravado). O `bench.py` já apaga a
 saída depois de cada execução.
 
+### 4.9 Escrita: ordem canônica na GPU e formatação paralela no host
+
+Na GPU com `--out`, a saída canônica é formatada **e ordenada na GPU** (radix
+sort das linhas por rodadas de 16 bytes) e o host só grava o texto pronto. Nas
+implementações de CPU (sequencial, OpenMP, Apriori e Eclat), a escrita formata
+e ordena em paralelo (etapa 3.2, passos 1 e 2). A saída é a mesma, byte a byte.
+
+| Variável | Efeito |
+| --- | --- |
+| `FPG_WRITE_THREADS=N` | threads da escrita no host (padrão: todas as da máquina, 24) |
+| `FPG_WRITE_PROFILE=1` | imprime no stderr o tempo de formatação, ordenação e gravação |
+
 ## 5. Testes e validação
 
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 1166 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem
+./build/tests                 # 1462 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```

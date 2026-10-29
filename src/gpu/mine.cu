@@ -23,12 +23,16 @@
 #include <cub/device/device_radix_sort.cuh>
 #include <cub/device/device_segmented_reduce.cuh>
 #include <thrust/copy.h>
+#include <thrust/count.h>
+#include <thrust/iterator/permutation_iterator.h>
 #include <thrust/execution_policy.h>
 #include <thrust/fill.h>
 #include <thrust/functional.h>
 #include <thrust/gather.h>
 #include <thrust/reduce.h>
 #include <thrust/scan.h>
+#include <thrust/scatter.h>
+#include <thrust/sequence.h>
 #include <thrust/transform.h>
 
 #include "gpu/gpu.cuh"
@@ -787,59 +791,6 @@ __global__ void gather_sets_kernel(const int32_t* out_items, const int64_t* star
     }
 }
 
-// Chave de ordenação de cada itemset: os 16 primeiros bytes da sua linha
-// canônica ("id1 id2 ... (suporte)\n", ids originais em ordem crescente), como
-// dois inteiros big-endian (bytes 0–7 e 8–15), com zeros depois do '\n'. Os
-// bytes 0–7 são a mesma chave usada por write_canonical; os 8 seguintes
-// desempatam a maioria das linhas com o mesmo começo. Os ids são gerados em
-// ordem por seleção do menor ainda não usado, só até completar 16 bytes.
-constexpr int kKeyBytes = 16;
-
-__device__ __forceinline__ int put_uint(char* c, int n, uint32_t x) {
-    char t[10];
-    int k = 0;
-    do {
-        t[k++] = char('0' + x % 10);
-        x /= 10;
-    } while (x);
-    while (k && n < kKeyBytes) c[n++] = t[--k];
-    return n;
-}
-
-__global__ void line_key_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
-                                const int32_t* sup, const int32_t* rank_to_id, int64_t ns, uint64_t* key_hi,
-                                uint64_t* key_lo, int32_t* idx) {
-    for (int64_t s = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; s < ns; s += int64_t(gridDim.x) * blockDim.x) {
-        const int32_t* it = out_items + start[s];
-        const int32_t l = len[s];
-        char c[kKeyBytes];
-        for (int b = 0; b < kKeyBytes; ++b) c[b] = 0;
-        int n = 0;
-        int64_t last = -1;
-        for (int32_t k = 0; k < l && n < kKeyBytes; ++k) {
-            int64_t best = INT64_MAX;
-            for (int32_t j = 0; j < l; ++j) {
-                int64_t v = rank_to_id[it[j]];
-                if (v > last && v < best) best = v;
-            }
-            if (k && n < kKeyBytes) c[n++] = ' ';
-            n = put_uint(c, n, uint32_t(best));
-            last = best;
-        }
-        if (n < kKeyBytes) c[n++] = ' ';
-        if (n < kKeyBytes) c[n++] = '(';
-        n = put_uint(c, n, uint32_t(sup[s]));
-        if (n < kKeyBytes) c[n++] = ')';
-        if (n < kKeyBytes) c[n++] = '\n';
-        uint64_t hi = 0, lo = 0;
-        for (int b = 0; b < 8; ++b) hi = (hi << 8) | uint8_t(c[b]);
-        for (int b = 8; b < 16; ++b) lo = (lo << 8) | uint8_t(c[b]);
-        key_hi[s] = hi;
-        key_lo[s] = lo;
-        idx[s] = int32_t(s);
-    }
-}
-
 // Saída em qualquer ordem: tamanho em bytes da linha de cada itemset,
 // "id1 id2 ... (suporte)\n", com os itens na ordem em que estão.
 __device__ __forceinline__ int32_t n_digits(uint32_t x) {
@@ -881,6 +832,85 @@ __global__ void text_write_kernel(const int32_t* out_items, const int64_t* start
         *p = '\n';
     }
 }
+
+// Saída canônica (etapa 3.2, passo 1): a mesma linha, com os ids em ordem
+// crescente (seleção do menor ainda não usado; os itemsets são curtos). O
+// tamanho é o mesmo de text_len_kernel, que não depende da ordem dos itens.
+__global__ void canon_write_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
+                                   const int32_t* sup, const int32_t* rank_to_id, int64_t ns, const int64_t* toff,
+                                   char* text) {
+    for (int64_t s = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; s < ns; s += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t* it = out_items + start[s];
+        const int32_t l = len[s];
+        char* p = text + toff[s];
+        int64_t last = -1;
+        for (int32_t k = 0; k < l; ++k) {
+            int64_t best = INT64_MAX;
+            for (int32_t j = 0; j < l; ++j) {
+                const int64_t v = rank_to_id[it[j]];
+                if (v > last && v < best) best = v;
+            }
+            p = write_uint(p, uint32_t(best));
+            *p++ = ' ';
+            last = best;
+        }
+        *p++ = '(';
+        p = write_uint(p, uint32_t(sup[s]));
+        *p++ = ')';
+        *p = '\n';
+    }
+}
+
+// Ordenação das linhas canônicas na GPU, por rodadas de 16 bytes. Rodada r: a
+// chave do elemento j do conjunto ativo é formada pelos bytes [16r, 16r + 16)
+// da linha idx[pos[j]], como dois inteiros big-endian, com zeros depois do
+// fim da linha. Como '\n' é menor que qualquer outro byte de uma linha, a ordem
+// das chaves é a ordem de bytes das linhas (a de `LC_ALL=C sort`).
+__global__ void chunk_key_kernel(const char* text, const int64_t* off, const int32_t* idx, const int32_t* pos,
+                                 int64_t m, int64_t byte0, uint64_t* hi, uint64_t* lo) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t line = idx[pos[j]];
+        const int64_t b = off[line] + byte0, e = off[line + 1];
+        uint64_t h = 0, l = 0;
+        for (int k = 0; k < 8; ++k) h = (h << 8) | (b + k < e ? uint8_t(text[b + k]) : 0);
+        for (int k = 8; k < 16; ++k) l = (l << 8) | (b + k < e ? uint8_t(text[b + k]) : 0);
+        hi[j] = h;
+        lo[j] = l;
+    }
+}
+
+// Depois de ordenar o conjunto ativo por (grupo, hi, lo): tie[j] = 1 se o
+// elemento empata com um vizinho (continua ativo na próxima rodada), e
+// head[j] = pos[j] se ele começa um grupo novo (-1 senão; um scan de máximo
+// propaga o id do grupo, que é a posição do seu primeiro elemento).
+__global__ void tie_kernel(const uint32_t* grp, const uint64_t* hi, const uint64_t* lo, const int32_t* pos,
+                           int64_t m, uint8_t* tie, int32_t* head) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
+        const bool prev = j > 0 && grp[j] == grp[j - 1] && hi[j] == hi[j - 1] && lo[j] == lo[j - 1];
+        const bool next = j + 1 < m && grp[j] == grp[j + 1] && hi[j] == hi[j + 1] && lo[j] == lo[j + 1];
+        tie[j] = prev || next;
+        head[j] = prev ? -1 : pos[j];
+    }
+}
+
+// Copia a linha idx[i] para dst[noff[i] ..]. Uma thread por linha.
+__global__ void gather_lines_kernel(const char* text, const int64_t* off, const int32_t* idx, int64_t n,
+                                    const int64_t* noff, char* dst) {
+    for (int64_t i = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; i < n; i += int64_t(gridDim.x) * blockDim.x) {
+        const int64_t b = off[idx[i]], e = off[idx[i] + 1];
+        char* d = dst + noff[i];
+        for (int64_t k = b; k < e; ++k) d[k - b] = text[k];
+    }
+}
+
+struct LineLen {
+    const int64_t* off;
+    __device__ int64_t operator()(int32_t line) const { return off[line + 1] - off[line]; }
+};
+
+struct NonZero8 {
+    __device__ bool operator()(uint8_t x) const { return x != 0; }
+};
 
 struct ToInt64 {
     __device__ int64_t operator()(int32_t x) const { return int64_t(x); }
@@ -968,6 +998,122 @@ T* grow(dvec<T>& v, size_t n) {
         v.resize(n);
     }
     return raw(v);
+}
+
+// Saída canônica acumulada na GPU: um pedaço por passada de escrita, com o
+// texto das linhas e os inícios das linhas (n + 1, a partir de 0).
+struct CanonChunks {
+    std::vector<dvec<char>> text;
+    std::vector<dvec<int64_t>> off;
+};
+
+// Radix sort estável de (chave, valor) do CUB, com memória temporária do pool.
+template <typename K>
+void sort_pairs(dvec<K>& keys, dvec<K>& keys_tmp, dvec<int32_t>& vals, dvec<int32_t>& vals_out, int64_t m) {
+    size_t tb = 0;
+    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(nullptr, tb, raw(keys), raw(keys_tmp), raw(vals), raw(vals_out),
+                                               int(m)));
+    dvec<char> tmp(tb);
+    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(raw(tmp), tb, raw(keys), raw(keys_tmp), raw(vals), raw(vals_out),
+                                               int(m)));
+}
+
+// Junta os pedaços, ordena todas as linhas pela ordem de bytes e copia o texto
+// ordenado para out.text. Rodada 0: radix sort de todas as linhas pelos 16
+// primeiros bytes. Rodadas seguintes: só as linhas que ainda empatam com uma
+// vizinha, ordenadas por (grupo de empate, próximos 16 bytes); cada grupo ocupa
+// posições contíguas, então a ordem dentro do conjunto ativo volta para as
+// mesmas posições. Termina quando não sobra empate (linhas distintas sempre
+// diferem antes do fim).
+void canonical_finish(CanonChunks& ch, ItemsetList& out) {
+    int64_t n = 0, bytes = 0;
+    for (size_t c = 0; c < ch.text.size(); ++c) {
+        n += int64_t(ch.off[c].size()) - 1;
+        bytes += int64_t(ch.text[c].size());
+    }
+    if (n == 0) return;
+    if (n >= INT32_MAX) throw std::runtime_error("saída canônica com linhas demais para ordenar na GPU");
+    dvec<char> text(bytes);
+    dvec<int64_t> off(n + 1);
+    int64_t ln = 0, bt = 0;
+    for (size_t c = 0; c < ch.text.size(); ++c) {
+        const int64_t cn = int64_t(ch.off[c].size()) - 1;
+        thrust::copy(exec(), ch.text[c].begin(), ch.text[c].end(), text.begin() + bt);
+        thrust::transform(exec(), ch.off[c].begin(), ch.off[c].end() - 1, off.begin() + ln,
+                          thrust::placeholders::_1 + bt);
+        ln += cn;
+        bt += int64_t(ch.text[c].size());
+        ch.text[c].clear();
+        ch.text[c].shrink_to_fit();
+        ch.off[c].clear();
+        ch.off[c].shrink_to_fit();
+    }
+    off[n] = bytes;
+
+    dvec<int32_t> idx(n), pos(n);
+    thrust::sequence(exec(), idx.begin(), idx.end());
+    thrust::sequence(exec(), pos.begin(), pos.end());
+    dvec<uint32_t> grp(n, 0);
+    int64_t m = n;
+    const int64_t max_rounds = bytes / 16 + 2;
+    for (int64_t r = 0; m > 0; ++r) {
+        if (r > max_rounds) throw std::logic_error("canonical_finish: linhas repetidas na saída");
+        const int grid = int(std::max<int64_t>(1, std::min<int64_t>((m + 255) / 256, int64_t(1) << 16)));
+        dvec<uint64_t> hi(m), lo(m), k64(m);
+        chunk_key_kernel<<<grid, 256>>>(raw(text), raw(off), raw(idx), raw(pos), m, 16 * r, raw(hi), raw(lo));
+        CUDA_CHECK_KERNEL();
+        // LSD: lo, depois hi, depois o grupo (radix sort estável).
+        dvec<int32_t> v(m), v2(m);
+        thrust::sequence(exec(), v.begin(), v.end());
+        sort_pairs(lo, k64, v, v2, m);
+        thrust::gather(exec(), v2.begin(), v2.end(), hi.begin(), k64.begin());
+        dvec<uint64_t> k64b(m);
+        sort_pairs(k64, k64b, v2, v, m);
+        if (r > 0) {
+            dvec<uint32_t> g(m), g2(m);
+            thrust::gather(exec(), v.begin(), v.end(), grp.begin(), g.begin());
+            sort_pairs(g, g2, v, v2, m);
+            v.swap(v2);
+        }
+        // Linhas do conjunto ativo na nova ordem, de volta às mesmas posições.
+        dvec<int32_t> lines(m);
+        thrust::gather(exec(), v.begin(), v.end(),
+                       thrust::make_permutation_iterator(idx.begin(), pos.begin()), lines.begin());
+        thrust::scatter(exec(), lines.begin(), lines.end(), pos.begin(), idx.begin());
+        // Chaves na nova ordem, para achar os empates e os grupos.
+        dvec<uint64_t> shi(m), slo(m);
+        dvec<uint32_t> sg(m);
+        thrust::gather(exec(), v.begin(), v.end(), hi.begin(), shi.begin());
+        thrust::gather(exec(), v.begin(), v.end(), lo.begin(), slo.begin());
+        thrust::gather(exec(), v.begin(), v.end(), grp.begin(), sg.begin());
+        dvec<uint8_t> tie(m);
+        dvec<int32_t> head(m);
+        tie_kernel<<<grid, 256>>>(raw(sg), raw(shi), raw(slo), raw(pos), m, raw(tie), raw(head));
+        CUDA_CHECK_KERNEL();
+        thrust::inclusive_scan(exec(), head.begin(), head.end(), head.begin(), thrust::maximum<int32_t>());
+        const int64_t m2 = thrust::count(exec(), tie.begin(), tie.end(), uint8_t(1));
+        dvec<int32_t> pos2(m2);
+        dvec<uint32_t> grp2(m2);
+        thrust::copy_if(exec(), pos.begin(), pos.end(), tie.begin(), pos2.begin(), NonZero8{});
+        thrust::copy_if(exec(), head.begin(), head.end(), tie.begin(), grp2.begin(), NonZero8{});
+        pos.swap(pos2);
+        grp.swap(grp2);
+        m = m2;
+    }
+
+    dvec<int64_t> noff(n + 1);
+    thrust::transform(exec(), idx.begin(), idx.end(), noff.begin(), LineLen{raw(off)});
+    noff[n] = 0;
+    thrust::exclusive_scan(exec(), noff.begin(), noff.end(), noff.begin(), int64_t(0));
+    dvec<char> sorted(bytes);
+    const int grid = int(std::max<int64_t>(1, std::min<int64_t>((n + 255) / 256, int64_t(1) << 16)));
+    gather_lines_kernel<<<grid, 256>>>(raw(text), raw(off), raw(idx), n, raw(noff), raw(sorted));
+    CUDA_CHECK_KERNEL();
+    const size_t base = out.text.size();
+    out.text.resize(base + size_t(bytes));
+    CUDA_CHECK(cudaMemcpy(out.text.data() + base, raw(sorted), size_t(bytes), cudaMemcpyDeviceToHost));
+    out.n_text += uint64_t(n);
+    out.text_sorted = true;
 }
 
 struct BlockRecord {
@@ -1388,7 +1534,26 @@ private:
             out.text.resize(base + size_t(nb));
             CUDA_CHECK(cudaMemcpy(out.text.data() + base, raw(text), size_t(nb), cudaMemcpyDeviceToHost));
             out.n_text += ns;
+        } else if (ns && !rank_to_id_.empty()) {
+            // Canônica: formata as linhas canônicas na GPU e guarda o pedaço lá;
+            // a ordenação de todos os pedaços e a cópia vêm no fim (canonical_finish).
+            GpuTimer tf;
+            dvec<int64_t> toff(ns + 1);
+            text_len_kernel<<<grid, 256>>>(raw(out_items_), raw(out_start_), raw(out_len_), raw(out_sup_),
+                                           raw(rank_to_id_), int64_t(ns), raw(toff));
+            CUDA_CHECK_KERNEL();
+            toff[ns] = 0;
+            thrust::exclusive_scan(exec(), toff.begin(), toff.end(), toff.begin(), int64_t(0));
+            const int64_t nb = toff[ns];
+            dvec<char> text(nb);
+            canon_write_kernel<<<grid, 256>>>(raw(out_items_), raw(out_start_), raw(out_len_), raw(out_sup_),
+                                              raw(rank_to_id_), int64_t(ns), raw(toff), raw(text));
+            CUDA_CHECK_KERNEL();
+            times.add("transferencia_d2h_formatacao", tf.ms());
+            canon_.text.push_back(std::move(text));
+            canon_.off.push_back(std::move(toff));
         } else if (ns) {
+            // Sem rank_to_id (testes, ou sem --out): itemsets em ranks, sem ordem.
             const size_t base_items = out.items.size();
             const int64_t base_off = out.offsets.back();
             out.items.resize(base_items + ni);
@@ -1397,37 +1562,6 @@ private:
             const int64_t* start = raw(out_start_);
             const int32_t* len = raw(out_len_);
             const int32_t* sup = raw(out_sup_);
-            dvec<int64_t> pstart;
-            dvec<int32_t> plen, psup;
-            if (!rank_to_id_.empty()) {
-                // Ordena os itemsets pela chave da linha canônica (radix sort do
-                // CUB), para a escrita no host receber a saída quase em ordem.
-                // Duas passadas estáveis de radix sort: bytes 8–15, depois 0–7.
-                dvec<uint64_t> hi(ns), lo(ns), k2(ns);
-                dvec<int32_t> idx(ns), idx2(ns);
-                line_key_kernel<<<grid, 256>>>(raw(out_items_), start, len, sup, raw(rank_to_id_), int64_t(ns),
-                                               raw(hi), raw(lo), raw(idx));
-                CUDA_CHECK_KERNEL();
-                size_t tb = 0;
-                CUDA_CHECK(cub::DeviceRadixSort::SortPairs(nullptr, tb, raw(lo), raw(k2), raw(idx), raw(idx2),
-                                                           int(ns)));
-                dvec<char> tmp(tb);
-                CUDA_CHECK(cub::DeviceRadixSort::SortPairs(raw(tmp), tb, raw(lo), raw(k2), raw(idx), raw(idx2),
-                                                           int(ns)));
-                thrust::gather(exec(), idx2.begin(), idx2.end(), hi.begin(), lo.begin());  // hi na nova ordem
-                CUDA_CHECK(cub::DeviceRadixSort::SortPairs(raw(tmp), tb, raw(lo), raw(k2), raw(idx2), raw(idx),
-                                                           int(ns)));
-                idx2.swap(idx);
-                pstart.resize(ns);
-                plen.resize(ns);
-                psup.resize(ns);
-                thrust::gather(exec(), idx2.begin(), idx2.end(), out_start_.begin(), pstart.begin());
-                thrust::gather(exec(), idx2.begin(), idx2.end(), out_len_.begin(), plen.begin());
-                thrust::gather(exec(), idx2.begin(), idx2.end(), out_sup_.begin(), psup.begin());
-                start = raw(pstart);
-                len = raw(plen);
-                sup = raw(psup);
-            }
             dvec<int64_t> noff(ns + 1);
             thrust::transform(exec(), thrust::device_pointer_cast(len), thrust::device_pointer_cast(len) + ns,
                               noff.begin(), ToInt64{});
@@ -1504,6 +1638,11 @@ private:
     std::vector<BlockRecord> blocks_;
     int launch_id_ = 0;
     std::vector<int64_t> root_base_;
+
+public:
+    CanonChunks canon_;  // saída canônica por passada, ordenada no fim por canonical_finish
+
+private:
     dvec<int32_t> rank_to_id_;
 };
 
@@ -1517,11 +1656,20 @@ ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const
     auto m = std::make_unique<Miner>(minsup, opt, pre_db, stats, tree);
     float setup = prep.ms();
     ItemsetList out = m->run(tree, times);
+    CanonChunks canon = std::move(m->canon_);
     prep.start();
     m.reset();
     setup += prep.ms();
     times.add("mineracao_preparacao", setup);
     times.add("mineracao", setup);
+    if (!canon.text.empty()) {
+        // Depois de liberar as arenas: ordenação na GPU e cópia do texto pronto.
+        GpuTimer ts;
+        canonical_finish(canon, out);
+        const float ms = ts.ms();
+        times.add("transferencia_d2h_ordenacao", ms);
+        times.add("transferencia_d2h", ms);
+    }
     return out;
 }
 

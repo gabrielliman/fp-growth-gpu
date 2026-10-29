@@ -1,22 +1,20 @@
 # Saída em qualquer ordem (`--out-order any`)
 
-Etapa 3.2, passo 0, de `docs/plano_proximos_passos.md`. Com `--out-order any`, as nossas implementações escrevem as linhas `i1 i2 … (suporte)` na ordem em que a mineração as produz e com os itens na ordem da busca, sem ordenar, como o Borgelt. Na GPU, a chave de ordenação e o radix sort saem do caminho: a GPU formata as linhas (subetapa `transferencia_d2h_formatacao`), copia só o texto e o host faz um `fwrite` (etapa `escrita`). A saída canônica continua o padrão e a regra de corretude.
+Etapa 3.2, passo 0, de `docs/plano_proximos_passos.md`. Com `--out-order any`, as nossas implementações escrevem as linhas `i1 i2 … (suporte)` na ordem em que a mineração as produz e com os itens na ordem da busca, sem ordenar, como o Borgelt. Na GPU, a GPU formata as linhas (subetapa `transferencia_d2h_formatacao`), copia só o texto e o host faz um `fwrite` (etapa `escrita`). A saída canônica continua o padrão e a regra de corretude.
 
 **Validação.** O benchmark compara o resumo do arquivo (`fpg_canon --summary`: contagem, soma dos suportes e hash independente da ordem), calculado depois do tempo medido, com o do sequencial no mesmo modo; todas as execuções abaixo são válidas. Fora do benchmark, `fpg_canon` converte a saída para a forma canônica, igual byte a byte à do sequencial, e a suíte de testes (seção 9) confere o mesmo nas bases à mão e aleatórias, com estouros de arena e raízes emitidas no host.
 
-**Antes e depois.** Antes: rodada canônica do mesmo conjunto, já com a leitura paralela (etapa 3.1). Depois: `results/any_order/<conjunto>/`. Mediana de 5 execuções na RTX 4090 do slot x16. O Borgelt não muda entre os modos e serve de controle da deriva entre as rodadas. Gerado por `scripts/relatorio_qualquer_ordem.py`; comparação completa por configuração em `results/comparacao_qualquer_ordem/`.
+**Antes e depois.** Antes: rodada canônica do mesmo conjunto, já com a leitura paralela (etapa 3.1), guardada em `results/pre_write/`. Depois: `results/any_order/<conjunto>/`. Mediana de 5 execuções na RTX 4090 do slot x16. O Borgelt não muda e serve de controle da deriva entre as rodadas. Gerado por `scripts/relatorio_escrita.py qualquer`.
 
-## 1. Etapa `escrita`, antes → depois
+## 1. Custo da saída (escrita + D2H), antes → depois
 
-Na GPU, a escrita de antes é formatação + ordenação no host (a saída já chegava quase em ordem); a de depois é só o `fwrite` do texto pronto.
+Escrita mais, na GPU, a transferência D2H, onde ficam a formatação e a ordenação na GPU. Cada célula: média geométrica da razão antes/depois e soma das medianas das configurações do conjunto.
 
 | Conjunto | Sequencial | OpenMP | GPU estática | GPU dinâmica |
 | --- | ---: | ---: | ---: | ---: |
-| suportes padrão | 7,6× (1,84 → 0,24 s) | 8,0× (1,96 → 0,25 s) | 21× (1,41 → 0,04 s) | 21× (1,42 → 0,04 s) |
-| suportes reduzidos | 8,4× (73,95 → 7,42 s) | 7,8× (73,29 → 7,50 s) | 41× (55,20 → 1,08 s) | 42× (56,29 → 1,08 s) |
-| bases grandes | 7,0× (16,31 → 1,75 s) | 6,5× (17,33 → 1,80 s) | 32× (11,77 → 0,26 s) | 33× (12,69 → 0,26 s) |
-
-Cada célula: média geométrica da razão antes/depois e soma das medianas das configurações do conjunto.
+| suportes padrão | 7,6× (1,84 → 0,24 s) | 8,0× (1,96 → 0,25 s) | 12× (1,53 → 0,08 s) | 12× (1,54 → 0,08 s) |
+| suportes reduzidos | 8,4× (73,95 → 7,42 s) | 7,8× (73,29 → 7,50 s) | 21× (60,66 → 1,97 s) | 21× (61,98 → 2,00 s) |
+| bases grandes | 7,0× (16,31 → 1,75 s) | 6,5× (17,33 → 1,80 s) | 11× (13,03 → 0,64 s) | 11× (13,94 → 0,64 s) |
 
 ## 2. Tempo total: GPU dinâmica × Borgelt
 
@@ -112,26 +110,26 @@ GPU dinâmica mais lenta que o Borgelt ponta a ponta: **2 → 0 de 21** configur
 
 ## 3. Onde fica o tempo da saída na GPU agora
 
-Configurações com mais itemsets do conjunto reduzido. "Cópia" = `transferencia_d2h` − formatação.
+Configurações com mais itemsets do conjunto reduzido. Na saída canônica, a subetapa `transferencia_d2h_ordenacao` inclui a cópia do texto ordenado para o host ("ordenação + cópia"); "resto do D2H" = `transferencia_d2h` − formatação − ordenação + cópia (na saída em qualquer ordem, é a cópia do texto).
 
-| Dataset | minsup | Itemsets | Mineração | Formatação na GPU | Cópia D2H | Escrita (`fwrite`) | Total | D2H + escrita antes |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| mushroom | 0,01 | 90,75 M | 229 | 66,2 | 425 | 473 | 1.203 | 29.963 |
-| mushroom | 0,02 | 22,56 M | 38,8 | 16,1 | 54,0 | 111 | 228 | 5.967 |
-| retail | 0,00003 | 20,65 M | 417 | 18,3 | 57,2 | 125 | 629 | 6.460 |
-| chess | 0,35 | 15,11 M | 269 | 10,8 | 37,0 | 77,9 | 401 | 4.245 |
-| accidents | 0,1 | 10,69 M | 830 | 8,27 | 52,3 | 56,8 | 982 | 3.638 |
-| mushroom | 0,03 | 9,99 M | 28,4 | 7,22 | 23,5 | 51,5 | 117 | 2.465 |
-| kosarak | 0,00085 | 6,46 M | 288 | 6,99 | 21,7 | 46,4 | 395 | 2.608 |
-| chess | 0,4 | 6,44 M | 124 | 4,42 | 15,0 | 32,7 | 180 | 1.678 |
+| Dataset | minsup | Itemsets | Mineração | Formatação na GPU | Ordenação + cópia | Resto do D2H | Escrita (`fwrite`) | Total | D2H + escrita antes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| mushroom | 0,01 | 90,75 M | 229 | 66,2 | — | 425 | 473 | 1.203 | 29.963 |
+| mushroom | 0,02 | 22,56 M | 38,8 | 16,1 | — | 54,0 | 111 | 228 | 5.967 |
+| retail | 0,00003 | 20,65 M | 417 | 18,3 | — | 57,2 | 125 | 629 | 6.460 |
+| chess | 0,35 | 15,11 M | 269 | 10,8 | — | 37,0 | 77,9 | 401 | 4.245 |
+| accidents | 0,1 | 10,69 M | 830 | 8,27 | — | 52,3 | 56,8 | 982 | 3.638 |
+| mushroom | 0,03 | 9,99 M | 28,4 | 7,22 | — | 23,5 | 51,5 | 117 | 2.465 |
+| kosarak | 0,00085 | 6,46 M | 288 | 6,99 | — | 21,7 | 46,4 | 395 | 2.608 |
+| chess | 0,4 | 6,44 M | 124 | 4,42 | — | 15,0 | 32,7 | 180 | 1.678 |
 
-A formatação na GPU é pequena (uma thread por itemset). O que sobra é copiar o texto para memória paginável (sem *pinned*: ~8 GB/s quando o buffer usa páginas enormes, ≥ 32 MB, e 2–3 GB/s abaixo disso, por causa das faltas de página na primeira escrita) e gravá-lo no cache de páginas. Os dois são o alvo da etapa 3.3 (memória *pinned*).
+A formatação e a ordenação na GPU são pequenas. O que sobra é copiar o texto para memória paginável (sem *pinned*: ~8 GB/s quando o buffer usa páginas enormes, ≥ 32 MB, e 2–3 GB/s abaixo disso, por causa das faltas de página na primeira escrita) e gravá-lo no cache de páginas. Os dois são o alvo da etapa 3.3 (memória *pinned*).
 
 ## 4. Leituras
 
-- **Suportes padrão:** a GPU dinâmica perde do Borgelt ponta a ponta em 6 configurações: chess 0,8, chess 0,7, chess 0,6, mushroom 0,3, mushroom 0,2, mushroom 0,1.
+- **Suportes padrão:** a GPU dinâmica perde do Borgelt ponta a ponta em 6 configurações: chess 0,8 (5,01 contra 3,08 ms), chess 0,7 (6,25 contra 4,75 ms), chess 0,6 (12,8 contra 12,8 ms), mushroom 0,3 (5,37 contra 4,79 ms), mushroom 0,2 (9,62 contra 7,11 ms), mushroom 0,1 (22,8 contra 18,0 ms).
 - **Suportes reduzidos:** a GPU dinâmica perde do Borgelt ponta a ponta em 0 configurações.
 - **Bases grandes:** a GPU dinâmica perde do Borgelt ponta a ponta em 0 configurações.
-- Onde a GPU ainda perde, o Borgelt leva poucos ms: pesam custos fixos (leitura, alocação, lançamentos), não a saída.
+- Nas configurações em que o Borgelt leva poucos ms, o que pesa na GPU são custos fixos (leitura, alocação, lançamentos), não a saída.
 - A escrita das implementações de CPU também fica mais rápida sem ordenar (seção 1), mas a mineração delas domina o total.
 

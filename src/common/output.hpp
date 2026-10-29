@@ -24,8 +24,10 @@ namespace fpg {
 // quem produziu; to_canonical_lines recebe a tabela rank -> id quando preciso.
 //
 // Saída já formatada: `text` guarda linhas prontas (ids originais), somadas
-// aos itemsets em CSR; é como a GPU devolve a saída em qualquer ordem, e só
-// write_any a aceita. `n_text` é o número de linhas de `text`.
+// aos itemsets em CSR; é como a GPU devolve a saída. `n_text` é o número de
+// linhas de `text`. Com `text_sorted`, as linhas já estão na forma canônica e
+// ordenadas (saída canônica da GPU) e write_canonical só as intercala com as
+// do CSR; sem ele (qualquer ordem), só write_any aceita o texto.
 //
 // Modo resumo (--no-output): com `summary` definido, add() só acumula o resumo
 // da saída (summary.hpp) e não guarda nada. `summary_ids`, se definido,
@@ -36,6 +38,7 @@ struct ItemsetList {
     std::vector<int32_t> support;
     std::vector<char, DefaultInitAllocator<char>> text;  // sem zerar em resize
     uint64_t n_text = 0;
+    bool text_sorted = false;
     OutputSummary* summary = nullptr;
     const int32_t* summary_ids = nullptr;
 
@@ -68,10 +71,15 @@ std::vector<std::string> to_canonical_lines(const ItemsetList& sets, const std::
 
 void write_lines(const std::string& path, const std::vector<std::string>& lines);
 
+// Threads da escrita (formatação e ordenação): FPG_WRITE_THREADS ou todas as da máquina.
+int write_threads();
+
 // Escreve a saída canônica de `sets` em `path`, com o mesmo resultado (byte a
 // byte) que write_lines(path, to_canonical_lines(sets, rank_to_id)), mas com
 // todas as linhas num único buffer de texto e um vetor de (chave, posição) para
-// a ordenação: ~45 bytes por itemset em vez de ~80, e sem snprintf.
+// a ordenação: ~45 bytes por itemset em vez de ~80, e sem snprintf. Se `sets`
+// tem texto já ordenado (text_sorted), as linhas do CSR são intercaladas com
+// ele; texto fora de ordem é erro.
 void write_canonical(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id);
 
 // Escreve os itemsets em CSR na ordem em que estão, com os itens na ordem em que
