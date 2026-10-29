@@ -1006,3 +1006,51 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   (accidents, L ~ 34, ~10 ranks por chave) devem ser ~4 rodadas com muitos
   empates: ganho menor, ~1,5×. Regra esperada para o auto: radix acima de
   algumas dezenas de milhares de transações.
+- **Primeira medição** (`scripts/bench_build_sort.py`, `--no-mine`, merge e
+  radix alternados na mesma configuração, 1 aquecimento + 5 medidas, três
+  conjuntos; `results/build_sort/primeira/`). **Hipótese em parte errada.**
+  Certa nas grandes e esparsas, e conservadora: ordenação T10I4D10M
+  69,6 → 17,5 ms (4,0×; previsto ~25), webdocs 22–32 → 4,3–20 ms (1,6–5,1×),
+  T40I10D1M 2,0×. **Errada nas pequenas:** mushroom (8.124 transações)
+  ficou 1,8–2,3× mais rápido com radix (eu previa que o merge de bloco
+  ganharia), e chess empatou. Nas densas, accidents 2,5–4,9× (previsto
+  ~1,5×). **Muito pior no kosarak replicado:** kosarak ×2 0,00085
+  8,1 → 50,3 ms (0,16×), ×4 0,35×, e o kosarak original 0,85×. Causa: cada
+  transação tem uma cópia idêntica, e as transações de milhares de itens
+  (máx. ~2.500, 5 ranks por chave com 1.461 itens) ficam empatadas com a
+  cópia por ~500 rodadas, cada uma com ~0,1 ms de lançamentos para poucos
+  elementos.
+- **Correção: cauda por comparação** em `refine_sort`. A partir da rodada
+  `kTailRound`, se sobram até `kTail` elementos ativos, eles terminam num
+  merge sort do Thrust por (grupo, sequência a partir da janela atual),
+  comparando janela a janela com a própria chave (`TailLess`, genérico: vale
+  também para a saída canônica). Exploração dos dois parâmetros
+  (ordenação, mediana de 3): a cauda logo na rodada 1 custa ~0,3–0,6 ms
+  fixos onde restam poucas rodadas (chess 1,09 → 1,68 ms com limite 4 k);
+  começando na rodada 4 isso some (chess 1,10). Limite 2^18 (kosarak ×2
+  50 → 7,6 ms; com 2^20, accidents piora 2,1 → 2,9). Fixado
+  `kTailRound = 4`, `kTail = 2^18`.
+- **Modo auto:** radix até 16.384 transações (onde antes era o merge de
+  bloco) e acima de 2^18; merge do Thrust entre os dois. Nessa faixa só há
+  T10I4D100K e retail (80–100 mil transações curtas e esparsas), onde o
+  merge custa ~0,7 ms e o radix ~0,9 ms (4 rodadas de ~0,2 ms fixos).
+- **Testes:** suíte com a cauda ligada e desligada (1948 verificações, 0
+  falhas em cada), `validate_gpu.sh` com auto, radix e merge em 6
+  configurações e com radix em kosarak ×2 0,002 e webdocs 0,2 (a cauda só
+  entra nas grandes).
+- **Resultado** (segunda medição, com merge, radix e auto;
+  `results/build_sort/{common,low,large}.csv`). Construção inteira:
+
+  | Conjunto | merge → auto (soma) | Média geométrica | Pior configuração |
+  | --- | ---: | ---: | --- |
+  | common | 53,5 → 34,0 ms | 1,41× | chess 0,6 0,97× (+0,04 ms) |
+  | low | 64,1 → 43,1 ms | 1,32× | chess 0,5 0,98× |
+  | large | 700 → 414 ms | 1,50× | kosarak ×2 0,00085 1,05× |
+
+  Destaques: T10I4D10M 90 → 38 ms (2,38×), webdocs 0,2 26 → 8,7 ms,
+  accidents 2,1–3,5×, mushroom 1,7×, kosarak ×8 1,4–1,8×. O auto nunca fica
+  mais de 5 % atrás do melhor dos dois, exceto retail com poucos itens
+  (common 0,01–0,002: radix 0,84–0,96 ms, auto escolhe merge 1,02–1,09 ms).
+  Critério da etapa 4 ("construção sem perda em árvores pequenas")
+  cumprido: chess empata e mushroom ganha. Efeito no total: 0,1–1 ms nas
+  bases comuns (accidents ~3,5 ms de ~25–150 ms), 52 ms no T10I4D10M.

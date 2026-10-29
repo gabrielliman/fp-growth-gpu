@@ -25,6 +25,7 @@
 #include <thrust/scan.h>
 #include <thrust/scatter.h>
 #include <thrust/sequence.h>
+#include <thrust/sort.h>
 
 #include "gpu/gpu.cuh"
 
@@ -71,6 +72,28 @@ __global__ inline void tie_kernel(const uint32_t* grp, const uint64_t* hi, const
     }
 }
 
+// Comparação de dois elementos do conjunto ativo (índices j do conjunto) por
+// (grupo, sequência a partir da janela r), janela a janela com a própria chave.
+template <class Key>
+struct TailLess {
+    Key key;
+    const int32_t* idx;
+    const int32_t* pos;
+    const uint32_t* grp;
+    int32_t r;
+    __device__ bool operator()(int32_t a, int32_t b) const {
+        if (grp[a] != grp[b]) return grp[a] < grp[b];
+        const int32_t ia = idx[pos[a]], ib = idx[pos[b]];
+        for (int32_t w = r;; ++w) {
+            uint64_t ha, la, hb, lb;
+            const bool ma = key(w, ia, ha, la), mb = key(w, ib, hb, lb);
+            if (ha != hb) return ha < hb;
+            if (la != lb) return la < lb;
+            if (!ma || !mb) return !ma && mb;
+        }
+    }
+};
+
 struct NonZero8 {
     __device__ bool operator()(uint8_t x) const { return x != 0; }
 };
@@ -83,7 +106,11 @@ inline int grid_of(int64_t m) {
 
 // Ordena idx[0..n) (ids dos elementos; na entrada, qualquer permutação) pela
 // ordem das sequências. Com wide = false, a chave usa só hi (lo deve ser 0) e
-// economiza uma passada do radix sort. Devolve o número de rodadas.
+// economiza uma passada do radix sort. A partir da rodada kTailRound, quando
+// sobram até kTail elementos ativos, eles são terminados por um merge sort
+// com comparação (TailLess): sequências longas e repetidas (kosarak
+// replicado) custariam centenas de rodadas de poucos elementos, cada uma com
+// ~0,1 ms de lançamentos. Devolve o número de rodadas.
 template <class Key>
 int refine_sort(dvec<int32_t>& idx, int64_t n, Key key, bool wide, int max_rounds) {
     using namespace segsort;
@@ -93,8 +120,22 @@ int refine_sort(dvec<int32_t>& idx, int64_t n, Key key, bool wide, int max_round
     dvec<uint32_t> grp(n, 0);
     int64_t m = n;
     int r = 0;
+    // Medidos na etapa 4.1 (NOTES): começar antes da rodada 4 custa ~0,3 ms
+    // fixos do merge sort em bases pequenas (chess); acima de 2^18 elementos
+    // ativos o merge sort com comparação perde para as rodadas (accidents).
+    constexpr int kTailRound = 4;
+    constexpr int64_t kTail = int64_t(1) << 18;
     for (; m > 1; ++r) {
         if (r > max_rounds) throw std::logic_error("refine_sort: rodadas demais");
+        if (r >= kTailRound && m <= kTail) {
+            dvec<int32_t> v(m), ids(m);
+            thrust::sequence(exec(), v.begin(), v.end());
+            thrust::sort(exec(), v.begin(), v.end(), TailLess<Key>{key, raw(idx), raw(pos), raw(grp), r});
+            thrust::gather(exec(), v.begin(), v.end(), thrust::make_permutation_iterator(idx.begin(), pos.begin()),
+                           ids.begin());
+            thrust::scatter(exec(), ids.begin(), ids.end(), pos.begin(), idx.begin());
+            return r + 1;
+        }
         const int grid = grid_of(m);
         dvec<uint64_t> hi(m), lo(m), k64(m), k64b(m);
         dvec<uint8_t> more(m);

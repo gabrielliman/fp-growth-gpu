@@ -190,6 +190,7 @@ cmp seq.txt gpu.txt && echo idênticas
 | `--mine=static\|dynamic` | mineração estática (um bloco por item) ou dinâmica (fila global); padrão `static` |
 | `--grain N` | na dinâmica, árvores condicionais com base ≥ N itens vão para a fila (padrão 64) |
 | `--count=v1\|v2\|auto` | contagem com atômicos globais (v1), histograma em memória compartilhada (v2) ou automático (padrão: v2 se os ids cabem em até 8 faixas de 12 k, v1 acima disso; no webdocs, com 5,3 M ids, o v2 relê a base 432 vezes e leva 621 ms contra 12 ms do v1) |
+| `--build-sort=auto\|merge\|radix` | ordenação das transações na construção: merge sort (de bloco até 16 k transações, do Thrust acima) ou radix por rodadas com vários ranks por chave de 64 bits e cauda por comparação; `auto` (padrão) usa radix até 16 k e acima de 256 k transações e merge entre os dois (etapa 4.1; medição com `scripts/bench_build_sort.py`) |
 | `--debug` | compara suportes, CSR, árvore e itemsets com o sequencial e imprime OK/FALHOU |
 | `--dump-tree f` | FP-tree global no mesmo formato do sequencial |
 | `--no-mine` | para após a construção |

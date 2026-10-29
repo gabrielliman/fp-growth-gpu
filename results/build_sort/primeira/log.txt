@@ -1,0 +1,76 @@
+== etapa4.1: common Thu Oct 29 06:21:00 PM UTC 2026 carga: 0.80 1.27 1.56
+chess        0.8      tx=     3196 itens=    19 sort merge=   0.614 radix=   0.592 ( 1.04x) | construcao merge=   0.826 radix=   0.804
+chess        0.7      tx=     3196 itens=    24 sort merge=   0.773 radix=   0.820 ( 0.94x) | construcao merge=   0.988 radix=   1.034
+chess        0.6      tx=     3196 itens=    34 sort merge=   1.035 radix=   1.104 ( 0.94x) | construcao merge=   1.278 radix=   1.342
+chess        0.5      tx=     3196 itens=    37 sort merge=   1.062 radix=   1.093 ( 0.97x) | construcao merge=   1.312 radix=   1.335
+mushroom     0.3      tx=     8124 itens=    28 sort merge=   1.446 radix=   0.639 ( 2.26x) | construcao merge=   1.663 radix=   0.850
+mushroom     0.2      tx=     8124 itens=    43 sort merge=   1.681 radix=   0.909 ( 1.85x) | construcao merge=   1.924 radix=   1.147
+mushroom     0.1      tx=     8124 itens=    56 sort merge=   1.729 radix=   0.937 ( 1.84x) | construcao merge=   1.971 radix=   1.174
+mushroom     0.05     tx=     8124 itens=    73 sort merge=   1.771 radix=   0.939 ( 1.89x) | construcao merge=   2.018 radix=   1.181
+accidents    0.8      tx=   340183 itens=    11 sort merge=   2.353 radix=   0.483 ( 4.87x) | construcao merge=   2.635 radix=   0.752
+accidents    0.6      tx=   340183 itens=    21 sort merge=   4.137 radix=   0.993 ( 4.17x) | construcao merge=   4.454 radix=   1.296
+accidents    0.4      tx=   340183 itens=    30 sort merge=   4.931 radix=   1.385 ( 3.56x) | construcao merge=   5.325 radix=   1.781
+accidents    0.3      tx=   340183 itens=    32 sort merge=   5.008 radix=   1.450 ( 3.45x) | construcao merge=   5.418 radix=   1.844
+T10I4D100K   0.01     tx=    99933 itens=   375 sort merge=   0.685 radix=   0.866 ( 0.79x) | construcao merge=   1.082 radix=   1.263
+T10I4D100K   0.005    tx=    99990 itens=   569 sort merge=   0.677 radix=   0.913 ( 0.74x) | construcao merge=   1.092 radix=   1.306
+T10I4D100K   0.002    tx=    99998 itens=   741 sort merge=   0.674 radix=   0.890 ( 0.76x) | construcao merge=   1.130 radix=   1.299
+T10I4D100K   0.001    tx=    99999 itens=   797 sort merge=   0.710 radix=   0.922 ( 0.77x) | construcao merge=   1.138 radix=   1.343
+retail       0.01     tx=    78831 itens=    70 sort merge=   0.764 radix=   0.590 ( 1.29x) | construcao merge=   1.019 radix=   0.848
+retail       0.005    tx=    81998 itens=   221 sort merge=   0.789 radix=   0.594 ( 1.33x) | construcao merge=   1.056 radix=   0.866
+retail       0.002    tx=    85022 itens=   956 sort merge=   0.799 radix=   0.642 ( 1.25x) | construcao merge=   1.092 radix=   0.930
+retail       0.001    tx=    86190 itens=  2117 sort merge=   0.830 radix=   0.906 ( 0.92x) | construcao merge=   1.159 radix=   1.217
+kosarak      0.01     tx=   918317 itens=    54 sort merge=   2.607 radix=   1.842 ( 1.42x) | construcao merge=   3.055 radix=   2.277
+kosarak      0.005    tx=   931167 itens=   156 sort merge=   2.776 radix=   2.330 ( 1.19x) | construcao merge=   3.335 radix=   2.876
+kosarak      0.002    tx=   940997 itens=   568 sort merge=   3.046 radix=   3.120 ( 0.98x) | construcao merge=   3.880 radix=   3.945
+kosarak      0.001    tx=   960707 itens=  1259 sort merge=   3.248 radix=   3.807 ( 0.85x) | construcao merge=   4.457 radix=   5.013
+gravado /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/results/build_sort/common.csv
+== etapa4.1: low Thu Oct 29 06:22:23 PM UTC 2026 carga: 1.36 1.33 1.56
+chess        0.5      tx=     3196 itens=    37 sort merge=   1.060 radix=   1.087 ( 0.98x) | construcao merge=   1.305 radix=   1.324
+chess        0.45     tx=     3196 itens=    39 sort merge=   1.090 radix=   1.089 ( 1.00x) | construcao merge=   1.332 radix=   1.329
+chess        0.4      tx=     3196 itens=    40 sort merge=   1.092 radix=   1.091 ( 1.00x) | construcao merge=   1.339 radix=   1.328
+chess        0.35     tx=     3196 itens=    45 sort merge=   1.106 radix=   1.095 ( 1.01x) | construcao merge=   1.352 radix=   1.335
+mushroom     0.05     tx=     8124 itens=    73 sort merge=   1.770 radix=   0.941 ( 1.88x) | construcao merge=   2.013 radix=   1.180
+mushroom     0.03     tx=     8124 itens=    82 sort merge=   1.785 radix=   0.937 ( 1.90x) | construcao merge=   2.032 radix=   1.176
+mushroom     0.02     tx=     8124 itens=    89 sort merge=   1.765 radix=   0.943 ( 1.87x) | construcao merge=   2.017 radix=   1.180
+mushroom     0.01     tx=     8124 itens=    96 sort merge=   1.787 radix=   0.939 ( 1.90x) | construcao merge=   2.032 radix=   1.179
+accidents    0.3      tx=   340183 itens=    32 sort merge=   5.010 radix=   1.447 ( 3.46x) | construcao merge=   5.425 radix=   1.841
+accidents    0.2      tx=   340183 itens=    48 sort merge=   5.280 radix=   1.828 ( 2.89x) | construcao merge=   5.870 radix=   2.405
+accidents    0.15     tx=   340183 itens=    60 sort merge=   5.378 radix=   1.880 ( 2.86x) | construcao merge=   6.104 radix=   2.599
+accidents    0.1      tx=   340183 itens=    75 sort merge=   5.461 radix=   2.201 ( 2.48x) | construcao merge=   6.319 radix=   3.046
+T10I4D100K   0.0002   tx=   100000 itens=   859 sort merge=   0.704 radix=   0.928 ( 0.76x) | construcao merge=   1.122 radix=   1.344
+T10I4D100K   0.0001   tx=   100000 itens=   867 sort merge=   0.712 radix=   0.920 ( 0.77x) | construcao merge=   1.149 radix=   1.348
+T10I4D100K   5e-05    tx=   100000 itens=   869 sort merge=   0.682 radix=   0.908 ( 0.75x) | construcao merge=   1.121 radix=   1.313
+T10I4D100K   3e-05    tx=   100000 itens=   869 sort merge=   0.719 radix=   0.921 ( 0.78x) | construcao merge=   1.149 radix=   1.336
+retail       0.0002   tx=    87533 itens=  6686 sort merge=   0.851 radix=   0.934 ( 0.91x) | construcao merge=   1.276 radix=   1.336
+retail       0.0001   tx=    87789 itens=  8919 sort merge=   0.817 radix=   0.910 ( 0.90x) | construcao merge=   1.268 radix=   1.333
+retail       5e-05    tx=    87963 itens= 10988 sort merge=   0.828 radix=   0.908 ( 0.91x) | construcao merge=   1.256 radix=   1.335
+retail       3e-05    tx=    88067 itens= 12889 sort merge=   0.852 radix=   1.150 ( 0.74x) | construcao merge=   1.282 radix=   1.571
+kosarak      0.002    tx=   940997 itens=   568 sort merge=   3.038 radix=   3.107 ( 0.98x) | construcao merge=   3.881 radix=   3.933
+kosarak      0.001    tx=   960707 itens=  1259 sort merge=   3.244 radix=   3.800 ( 0.85x) | construcao merge=   4.466 radix=   5.010
+kosarak      0.0009   tx=   961467 itens=  1392 sort merge=   3.174 radix=   3.785 ( 0.84x) | construcao merge=   4.396 radix=   5.035
+kosarak      0.00085  tx=   961835 itens=  1461 sort merge=   3.212 radix=   3.801 ( 0.84x) | construcao merge=   4.462 radix=   5.040
+gravado /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/results/build_sort/low.csv
+== etapa4.1: large Thu Oct 29 06:23:47 PM UTC 2026 carga: 1.30 1.33 1.53
+webdocs      0.2      tx=  1641163 itens=    59 sort merge=  22.040 radix=   4.332 ( 5.09x) | construcao merge=  25.868 radix=   8.143
+webdocs      0.1      tx=  1661662 itens=   262 sort merge=  30.063 radix=  15.720 ( 1.91x) | construcao merge=  53.247 radix=  38.941
+webdocs      0.08     tx=  1664514 itens=   364 sort merge=  32.124 radix=  20.087 ( 1.60x) | construcao merge=  62.075 radix=  50.061
+T10I4D10M    0.001    tx=  9999947 itens=   769 sort merge=  69.630 radix=  17.466 ( 3.99x) | construcao merge=  89.991 radix=  37.792
+T10I4D10M    0.0002   tx=  9999999 itens=   833 sort merge=  69.691 radix=  17.476 ( 3.99x) | construcao merge=  90.170 radix=  37.889
+T10I4D10M    0.0001   tx= 10000000 itens=   839 sort merge=  69.653 radix=  17.478 ( 3.99x) | construcao merge=  90.073 radix=  37.830
+T40I10D1M    0.01     tx=  1000000 itens=   738 sort merge=   8.291 radix=   4.184 ( 1.98x) | construcao merge=  24.111 radix=  20.072
+T40I10D1M    0.005    tx=  1000000 itens=   821 sort merge=   8.334 radix=   4.210 ( 1.98x) | construcao merge=  24.837 radix=  20.720
+T40I10D1M    0.0025   tx=  1000000 itens=   872 sort merge=   8.350 radix=   4.216 ( 1.98x) | construcao merge=  24.965 radix=  20.897
+kosarak      0.002    tx=   940997 itens=   568 sort merge=   3.026 radix=   3.118 ( 0.97x) | construcao merge=   3.864 radix=   3.956
+kosarak      0.001    tx=   960707 itens=  1259 sort merge=   3.230 radix=   3.808 ( 0.85x) | construcao merge=   4.447 radix=   5.015
+kosarak      0.00085  tx=   961835 itens=  1461 sort merge=   3.192 radix=   3.814 ( 0.84x) | construcao merge=   4.440 radix=   5.042
+kosarak_x2   0.002    tx=  1881994 itens=   568 sort merge=   7.048 radix=  21.734 ( 0.32x) | construcao merge=   8.256 radix=  22.922
+kosarak_x2   0.001    tx=  1921414 itens=  1259 sort merge=   7.834 radix=  45.619 ( 0.17x) | construcao merge=   9.451 radix=  47.195
+kosarak_x2   0.00085  tx=  1923670 itens=  1461 sort merge=   8.062 radix=  50.253 ( 0.16x) | construcao merge=   9.696 radix=  51.877
+kosarak_x4   0.002    tx=  3763988 itens=   568 sort merge=  15.759 radix=  24.298 ( 0.65x) | construcao merge=  17.550 radix=  26.089
+kosarak_x4   0.001    tx=  3842828 itens=  1259 sort merge=  17.978 radix=  48.171 ( 0.37x) | construcao merge=  20.238 radix=  50.413
+kosarak_x4   0.00085  tx=  3847340 itens=  1461 sort merge=  18.714 radix=  53.532 ( 0.35x) | construcao merge=  21.034 radix=  55.834
+kosarak_x8   0.002    tx=  7527976 itens=   568 sort merge=  32.090 radix=  29.705 ( 1.08x) | construcao merge=  35.057 radix=  32.654
+kosarak_x8   0.001    tx=  7685656 itens=  1259 sort merge=  37.270 radix=  55.427 ( 0.67x) | construcao merge=  40.749 radix=  58.864
+kosarak_x8   0.00085  tx=  7694680 itens=  1461 sort merge=  38.194 radix=  60.547 ( 0.63x) | construcao merge=  41.709 radix=  64.045
+gravado /mnt/scratch/nunes/fpgrowth/fp-growth-gpu/results/build_sort/large.csv
+== etapa4.1 fim Thu Oct 29 06:25:43 PM UTC 2026

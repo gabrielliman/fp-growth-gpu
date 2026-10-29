@@ -163,7 +163,15 @@ DeviceTree build_tree(DeviceCsr& db, const dvec<int32_t>& weights, int32_t n_ite
     // 3.1 Ordenação lexicográfica dos caminhos e reescrita do CSR.
     dvec<int32_t> order(n);
     thrust::sequence(exec(), order.begin(), order.end());
-    const BuildSort how = opt.sort != BuildSort::Auto ? opt.sort : BuildSort::Merge;
+    // Auto (etapa 4.1, NOTES): radix até kSmallSort transações (mushroom 1,8×
+    // mais rápido que o merge de bloco, chess igual) e acima de kRadixMin
+    // (accidents 2,5–4,9×, webdocs 1,6–5×, T10I4D10M 4×); entre os dois, o
+    // merge sort do Thrust em transações curtas e esparsas (T10I4D100K,
+    // retail: ~0,7 ms) ganha das rodadas do radix (~0,2 ms fixos cada).
+    constexpr int32_t kRadixMin = 1 << 18;
+    const BuildSort how = opt.sort != BuildSort::Auto ? opt.sort
+                          : (n <= kSmallSort || n > kRadixMin) ? BuildSort::Radix
+                                                               : BuildSort::Merge;
     if (how == BuildSort::Radix) {
         int32_t bits = 1;
         while ((int64_t(1) << bits) <= n_items) ++bits;  // rank + 1 <= n_items

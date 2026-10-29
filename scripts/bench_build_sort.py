@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Etapa 4.1: ordenação das transações na construção, merge × radix.
 
-Roda `fpg_gpu --no-mine --build-sort=merge|radix` alternando os dois na mesma
+Roda `fpg_gpu --no-mine --build-sort=merge|radix|auto` alternando os três na mesma
 configuração (1 aquecimento + REPS medidas de cada), em todas as configurações
 do conjunto de limiares (FPG_SET). Grava results/build_sort/<conjunto>.csv
 com todas as medidas e imprime a mediana da ordenação (`construcao_sort`) e
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gpuutil import CONFIGS, ROOT, THRESHOLD_SET, gpu_env, limited, parse_csv, parse_kv  # noqa: E402
 
 REPS = int(os.environ.get("REPS", "5"))
-SORTS = ["merge", "radix"]
+SORTS = ["merge", "radix", "auto"]
 STAGES = ["construcao_sort", "construcao"]
 
 
@@ -51,7 +51,8 @@ def main():
             ms, rs = med["merge"]["construcao_sort"], med["radix"]["construcao_sort"]
             print(f"{ds:12s} {s:<8g} tx={kv.get('transacoes'):>9s} itens={kv.get('itens_freq'):>6s} "
                   f"sort merge={ms:8.3f} radix={rs:8.3f} ({ms / rs:5.2f}x) | construcao "
-                  f"merge={med['merge']['construcao']:8.3f} radix={med['radix']['construcao']:8.3f}", flush=True)
+                  f"merge={med['merge']['construcao']:8.3f} radix={med['radix']['construcao']:8.3f} "
+                  f"auto={med['auto']['construcao']:8.3f}", flush=True)
     with open(out_path, "w") as f:
         f.write("dataset,minsup,ordenacao,rep,etapa,tempo_ms,transacoes,itens_freq,nos\n")
         for r in rows:
