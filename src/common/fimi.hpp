@@ -2,15 +2,55 @@
 // Leitura de arquivos FIMI para o formato CSR.
 
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace fpg {
 
+void* huge_alloc(size_t bytes);
+void huge_free(void* p, size_t bytes) noexcept;
+
+// Alocador que não zera os elementos em resize(): a leitura paralela escreve
+// cada posição uma vez, e o zeramento serial (com as faltas de página) custava
+// mais que a interpretação em paralelo (webdocs: 441 ms de 1,4 GB).
+template <class T>
+struct DefaultInitAllocator : std::allocator<T> {
+    template <class U>
+    struct rebind {
+        using other = DefaultInitAllocator<U>;
+    };
+    DefaultInitAllocator() = default;
+    template <class U>
+    DefaultInitAllocator(const DefaultInitAllocator<U>&) noexcept {}
+    // Vetores grandes vêm direto do mmap com páginas enormes (THP em modo
+    // madvise): a primeira escrita, feita em paralelo, tem 512× menos faltas de
+    // página.
+    static constexpr size_t kHugeBytes = size_t(32) << 20;
+    T* allocate(size_t n) {
+        if (n * sizeof(T) < kHugeBytes) return std::allocator<T>::allocate(n);
+        return static_cast<T*>(huge_alloc(n * sizeof(T)));
+    }
+    void deallocate(T* p, size_t n) noexcept {
+        if (n * sizeof(T) < kHugeBytes) return std::allocator<T>::deallocate(p, n);
+        huge_free(p, n * sizeof(T));
+    }
+    template <class U>
+    void construct(U* p) noexcept {
+        ::new (static_cast<void*>(p)) U;
+    }
+    template <class U, class... Args>
+    void construct(U* p, Args&&... args) {
+        ::new (static_cast<void*>(p)) U(std::forward<Args>(args)...);
+    }
+};
+using ItemVec = std::vector<int32_t, DefaultInitAllocator<int32_t>>;
+
 // Base de transações em CSR: os itens da transação t estão em
 // items[offsets[t] .. offsets[t+1]).
 struct Csr {
-    std::vector<int32_t> items;
+    ItemVec items;
     std::vector<int32_t> offsets{0};
 
     int32_t n_transactions() const { return static_cast<int32_t>(offsets.size()) - 1; }
@@ -29,7 +69,20 @@ struct DatasetStats {
 // Lê um arquivo FIMI (uma transação por linha, inteiros não negativos separados
 // por espaço). Itens repetidos dentro de uma transação são removidos.
 // Linhas vazias viram transações vazias (contam no total de transações).
-Csr read_fimi(const std::string& path);
+//
+// Leitura paralela (etapa 3.1 do plano): o arquivo é mapeado (mmap) e dividido
+// em pedaços de pelo menos min_chunk bytes, interpretados cada um numa thread;
+// cada thread fica com as linhas que começam no seu pedaço, e as partes são
+// juntadas em paralelo com um prefix sum dos tamanhos. threads = 0 usa FPG_READ_THREADS ou,
+// sem ela, todas as threads da máquina. Resultado e erros idênticos aos de
+// read_fimi_seq.
+Csr read_fimi(const std::string& path, int threads = 0, size_t min_chunk = size_t(1) << 20);
+
+// Versão sequencial original, mantida como referência dos testes.
+Csr read_fimi_seq(const std::string& path);
+
+// Número de threads que read_fimi usa com threads = 0.
+int read_threads();
 
 DatasetStats compute_stats(const Csr& db);
 

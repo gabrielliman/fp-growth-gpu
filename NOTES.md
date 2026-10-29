@@ -645,3 +645,72 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   para medir só o que uma mudança afeta; `scripts/relatorio_bases_grandes.py`
   gera `reports/relatorio_fases_bases_grandes.md` e
   `results/large/fig_escala_kosarak.png`.
+
+## 2026-10-29 — Etapa 3.1: leitura paralela
+
+- **Hipótese (antes de medir o ponta a ponta).** A leitura é 83–93 % do total
+  da GPU dinâmica em kosarak 0,002–0,01, accidents 0,6–0,8, kosarak ×k 0,002 e
+  webdocs 0,2. A leitura paralela vale para todas as nossas implementações
+  (sequencial incluído), mas não para o Borgelt, que lê com o próprio código.
+  Com a leitura 4–7,5× mais rápida nas bases grandes, o total da GPU nessas
+  configurações deve cair várias vezes (kosarak ×8 0,002: 1,3 s → ~0,25 s), e
+  a razão sequencial/GPU deve subir (2,5× → ~8× nesse caso), porque a leitura
+  era o termo comum que achatava a razão. Teto de Amdahl (total do sequencial
+  / (leitura + escrita)) antes da mudança: 1,3–12× no common e 2,6–102× no
+  large; a GPU já passava do teto em chess 0,5, kosarak 0,001 e kosarak ×k
+  0,00085, porque a escrita dela (ordenação na GPU) é mais rápida que a do
+  sequencial.
+- **Implementação** (`src/common/fimi.cpp`): `mmap` do arquivo; pedaços de
+  pelo menos 1 MB, um por thread (24 por padrão, `FPG_READ_THREADS`); cada
+  thread interpreta as linhas que *começam* no seu pedaço (uma linha maior que
+  o pedaço fica inteira com a thread em que começa); junção em paralelo com
+  prefix sum dos tamanhos. A versão anterior fica como `read_fimi_seq`
+  (oráculo dos testes). `FPG_READ_PROFILE=1` imprime as fases.
+- **O que limitava o ganho (perfil no webdocs, 24 threads):** com `pread` para
+  um `std::vector<char>`, a interpretação caiu de 2.334 para 270 ms (8,7×), mas
+  o buffer zerado (509 ms) e o `resize` do vetor final de 300 M itens (441 ms)
+  eram seriais: zerar 1,2–1,4 GB e as faltas de página numa thread só. Três
+  mudanças: `mmap` em vez de buffer (sem cópia e sem zerar); `Csr::items` com
+  um alocador que não zera em `resize` (`ItemVec`, a primeira escrita é a da
+  junção, em paralelo); e páginas enormes (`madvise(MADV_HUGEPAGE)`, THP em modo
+  madvise na máquina) para vetores de 32 MB ou mais, o que cortou a junção de
+  136 para 73 ms. Pedaço mínimo de 1 MB em vez de 4 MB: kosarak 33 → 18 ms
+  (24 threads em vez de 7).
+- **Leitura isolada** (`fpg_read --bench 5`, `results/micro/leitura_threads.csv`,
+  sequencial antigo → 24 threads): webdocs 2.594 → 347 ms (7,5×), kosarak 133
+  → 17,6 ms (7,6×), T40I10D1M 5,0×, accidents 4,5×, T10I4D10M 4,0×; as bases
+  pequenas (< 8 MB) ganham 1,1–1,9×. Com 1 thread a versão nova já é 1,1–1,4×
+  mais rápida que a antiga (sem zerar, sem cópia). Escala até ~8–12 threads; de
+  12 para 24 (SMT) ainda ganha 10–30 % nas bases grandes.
+- **Testes:** seção 8 da suíte (943 verificações): arquivo vazio, só linhas
+  vazias, sem `\n` final, `\r\n`, espaços e tabs repetidos, item no limite de
+  int32, duplicatas, linha de 5.000 itens maior que o pedaço, caractere
+  inválido (no meio e no fim do arquivo) e item fora de int32 (mesmo erro),
+  com 1, 2, 3, 7 e 24 threads e pedaços de 1 byte, 7 bytes e 4 MB; e
+  `fpg_read --check` (CSR idêntico com 1, 2, 4, 12 e 24 threads) nas 12 bases.
+- **Ponta a ponta (rodada nova dos conjuntos common e large, todas as
+  implementações, 1575 execuções válidas; antes em `results/pre_read/`,
+  comparação por `compare_runs.py` em `results/comparacao_leitura/`).**
+  Leitura da GPU dinâmica: 6,4× mais rápida no large (média geométrica,
+  4,2–7,6×, as 21 configurações acima do ruído) e 2,1× no common (1,1–7,3×;
+  3 de 24 dentro do ruído, as das bases pequenas). Núcleo: 1,00× em todas as
+  implementações (só ruído), como esperado. O Borgelt, que lê com o próprio
+  código, ficou em 1,00× na leitura e no total: serve de controle da deriva
+  entre as rodadas.
+- **Efeito no total, contra a hipótese.** Confirmada: kosarak ×8 0,002 caiu de
+  1.297 para 250 ms na GPU (previsto ~250) e a razão sequencial/GPU subiu de
+  2,5× para 8,3× (previsto ~8×). Outros: webdocs 0,2 3.263 → 814 ms (2,6× →
+  7,1× sobre o sequencial), kosarak 0,002 183 → 52 ms (4,2× → 12,1×),
+  accidents 0,8 96 → 29 ms (1,4× → 2,3×). Total da GPU dinâmica, média
+  geométrica: 1,91× mais rápido no large e 1,49× no common. As demais
+  implementações também ganharam (sequencial 1,13× e 1,20×, OpenMP 1,25× e
+  1,37×), porque a leitura é a mesma.
+- **O que sobra.** Teto de Amdahl (total do sequencial / (leitura + escrita))
+  passou de 1,3–12× para 1,3–24× no common e de 2,6–102× para 3,0–593× no
+  large. A leitura ainda é 40–65 % do total da GPU onde a mineração é curta
+  (kosarak ×k 0,002, webdocs 0,2, accidents 0,6–0,8, kosarak 0,005–0,01) e
+  ~40–55 % em retail e T10I4D100K, onde quase não ganhou (4 MB: poucos
+  pedaços e custo fixo de criar 24 threads; T10I4D100K 8,4 → 7,5 ms). Onde a
+  saída é grande (chess, mushroom, kosarak ×k 0,00085) quem manda é a escrita:
+  próximo passo, etapa 3.2. As rodadas de `results/low_support/` e
+  `results/no_output/` não foram refeitas e continuam com a leitura antiga.

@@ -339,6 +339,55 @@ int main(int argc, char** argv) {
         }
     }
 
+    std::printf("[8] leitura paralela x sequencial (etapa 3.1)\n");
+    {
+        const std::string tmp = TESTS_TMP_DIR;
+        std::string long_line;
+        for (int i = 0; i < 5000; ++i) long_line += std::to_string(i % 977) + " ";
+        const std::vector<std::pair<std::string, std::string>> files = {
+            {"vazio", ""},
+            {"so_linhas_vazias", "\n\n\n"},
+            {"sem_quebra_final", "1 2 3\n4 5"},
+            {"crlf", "1 2\r\n3 4\r\n\r\n5\r\n"},
+            {"espacos_duplos", "  1   2\t\t3  \n\n 4 4 4 \n   "},
+            {"limite_int32", "2147483647 0\n2147483647\n"},
+            {"linha_longa", "1 2\n" + long_line + "\n3\n" + long_line},
+            {"duplicatas", "5 3 5 1 3\n2 2 2\n"},
+            {"invalido", "1 2\n3 x 4\n5\n"},
+            {"fora_int32", "1\n2147483648\n"},
+            {"invalido_tarde", "1 2\n3 4\n5 6\n7 8\n9 -1\n"},
+        };
+        auto read_or_error = [](auto&& fn) -> std::pair<Csr, std::string> {
+            try {
+                return {fn(), ""};
+            } catch (const std::exception& e) {
+                return {Csr(), e.what()};
+            }
+        };
+        std::vector<std::string> paths;
+        for (auto& [name, text] : files) {
+            const std::string path = tmp + "/" + name + ".dat";
+            std::ofstream(path, std::ios::binary) << text;
+            paths.push_back(path);
+        }
+        for (Hand h : {Hand{"han", 0}, Hand{"small", 0}, Hand{"edges", 0}, Hand{"identical", 0}, Hand{"singletons", 0}})
+            paths.push_back(dir + "/" + h.name + ".dat");
+        for (const auto& path : paths) {
+            auto want = read_or_error([&] { return read_fimi_seq(path); });
+            const bool bad = path.find("invalido") != std::string::npos || path.find("fora_int32") != std::string::npos;
+            expect(bad == !want.second.empty(), path + ": erro esperado na leitura sequencial");
+            for (int threads : {1, 2, 3, 7, 24}) {
+                for (size_t chunk : {size_t(1), size_t(7), size_t(1) << 22}) {
+                    auto got = read_or_error([&] { return read_fimi(path, threads, chunk); });
+                    expect(got.second == want.second && got.first.items == want.first.items &&
+                               got.first.offsets == want.first.offsets,
+                           path + " threads=" + std::to_string(threads) + " pedaco=" + std::to_string(chunk) +
+                               (want.second.empty() ? "" : " (erro: " + want.second + ")"));
+                }
+            }
+        }
+    }
+
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

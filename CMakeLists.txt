@@ -41,6 +41,9 @@ add_library(fpg_common STATIC
   src/common/output.cpp
   src/common/args.cpp)
 target_include_directories(fpg_common PUBLIC src)
+# Leitura paralela (std::thread).
+find_package(Threads REQUIRED)
+target_link_libraries(fpg_common PUBLIC Threads::Threads)
 
 add_library(fpg_seq_lib STATIC src/seq/fpgrowth_seq.cpp)
 target_link_libraries(fpg_seq_lib PUBLIC fpg_common)
@@ -64,12 +67,18 @@ target_link_libraries(fpg_omp PRIVATE fpg_seq_lib OpenMP::OpenMP_CXX)
 add_executable(fpg_canon src/tools/canon_main.cpp)
 target_link_libraries(fpg_canon PRIVATE fpg_common)
 
+# Conferência e medida da leitura paralela (etapa 3.1).
+add_executable(fpg_read src/tools/read_main.cpp)
+target_link_libraries(fpg_read PRIVATE fpg_common)
+
 add_executable(fpg_gpu src/gpu/main_gpu.cu)
 target_link_libraries(fpg_gpu PRIVATE fpg_gpu_lib fpg_seq_lib)
 
 add_executable(tests tests/tests.cu)
 target_link_libraries(tests PRIVATE fpg_gpu_lib fpg_seq_lib)
-target_compile_definitions(tests PRIVATE TESTS_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data")
+target_compile_definitions(tests PRIVATE TESTS_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data"
+                                         TESTS_TMP_DIR="${CMAKE_BINARY_DIR}/test_tmp")
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/test_tmp)
 
 add_executable(microbench tests/microbench.cu)
 target_link_libraries(microbench PRIVATE fpg_common CUDA::cudart)

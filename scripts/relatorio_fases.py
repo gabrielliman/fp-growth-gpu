@@ -353,10 +353,27 @@ def main(out_path):
     w(f"**Tempo:** {num(rd['chess'])}–{num(rd['mushroom'])} ms em chess e mushroom, {num(rd['T10I4D100K'])}–"
       f"{num(rd['retail'])} ms em T10I4D100K e retail, {num(rd['accidents'], 0)} ms em accidents e "
       f"{num(rd['kosarak'], 0)} ms em kosarak.\n")
-    w("**Ideias de melhoria:** nenhuma implementada; a leitura é idêntica nas três versões. "
-      f"Ela chega a {pct(max(share['leitura']))} do tempo sequencial "
-      "e a uma fração ainda maior do tempo da GPU (seção 14). Opções futuras: parsing paralelo com os 12 núcleos "
-      "(ganho ideal ~12×) ou parsing na GPU com um scan sobre os separadores.\n")
+    w("**Melhoria implementada: parsing paralelo** (etapa 3.1 do plano, `NOTES.md`). O arquivo é mapeado com "
+      "`mmap` e dividido em pedaços de pelo menos 1 MB, um por thread; cada thread converte as linhas que começam "
+      "no seu pedaço, e as partes são concatenadas em paralelo a partir de uma soma de prefixos dos tamanhos. Os "
+      "vetores grandes não são zerados (alocador sem inicialização, com *huge pages*). É a mesma leitura em todas "
+      "as nossas implementações (o Borgelt tem a sua). A saída é idêntica à da leitura sequencial, conferida em "
+      "`tests` e por `fpg_read --check`. Leitura isolada, sequencial → 24 threads "
+      "(`results/micro/leitura_threads.csv`): 7,6× em kosarak e 4,5× em accidents, mas só 1,1–1,9× nas bases de "
+      "poucos MB, que têm poucos pedaços.\n")
+    pre_read = os.path.join(RESULTS_DIR, "pre_read", "raw.csv")
+    if os.path.exists(pre_read):
+        pr = pd.read_csv(pre_read)
+        pr = pr[(pr.valido == 1) & (pr.etapa == "leitura")].groupby(["impl", "dataset", "minsup"]).tempo_ms.median()
+        rr = [pr[("gpu_dynamic", d, s)] / M("gpu_dynamic", d, s, "leitura") for d, s in configs]
+        w(f"Ponta a ponta, na GPU dinâmica, a leitura ficou {sp(geo(rr))} mais rápida (média geométrica; "
+          f"{sp(min(rr))}–{sp(max(rr))}) em relação à rodada anterior, guardada em `{os.path.relpath(pre_read, ROOT)}` "
+          "(comparação completa em `results/comparacao_leitura/`).\n")
+    else:
+        w("**Atenção:** as medições deste conjunto são anteriores à leitura paralela.\n")
+    w(f"A leitura ainda chega a {pct(max(share['leitura']))} do tempo sequencial "
+      "e a uma fração maior do tempo da GPU (seção 14). Próxima opção: parsing na GPU com um scan sobre os "
+      "separadores.\n")
     w("---\n")
 
     # ---------------------------------------------------------- 5. contagem
@@ -968,7 +985,8 @@ def main(out_path):
       "pequenas |")
     w("| 2 | Dividir entre blocos a construção das árvores condicionais gigantes (accidents) | mineração | "
       "balanceamento de accidents está muito abaixo dos outros datasets |")
-    w("| 3 | Parsing paralelo ou na GPU | leitura | leitura é a maior fase restante em kosarak e accidents |")
+    w("| 3 | Parsing na GPU (o paralelo na CPU já foi feito) | leitura | leitura continua a maior fase restante em "
+      "kosarak e accidents |")
     w("| 4 | Ordenação lexicográfica por radix híbrido | construção | a ordenação ainda domina a construção nas "
       "árvores médias e grandes |")
     w("| 5 | Escrita paralela ou na GPU | escrita | decisiva só em chess e mushroom nos menores suportes |")

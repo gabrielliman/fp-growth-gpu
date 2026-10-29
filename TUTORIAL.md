@@ -252,12 +252,29 @@ cuja saída não cabe na RAM (kosarak abaixo de 0,0008).
   (`third_party/borgelt/`) recebe só um patch de medição em `build_borgelt.sh`
   (relógio de parede, resolução de 1 µs).
 
+### 4.7 Leitura paralela
+
+Todas as nossas implementações (`fpg_seq`, `fpg_omp`, `fpg_gpu`, Apriori e
+Eclat) leem a base com `read_fimi`, que mapeia o arquivo (`mmap`) e o
+interpreta em pedaços de pelo menos 1 MB, um por thread (etapa 3.1 do plano).
+O Borgelt continua com a leitura dele.
+
+| Variável | Efeito |
+| --- | --- |
+| `FPG_READ_THREADS=N` | threads da leitura (padrão: todas as da máquina, 24) |
+| `FPG_READ_PROFILE=1` | imprime no stderr o tempo de cada fase da leitura |
+
+```bash
+./build/fpg_read data/kosarak.dat --check      # CSR idêntico ao da leitura sequencial com 1, 2, 4, 12 e 24 threads
+./build/fpg_read data/kosarak.dat --bench 5    # leitura,<dataset>,<threads|seq>,<ms>
+```
+
 ## 5. Testes e validação
 
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 687 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids
+./build/tests                 # 943 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```
