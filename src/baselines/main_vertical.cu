@@ -2,6 +2,7 @@
 // verticais (ver vertical.cuh). Leitura, contagem, ranks e pré-processamento
 // usam o mesmo código do sequencial; a saída é a mesma saída canônica.
 // uso: fpg_{apriori,eclat}_gpu <arquivo.dat> --minsup <fração> [--out f] [--device D] [--pool-slots N] [--dfs]
+//      [--out-order canonical|any]
 
 #include <cstdio>
 #include <exception>
@@ -31,6 +32,7 @@ int main(int argc, char** argv) try {
     const std::string path = args.positional[0];
     const std::string name = args.get("name", dataset_name(path));
     const double minsup = args.get_double("minsup", 0.01);
+    const OutOrder out_order = parse_out_order(args.get("out-order", "canonical"));
     const int device = static_cast<int>(args.get_long("device", 0));
     const double init_ms = init_gpu(device);  // contexto e módulos, fora do total
     char pci_bus[32] = {0};
@@ -58,7 +60,7 @@ int main(int argc, char** argv) try {
               : baselines::mine_apriori_gpu(pre, ranks.n_frequent(), ranks.rank_support, minsup_abs, times, st);
 
     t.reset();
-    if (args.has("out")) write_canonical(args.get("out"), sets, ranks.rank_to_id);
+    if (args.has("out")) write_output(args.get("out"), sets, ranks.rank_to_id, out_order);
     times.add("escrita", t.ms());
     times.add("total", total.ms());
 

@@ -12,6 +12,9 @@ Conjunto de thresholds: FPG_SET=common (padrão, results/) ou low
 
 Toda execução grava a saída canônica e o hash é comparado com o do sequencial
 na mesma configuração; uma execução com saída diferente é marcada como inválida.
+Com FPG_OUT_ORDER=any, a saída é escrita em qualquer ordem (--out-order any; o
+Borgelt já escreve assim) e a comparação usa o resumo do arquivo, calculado por
+fpg_canon --summary depois do tempo medido.
 Cada processo roda num cgroup com limite de memória (gpuutil.limited) e sempre
 na mesma GPU (a do slot PCIe x16, gpuutil.GPU_BUS); se ela estiver ocupada por
 outros usuários, o script espera.
@@ -24,7 +27,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gpuutil import CONFIGS, MID, NO_OUTPUT, RESULTS_DIR, ROOT, limited, parse_csv, parse_kv, wait_gpu  # noqa: E402
+from gpuutil import CONFIGS, MID, NO_OUTPUT, OUT_ANY, RESULTS_DIR, ROOT, limited, parse_csv, parse_kv, wait_gpu  # noqa: E402
 
 REPS = int(os.environ.get("REPS", "5"))
 GRAINS = [0, 16, 64, 256, 1024, 4096]
@@ -59,13 +62,25 @@ def sha(path):
     return h.hexdigest()
 
 
+def summary_of_file(path):
+    """Resumo "itemsets:soma_suportes:hash_saida" de uma saída em qualquer ordem."""
+    p = subprocess.run([os.path.join(ROOT, "build", "fpg_canon"), "--summary", path], capture_output=True, text=True)
+    if p.returncode != 0:
+        return f"fpg_canon: {p.stderr.strip()[-200:]}"
+    kv = dict(x.split("=", 1) for x in p.stderr.split() if "=" in x)
+    return f"{kv.get('itemsets', '?')}:{kv.get('soma_suportes', '?')}:{kv.get('hash_saida', '?')}"
+
+
 def run_once(impl_cmd, ds, minsup, extra=()):
     """Roda uma vez. Devolve (tempos, kv, wall_s, sha256 da saída, status), com
     status "ok", "timeout" ou "erro". Com NO_OUTPUT, no lugar do sha256 vem o
-    resumo da saída, "itemsets:soma_suportes:hash_saida"."""
+    resumo da saída, "itemsets:soma_suportes:hash_saida"; com OUT_ANY, o mesmo
+    resumo, calculado do arquivo."""
     os.makedirs(TMP, exist_ok=True)
     out = os.path.join(TMP, "out.txt")
     sink = ["--no-output"] if NO_OUTPUT else ["--out", out]
+    if OUT_ANY and not NO_OUTPUT and impl_cmd[0] != "fpg_borgelt":
+        sink += ["--out-order", "any"]
     cmd = [os.path.join(ROOT, "build", impl_cmd[0]), os.path.join(ROOT, "data", ds + ".dat"),
            "--minsup", str(minsup)] + sink + impl_cmd[1:] + list(extra)
     env = dict(os.environ)
@@ -84,6 +99,9 @@ def run_once(impl_cmd, ds, minsup, extra=()):
     kv = parse_kv(p.stderr)
     if NO_OUTPUT:
         digest = f"{kv.get('itemsets', '?')}:{kv.get('soma_suportes', '?')}:{kv.get('hash_saida', '?')}"
+    elif OUT_ANY:
+        digest = summary_of_file(out)
+        os.remove(out)
     else:
         digest = sha(out)
         os.remove(out)

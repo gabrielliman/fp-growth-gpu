@@ -840,6 +840,48 @@ __global__ void line_key_kernel(const int32_t* out_items, const int64_t* start, 
     }
 }
 
+// Saída em qualquer ordem: tamanho em bytes da linha de cada itemset,
+// "id1 id2 ... (suporte)\n", com os itens na ordem em que estão.
+__device__ __forceinline__ int32_t n_digits(uint32_t x) {
+    int32_t n = 1;
+    while (x >= 10) x /= 10, ++n;
+    return n;
+}
+
+__global__ void text_len_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
+                                const int32_t* sup, const int32_t* rank_to_id, int64_t ns, int64_t* tlen) {
+    for (int64_t s = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; s < ns; s += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t* it = out_items + start[s];
+        int64_t n = len[s] + 3;  // espaços entre os itens e antes de "(", "(", ")", "\n"
+        for (int32_t k = 0; k < len[s]; ++k) n += n_digits(uint32_t(rank_to_id[it[k]]));
+        tlen[s] = n + n_digits(uint32_t(sup[s]));
+    }
+}
+
+__device__ __forceinline__ char* write_uint(char* p, uint32_t x) {
+    const int32_t n = n_digits(x);
+    for (int32_t k = n - 1; k >= 0; --k, x /= 10) p[k] = char('0' + x % 10);
+    return p + n;
+}
+
+// Escreve a linha do itemset s em text[toff[s] ..]. Uma thread por itemset.
+__global__ void text_write_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
+                                  const int32_t* sup, const int32_t* rank_to_id, int64_t ns, const int64_t* toff,
+                                  char* text) {
+    for (int64_t s = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; s < ns; s += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t* it = out_items + start[s];
+        char* p = text + toff[s];
+        for (int32_t k = 0; k < len[s]; ++k) {
+            p = write_uint(p, uint32_t(rank_to_id[it[k]]));
+            *p++ = ' ';
+        }
+        *p++ = '(';
+        p = write_uint(p, uint32_t(sup[s]));
+        *p++ = ')';
+        *p = '\n';
+    }
+}
+
 struct ToInt64 {
     __device__ int64_t operator()(int32_t x) const { return int64_t(x); }
 };
@@ -996,8 +1038,11 @@ public:
         arenas_.alloc(arena_bytes_ * n_slots_);
         slot_lock_.assign(n_slots_, 0);
         if (dynamic_) pool_.alloc(pool_bytes_);
-        if (opt.no_output && opt.rank_to_id.empty())
+        // Sem itens frequentes não há o que traduzir (e rank_to_id fica vazio).
+        if (opt.no_output && n_items > 0 && opt.rank_to_id.empty())
             throw std::invalid_argument("no_output exige rank_to_id (o resumo usa os ids originais)");
+        if (opt.out_text && n_items > 0 && opt.rank_to_id.empty())
+            throw std::invalid_argument("out_text exige rank_to_id (o texto usa os ids originais)");
         if (!opt.rank_to_id.empty()) rank_to_id_.assign(opt.rank_to_id.begin(), opt.rank_to_id.end());
         stats_.n_blocks = n_slots_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
@@ -1322,13 +1367,33 @@ private:
         // o ItemsetList do host, sem montar itemset por itemset.
         GpuTimer t;
         const unsigned long long ns = need_s, ni = need_i;
-        const size_t base_items = out.items.size();
-        const int64_t base_off = out.offsets.back();
-        out.items.resize(base_items + ni);
-        out.offsets.resize(out.offsets.size() + ns);
-        out.support.resize(out.support.size() + ns);
-        if (ns) {
-            const int grid = std::max(1, std::min(div_up(int64_t(ns), 256), 1 << 16));
+        const int grid = std::max(1, std::min(div_up(int64_t(std::max(ns, 1ull)), 256), 1 << 16));
+        if (ns && opt_.out_text) {
+            // Qualquer ordem: formata as linhas na GPU (tamanhos, scan, escrita) e
+            // copia só o texto.
+            GpuTimer tf;
+            dvec<int64_t> toff(ns + 1);
+            text_len_kernel<<<grid, 256>>>(raw(out_items_), raw(out_start_), raw(out_len_), raw(out_sup_),
+                                           raw(rank_to_id_), int64_t(ns), raw(toff));
+            CUDA_CHECK_KERNEL();
+            toff[ns] = 0;
+            thrust::exclusive_scan(exec(), toff.begin(), toff.end(), toff.begin(), int64_t(0));
+            const int64_t nb = toff[ns];
+            dvec<char> text(nb);
+            text_write_kernel<<<grid, 256>>>(raw(out_items_), raw(out_start_), raw(out_len_), raw(out_sup_),
+                                             raw(rank_to_id_), int64_t(ns), raw(toff), raw(text));
+            CUDA_CHECK_KERNEL();
+            times.add("transferencia_d2h_formatacao", tf.ms());
+            const size_t base = out.text.size();
+            out.text.resize(base + size_t(nb));
+            CUDA_CHECK(cudaMemcpy(out.text.data() + base, raw(text), size_t(nb), cudaMemcpyDeviceToHost));
+            out.n_text += ns;
+        } else if (ns) {
+            const size_t base_items = out.items.size();
+            const int64_t base_off = out.offsets.back();
+            out.items.resize(base_items + ni);
+            out.offsets.resize(out.offsets.size() + ns);
+            out.support.resize(out.support.size() + ns);
             const int64_t* start = raw(out_start_);
             const int32_t* len = raw(out_len_);
             const int32_t* sup = raw(out_sup_);

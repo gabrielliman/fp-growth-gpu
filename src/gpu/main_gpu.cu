@@ -3,9 +3,10 @@
 //              [--grain N] [--out saida.txt] [--dump-tree arvore.txt] [--debug]
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
 //              [--block-stats blocos.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
-//              [--split-min N] [--no-output]
+//              [--split-min N] [--no-output] [--out-order canonical|any]
 // --no-output: só mineração; nenhum itemset é escrito nem copiado para o host, e
 // o resumo da saída (contagem, soma dos suportes, hash; summary.hpp) vai para o stderr.
+// --out-order any: saída na ordem da mineração, formatada na GPU (output.hpp).
 
 #include <cstdio>
 #include <exception>
@@ -56,6 +57,7 @@ int main(int argc, char** argv) try {
                               : count_arg == "v2" ? gpu::CountKernel::V2
                                                   : gpu::CountKernel::Auto;
 
+    const OutOrder out_order = parse_out_order(args.get("out-order", "canonical"));
     const int device = static_cast<int>(args.get_long("device", 0));
     // Contexto, módulos e memory pool: custo único de processo, medido à parte
     // (inicializacao_gpu, fora do total). O crescimento do pool continua medido
@@ -139,13 +141,14 @@ int main(int argc, char** argv) try {
     const bool no_output = args.has("no-output");
     mopt.no_output = no_output;
     if (args.has("out") || no_output) mopt.rank_to_id = pre.rank_to_id;
+    mopt.out_text = args.has("out") && out_order == OutOrder::Any && !no_output;
     gpu::MineStats mstats;
     ItemsetList sets;
     if (!args.has("no-mine")) sets = gpu::mine(tree, minsup_abs, mopt, pre.db, times, mstats);
 
     if (!no_output) {
         t.reset();
-        if (args.has("out")) write_canonical(args.get("out"), sets, pre.rank_to_id);
+        if (args.has("out")) write_output(args.get("out"), sets, pre.rank_to_id, out_order);
         times.add("escrita", t.ms());
     }
     times.add("total", total.ms());
@@ -162,7 +165,7 @@ int main(int argc, char** argv) try {
             failures += !check(seq_sum == mstats.summary, "resumo da saida identico ao sequencial");
         } else {
             auto seq_lines = to_canonical_lines(fpg::mine(seq_tree, minsup_abs), pre.rank_to_id);
-            failures += !check(seq_lines == to_canonical_lines(sets, pre.rank_to_id), "itemsets identicos ao sequencial");
+            failures += !check(seq_lines == to_canonical_lines_all(sets, pre.rank_to_id), "itemsets identicos ao sequencial");
         }
     }
 
@@ -171,7 +174,7 @@ int main(int argc, char** argv) try {
                  "mine=%s grain=%d blocos=%d tarefas=%lld enfileiradas=%lld estouros=%lld desbalanceamento=%.2f "
                  "mem_mineracao_MB=%.0f mem_gpu_pico_MB=%.0f pci=%s divididos=%lld",
                  name.c_str(), minsup, minsup_abs, pre.n_frequent, pre.db.n(), tree.n_nodes,
-                 bstats.peak_bytes / 1048576.0, no_output ? size_t(mstats.summary.n) : sets.size(), mopt.mode == gpu::MineMode::Dynamic ? "dynamic" : "static",
+                 bstats.peak_bytes / 1048576.0, no_output ? size_t(mstats.summary.n) : sets.n_all(), mopt.mode == gpu::MineMode::Dynamic ? "dynamic" : "static",
                  mopt.grain, mstats.n_blocks, (long long)mstats.n_tasks, (long long)mstats.n_enqueued,
                  (long long)mstats.n_overflow_tasks, mstats.max_over_mean_block_time, mstats.peak_bytes / 1048576.0,
                  gpu::MemTracker::peak() / 1048576.0, pci_bus, (long long)mstats.n_split);

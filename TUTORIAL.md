@@ -152,12 +152,14 @@ suporte mínimo como **fração**; a contagem absoluta é `ceil(minsup · n)`.
 
 - `--out arquivo`: saída **canônica**, uma linha por itemset, `i1 i2 … (suporte)`,
   itens em ordem crescente de id e linhas ordenadas byte a byte. Duas saídas
-  se comparam com `cmp`.
+  se comparam com `cmp`. Com `--out-order any`, as mesmas linhas em qualquer
+  ordem (seção 4.8).
 - **stdout**: uma linha CSV por etapa, `impl,dataset,minsup,etapa,tempo_ms`. As
   etapas são `leitura`, `transferencia_h2d`, `contagem`, `preprocessamento`,
   `construcao` (e subetapas `construcao_sort`, `_lcp`, `_scan`, `_nos`,
   `_sparse`, `_pais`, `_contadores`, `_cabecalho`), `mineracao` (e
-  `mineracao_preparacao`, `_passada1`, `_passada2`), `transferencia_d2h`,
+  `mineracao_preparacao`, `_passada1`, `_passada2`), `transferencia_d2h` (com
+  `--out-order any` na GPU, a subetapa `transferencia_d2h_formatacao`),
   `escrita` e `total`.
 - `inicializacao_gpu` (só nos binários de GPU): criação do contexto, carregamento
   dos kernels e do memory pool. É medida à parte e **não entra no `total`**. Os
@@ -269,12 +271,37 @@ O Borgelt continua com a leitura dele.
 ./build/fpg_read data/kosarak.dat --bench 5    # leitura,<dataset>,<threads|seq>,<ms>
 ```
 
+### 4.8 Saída em qualquer ordem (`--out-order any`)
+
+`fpg_seq`, `fpg_omp`, `fpg_gpu`, `fpg_apriori_gpu` e `fpg_eclat_gpu` aceitam
+`--out-order canonical|any` (padrão `canonical`). Com `any`, a saída tem as
+mesmas linhas `i1 i2 … (suporte)`, mas na ordem em que a mineração as produz e
+com os itens na ordem da busca, sem ordenar (é como o Borgelt escreve; etapa
+3.2 do plano). Na GPU, as linhas são formatadas na própria GPU e o host só
+grava o texto.
+
+A saída não se compara mais com `cmp`; para validar:
+
+```bash
+./build/fpg_gpu data/chess.dat --minsup 0.6 --mine=dynamic --out any.txt --out-order any
+./build/fpg_canon any.txt canon.txt && cmp canon.txt ref.txt   # forma canônica, igual à do sequencial
+./build/fpg_canon --summary any.txt                            # resumo independente da ordem
+```
+
+`--debug` também funciona com `--out-order any`. `FPG_WRITE_PROFILE=1` separa
+as fases da escrita nos dois modos.
+
+**Ao medir à mão, apague o arquivo de saída antes de cada execução:** gravar
+por cima de um arquivo existente custa ~1 s a mais no fechamento (ext4 força a
+escrita dos dados de um arquivo truncado e regravado). O `bench.py` já apaga a
+saída depois de cada execução.
+
 ## 5. Testes e validação
 
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 943 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela
+./build/tests                 # 1166 verificações: bases à mão, casos de borda, 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```
@@ -373,6 +400,11 @@ Os quatro primeiros comandos juntos levaram 8 min com `FPG_SET=common` na RTX
 Com `FPG_SET=no_output` (ou `FPG_NO_OUTPUT=1` com outro conjunto), `bench.py`
 roda tudo com `--no-output` e a validade vem do resumo da saída comparado com o
 do sequencial (o Borgelt, só pela contagem).
+
+Com `FPG_OUT_ORDER=any`, as nossas implementações rodam com `--out-order any`
+(o Borgelt não muda) e a validade vem do resumo do arquivo de saída
+(`fpg_canon --summary`, depois do tempo medido), comparado com o do sequencial
+no mesmo modo.
 
 `bench.py main` é retomável: configurações (impl, dataset, suporte) já
 presentes em `runs.csv` são puladas. Para refazer do zero, apague os CSVs.

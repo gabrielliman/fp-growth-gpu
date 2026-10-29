@@ -63,6 +63,7 @@ struct LineKey {
 }  // namespace
 
 void write_canonical(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id) {
+    if (sets.n_text) throw std::logic_error("write_canonical: saída já formatada só vai para write_any");
     // FPG_WRITE_PROFILE=1 imprime o tempo de cada fase da escrita no stderr.
     const bool prof = std::getenv("FPG_WRITE_PROFILE") != nullptr;
     CpuTimer tp;
@@ -133,6 +134,56 @@ void write_canonical(const std::string& path, const ItemsetList& sets, const std
     }
     std::fclose(f);
     if (prof) std::fprintf(stderr, "[escrita] gravacao %.1f ms\n", tp.ms());
+}
+
+void write_any(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id) {
+    const bool prof = std::getenv("FPG_WRITE_PROFILE") != nullptr;
+    CpuTimer tp;
+    FILE* f = std::fopen(path.c_str(), "wb");
+    if (!f) throw std::runtime_error("não foi possível escrever " + path);
+    // Formata em blocos de ~4 MB e grava cada bloco: sem buffer do tamanho da saída.
+    constexpr size_t kFlush = size_t(1) << 22;
+    std::vector<char> buf;
+    buf.reserve(kFlush + 4096);
+    for (size_t s = 0; s < sets.size(); ++s) {
+        for (int64_t p = sets.offsets[s]; p < sets.offsets[s + 1]; ++p) {
+            if (p != sets.offsets[s]) buf.push_back(' ');
+            append_uint(buf, uint32_t(rank_to_id.empty() ? sets.items[p] : rank_to_id[sets.items[p]]));
+        }
+        buf.push_back(' ');
+        buf.push_back('(');
+        append_uint(buf, uint32_t(sets.support[s]));
+        buf.push_back(')');
+        buf.push_back('\n');
+        if (buf.size() >= kFlush) {
+            std::fwrite(buf.data(), 1, buf.size(), f);
+            buf.clear();
+        }
+    }
+    std::fwrite(buf.data(), 1, buf.size(), f);
+    if (prof) std::fprintf(stderr, "[escrita] csr: formatacao + gravacao %.1f ms\n", tp.ms()), tp.reset();
+    if (!sets.text.empty()) std::fwrite(sets.text.data(), 1, sets.text.size(), f);
+    if (std::fclose(f) != 0) throw std::runtime_error("erro ao escrever " + path);
+    if (prof) std::fprintf(stderr, "[escrita] texto pronto: gravacao %.1f ms\n", tp.ms());
+}
+
+std::vector<std::string> to_canonical_lines_all(const ItemsetList& sets, const std::vector<int32_t>& rank_to_id) {
+    ItemsetList csr;
+    csr.items = sets.items;
+    csr.offsets = sets.offsets;
+    csr.support = sets.support;
+    std::vector<std::string> lines = to_canonical_lines(csr, rank_to_id);
+    if (sets.n_text) {
+        ItemsetList t;
+        ItemsetTextParser parser;
+        parser.feed(sets.text.data(), sets.text.size(), [&](const int32_t* it, int n, int32_t sup) { t.add(it, n, sup); });
+        parser.finish();
+        if (t.size() != sets.n_text) throw std::runtime_error("texto da saída com número de linhas errado");
+        std::vector<std::string> more = to_canonical_lines(t, {});
+        lines.insert(lines.end(), more.begin(), more.end());
+        std::sort(lines.begin(), lines.end());
+    }
+    return lines;
 }
 
 }  // namespace fpg

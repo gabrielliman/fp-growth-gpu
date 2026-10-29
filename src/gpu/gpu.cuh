@@ -228,6 +228,10 @@ struct MineOptions {
     // acumula na GPU o resumo da saída (summary.hpp) em MineStats::summary.
     // Exige rank_to_id (o hash usa os ids originais).
     bool no_output = false;
+    // Saída em qualquer ordem (--out-order=any): sem a ordenação pela chave; a
+    // GPU formata as linhas ("id1 id2 ... (suporte)\n", itens na ordem da busca)
+    // e copia o texto pronto para ItemsetList::text. Exige rank_to_id.
+    bool out_text = false;
 };
 
 struct MineStats {
@@ -247,6 +251,8 @@ struct MineStats {
 // estouram a arena de um bloco. Registra "mineracao" (com as subetapas
 // "mineracao_preparacao", "mineracao_passada_unica", "mineracao_passada_retentativa",
 // "mineracao_passada1" e "mineracao_passada2", conforme o caminho) e "transferencia_d2h".
+// Com opt.out_text, a saída vem formatada em ItemsetList::text (a formatação na
+// GPU é a subetapa "transferencia_d2h_formatacao", dentro de "transferencia_d2h").
 // Com opt.no_output, a saída fica vazia e o resumo vai para stats.summary
 // (subetapa "mineracao_resumo", sem transferência D2H dos itemsets).
 ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const DeviceCsr& pre_db,

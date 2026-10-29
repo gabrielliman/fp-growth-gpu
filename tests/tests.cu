@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <iterator>
 #include <random>
 #include <sstream>
 #include <string>
@@ -190,6 +191,56 @@ void check_summary(const std::string& label, const Csr& db, int32_t minsup) {
             expect(ms.summary == expected && sets.size() == 0,
                    label + (mode == gpu::MineMode::Static ? ": resumo static" : ": resumo dynamic") +
                        (arena ? " (arena 32 KB)" : ""));
+        }
+    }
+}
+
+// Lê um arquivo de saída em qualquer ordem e devolve as linhas canônicas.
+std::vector<std::string> canonical_of_file(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    ItemsetList sets;
+    ItemsetTextParser parser;
+    parser.feed(text.data(), text.size(), [&](const int32_t* it, int n, int32_t sup) { sets.add(it, n, sup); });
+    parser.finish();
+    return to_canonical_lines(sets, {});
+}
+
+// Etapa 3.2, passo 0: a saída em qualquer ordem (sequencial e GPU, com o texto
+// formatado na GPU) tem as mesmas linhas que a canônica.
+void check_any_order(const std::string& label, const Csr& db, int32_t minsup) {
+    SeqResult s = run_seq(db, minsup);
+    const std::string path = std::string(TESTS_TMP_DIR) + "/qualquer_ordem.txt";
+    {
+        FPTree t = build_tree(s.pre, s.ranks.n_frequent());
+        write_any(path, mine(t, minsup), s.ranks.rank_to_id);
+        expect(canonical_of_file(path) == s.sets, label + ": qualquer ordem sequencial");
+    }
+    int32_t max_id = -1;
+    for (int32_t x : db.items) max_id = std::max(max_id, x);
+    StageTimes times("test", label, 0);
+    gpu::DeviceCsr d = gpu::upload(db, times);
+    gpu::Preprocessed pre = gpu::preprocess(d, max_id, minsup, gpu::CountKernel::V2, times);
+    gpu::DeviceTree tree = gpu::build_tree(pre.db, {}, pre.n_frequent, gpu::BuildOptions{}, times);
+    for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
+        for (size_t arena : {size_t(0), size_t(32) << 10}) {  // 32 KB força estouros (projeção)
+            for (int64_t split : {int64_t(0), int64_t(1)}) {  // split_min 1: raízes emitidas no host (CSR)
+                if (split && mode == gpu::MineMode::Static) continue;
+                gpu::MineOptions mo;
+                mo.mode = mode;
+                mo.out_text = true;
+                mo.rank_to_id = pre.rank_to_id;
+                mo.arena_bytes = arena;
+                mo.split_min = split;
+                gpu::MineStats ms;
+                ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                const std::string tag = label + (mode == gpu::MineMode::Static ? ": qualquer ordem static" :
+                                                                                ": qualquer ordem dynamic") +
+                                        (arena ? " (arena 32 KB)" : "") + (split ? " (split_min 1)" : "");
+                expect(sets.n_all() == s.sets.size() && to_canonical_lines_all(sets, pre.rank_to_id) == s.sets, tag);
+                write_any(path, sets, pre.rank_to_id);
+                expect(canonical_of_file(path) == s.sets, tag + " (arquivo)");
+            }
         }
     }
 }
@@ -386,6 +437,80 @@ int main(int argc, char** argv) {
                 }
             }
         }
+    }
+
+    std::printf("[9] saida em qualquer ordem (etapa 3.2, passo 0)\n");
+    {
+        // Texto exato de write_any: itens na ordem em que estão (traduzidos), sem
+        // ordenar as linhas, e depois o texto já formatado.
+        ItemsetList sets;
+        const int32_t a[] = {2, 0}, b[] = {1};
+        sets.add(a, 2, 7);
+        sets.add(b, 1, 10);
+        const char pronto[] = "5 3 (4)\n";
+        sets.text.assign(pronto, pronto + sizeof pronto - 1);
+        sets.n_text = 1;
+        const std::string path = std::string(TESTS_TMP_DIR) + "/qualquer_ordem.txt";
+        write_any(path, sets, {100, 9, 42});
+        std::ifstream f(path, std::ios::binary);
+        expect(std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()) ==
+                   "42 100 (7)\n9 (10)\n5 3 (4)\n",
+               "write_any: texto exato");
+        expect(to_canonical_lines_all(sets, {100, 9, 42}) ==
+                   std::vector<std::string>{"3 5 (4)", "42 100 (7)", "9 (10)"},
+               "to_canonical_lines_all: CSR + texto");
+        bool threw = false;
+        try {
+            write_canonical(path, sets, {100, 9, 42});
+        } catch (const std::logic_error&) {
+            threw = true;
+        }
+        expect(threw, "write_canonical recusa saida ja formatada");
+
+        // Leitor de texto: em pedaços, conjunto vazio descartado, erros de formato.
+        auto parse = [](const std::vector<std::string>& pieces) {
+            std::vector<std::string> got;
+            ItemsetTextParser p;
+            for (const auto& x : pieces)
+                p.feed(x.data(), x.size(), [&](const int32_t* it, int n, int32_t sup) {
+                    std::string l;
+                    for (int k = 0; k < n; ++k) l += std::to_string(it[k]) + " ";
+                    got.push_back(l + "(" + std::to_string(sup) + ")");
+                });
+            p.finish();
+            return got;
+        };
+        expect(parse({"12 3", "4 (5", ")\n (9)\n7\t8  (1)\r\n"}) ==
+                   std::vector<std::string>{"12 34 (5)", "7 8 (1)"},
+               "leitor: pedacos, vazio descartado, espacos");
+        for (const std::string bad : {"1 2 (3", "1 2", "1 x (2)\n", "1 ((2)\n", "1 ()\n",
+                                      "4294967296 (1)\n"}) {
+            bool err = false;
+            try {
+                parse({bad});
+            } catch (const std::runtime_error&) {
+                err = true;
+            }
+            expect(err, "leitor: erro em \"" + bad + "\"");
+        }
+    }
+    if (with_mining) {
+        for (Hand h : {Hand{"han", 0.6}, Hand{"small", 0.4}, Hand{"edges", 0.25}, Hand{"identical", 0.5},
+                       Hand{"singletons", 0.4}}) {
+            Csr db = read_fimi(dir + "/" + h.name + ".dat");
+            check_any_order(std::string(h.name) + " qualquer ordem", db, minsup_count(h.minsup, db.n_transactions()));
+        }
+        for (int it = 0; it < 10; ++it) {
+            int n_tx = 1 + int(rng() % 3000), n_items = 2 + int(rng() % 80), max_len = 1 + int(rng() % 20);
+            Csr db = random_db(rng, n_tx, n_items, max_len, 1.0 + (rng() % 4));
+            check_any_order("aleatoria qualquer ordem " + std::to_string(it), db,
+                            1 + int32_t(rng() % std::max(1, n_tx / 20)));
+        }
+        // Nenhum item frequente: rank_to_id vazio, saída vazia (antes, gpu::mine
+        // recusava a opção nesse caso).
+        Csr none = make_csr({{1, 2}, {3}, {4, 5}});
+        check_any_order("sem itens frequentes", none, 2);
+        check_summary("sem itens frequentes resumo", none, 2);
     }
 
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);

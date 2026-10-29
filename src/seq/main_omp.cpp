@@ -1,5 +1,6 @@
 // fpg_omp: FP-Growth multi-thread na CPU (OpenMP), baseline justa para a GPU.
 // uso: fpg_omp <arquivo.dat> --minsup <fração> [--out saida.txt] [--threads N] [--name dataset] [--no-output]
+//              [--out-order canonical|any]
 //
 // Mesmas etapas e mesma saída do fpg_seq:
 //   contagem          histogramas por thread, somados no fim
@@ -170,6 +171,7 @@ int main(int argc, char** argv) try {
     const std::string name = args.get("name", dataset_name(path));
     if (args.has("threads")) omp_set_num_threads(static_cast<int>(args.get_long("threads", 1)));
     const int threads = omp_get_max_threads();
+    const OutOrder out_order = parse_out_order(args.get("out-order", "canonical"));
 
     CpuTimer total, t;
     auto db = read_fimi(path);
@@ -201,7 +203,7 @@ int main(int argc, char** argv) try {
 
     if (!no_output) {
         t.reset();
-        if (args.has("out")) write_canonical(args.get("out"), sets, ranks.rank_to_id);
+        if (args.has("out")) write_output(args.get("out"), sets, ranks.rank_to_id, out_order);
         times.add("escrita", t.ms());
     }
     times.add("total", total.ms());

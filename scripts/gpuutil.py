@@ -190,6 +190,10 @@ MID_SETS = {
 # Modo só-mineração: as implementações rodam com --no-output e a validade vem do
 # resumo da saída (contagem, soma dos suportes e hash), não do arquivo.
 NO_OUTPUT = os.environ.get("FPG_NO_OUTPUT") == "1" or THRESHOLD_SET_ENV == "no_output"
+# Saída em qualquer ordem (etapa 3.2, passo 0): FPG_OUT_ORDER=any passa
+# --out-order any às nossas implementações, e a validade vem do resumo do
+# arquivo (fpg_canon --summary, fora do tempo medido), que não depende da ordem.
+OUT_ANY = os.environ.get("FPG_OUT_ORDER", "canonical") == "any"
 THRESHOLD_SET = THRESHOLD_SET_ENV
 CONFIGS = THRESHOLD_SETS[THRESHOLD_SET]
 MID = MID_SETS[THRESHOLD_SET]

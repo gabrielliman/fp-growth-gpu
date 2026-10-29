@@ -24,40 +24,18 @@ int main(int argc, char** argv) try {
     if (!f) throw std::runtime_error(std::string("não foi possível abrir ") + in);
     fpg::OutputSummary summary;
     fpg::ItemsetList sets;
-    std::vector<int32_t> line;
+    fpg::ItemsetTextParser parser;
     std::vector<char> buf(1 << 22);
-    int64_t cur = -1, sum = 0;
-    bool in_sup = false;
+    int64_t sum = 0;
     size_t n;
-    while ((n = std::fread(buf.data(), 1, buf.size(), f)) > 0) {
-        for (size_t i = 0; i < n; ++i) {
-            const char c = buf[i];
-            if (c >= '0' && c <= '9') {
-                cur = (cur < 0 ? 0 : cur * 10) + (c - '0');
-            } else if (c == '(') {
-                if (in_sup) throw std::runtime_error("suporte malformado");
-                if (cur >= 0) line.push_back(static_cast<int32_t>(cur));
-                cur = -1;
-                in_sup = true;
-            } else if (c == ')') {
-                if (!in_sup || cur < 0) throw std::runtime_error("suporte malformado");
-                if (!line.empty()) {
-                    if (only_summary) summary.add(line.data(), static_cast<int32_t>(line.size()), int32_t(cur));
-                    else sets.add(line.data(), static_cast<int>(line.size()), static_cast<int32_t>(cur));
-                    sum += cur;
-                }
-                line.clear();
-                cur = -1;
-                in_sup = false;
-            } else {
-                if (cur >= 0 && !in_sup) line.push_back(static_cast<int32_t>(cur));
-                if (!in_sup) cur = -1;
-                if (c != ' ' && c != '\n' && c != '\r' && c != '\t') throw std::runtime_error("caractere inválido");
-            }
-        }
-    }
+    while ((n = std::fread(buf.data(), 1, buf.size(), f)) > 0)
+        parser.feed(buf.data(), n, [&](const int32_t* it, int len, int32_t sup) {
+            if (only_summary) summary.add(it, len, sup);
+            else sets.add(it, len, sup);
+            sum += sup;
+        });
     std::fclose(f);
-    if (!line.empty() || in_sup) throw std::runtime_error("última linha sem suporte");
+    parser.finish();
     if (only_summary) {
         std::fprintf(stderr, "itemsets=%llu", (unsigned long long)summary.n);
         summary.print(stderr);

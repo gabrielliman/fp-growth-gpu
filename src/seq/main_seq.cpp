@@ -1,6 +1,7 @@
 // fpg_seq: FP-Growth sequencial.
 // uso: fpg_seq <arquivo.dat> --minsup <fração> [--out saida.txt] [--dump-tree arvore.txt]
-//              [--name dataset] [--stats] [--no-mine] [--no-output]
+//              [--name dataset] [--stats] [--no-mine] [--no-output] [--out-order canonical|any]
+// --out-order any: escreve os itemsets na ordem da mineração, sem ordenar (output.hpp).
 // --no-output: não guarda nem escreve os itemsets; imprime no stderr o resumo da
 // saída (contagem, soma dos suportes e hash independente da ordem, summary.hpp).
 
@@ -31,6 +32,7 @@ int main(int argc, char** argv) try {
         return 0;
     }
     const double minsup = args.get_double("minsup", 0.01);
+    const fpg::OutOrder out_order = fpg::parse_out_order(args.get("out-order", "canonical"));
     const int32_t minsup_abs = fpg::minsup_count(minsup, db.n_transactions());
     fpg::StageTimes times("seq", name, minsup);
     times.add("leitura", t_read);
@@ -61,7 +63,7 @@ int main(int argc, char** argv) try {
 
     if (!no_output) {
         t.reset();
-        if (args.has("out")) fpg::write_canonical(args.get("out"), sets, ranks.rank_to_id);
+        if (args.has("out")) fpg::write_output(args.get("out"), sets, ranks.rank_to_id, out_order);
         times.add("escrita", t.ms());
     }
     times.add("total", total.ms());

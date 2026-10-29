@@ -1,20 +1,31 @@
 #pragma once
-// Representação de itemsets minerados e escrita no formato canônico.
+// Representação de itemsets minerados e escrita da saída.
 //
 // Formato canônico: uma linha por itemset, itens em ordem crescente de id
 // original separados por espaço, seguidos de " (suporte)". As linhas são
 // ordenadas lexicograficamente (ordem de bytes, igual a `LC_ALL=C sort`).
+//
+// Saída em qualquer ordem (--out-order=any, etapa 3.2 do plano): as mesmas
+// linhas, mas na ordem em que a mineração as produz e com os itens na ordem da
+// busca, como o Borgelt escreve. Valida-se pelo resumo (fpg_canon --summary) ou
+// convertendo para a forma canônica (fpg_canon), fora do tempo medido.
 
 #include <cstdint>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
+#include "common/fimi.hpp"
 #include "common/summary.hpp"
 
 namespace fpg {
 
 // Itemsets em CSR. Os itens podem estar como ranks ou ids originais, conforme
 // quem produziu; to_canonical_lines recebe a tabela rank -> id quando preciso.
+//
+// Saída já formatada: `text` guarda linhas prontas (ids originais), somadas
+// aos itemsets em CSR; é como a GPU devolve a saída em qualquer ordem, e só
+// write_any a aceita. `n_text` é o número de linhas de `text`.
 //
 // Modo resumo (--no-output): com `summary` definido, add() só acumula o resumo
 // da saída (summary.hpp) e não guarda nada. `summary_ids`, se definido,
@@ -23,10 +34,15 @@ struct ItemsetList {
     std::vector<int32_t> items;
     std::vector<int64_t> offsets{0};
     std::vector<int32_t> support;
+    std::vector<char, DefaultInitAllocator<char>> text;  // sem zerar em resize
+    uint64_t n_text = 0;
     OutputSummary* summary = nullptr;
     const int32_t* summary_ids = nullptr;
 
+    // Itemsets em CSR (sem contar os de `text`).
     size_t size() const { return support.size(); }
+    // Todos os itemsets, inclusive os já formatados.
+    size_t n_all() const { return support.size() + n_text; }
     void add(const int32_t* it, int len, int32_t sup) {
         if (summary) {
             uint64_t s = 0;
@@ -57,5 +73,70 @@ void write_lines(const std::string& path, const std::vector<std::string>& lines)
 // todas as linhas num único buffer de texto e um vetor de (chave, posição) para
 // a ordenação: ~45 bytes por itemset em vez de ~80, e sem snprintf.
 void write_canonical(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id);
+
+// Escreve os itemsets em CSR na ordem em que estão, com os itens na ordem em que
+// estão (traduzidos por rank_to_id, se não vazio), e depois `sets.text`. Sem
+// ordenar: é a saída em qualquer ordem.
+void write_any(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id);
+
+enum class OutOrder { Canonical, Any };
+
+// "canonical" ou "any" (opção --out-order); outro valor é erro.
+inline OutOrder parse_out_order(const std::string& s) {
+    if (s == "canonical") return OutOrder::Canonical;
+    if (s == "any") return OutOrder::Any;
+    throw std::runtime_error("--out-order deve ser canonical ou any");
+}
+
+inline void write_output(const std::string& path, const ItemsetList& sets, const std::vector<int32_t>& rank_to_id,
+                         OutOrder order) {
+    if (order == OutOrder::Any) write_any(path, sets, rank_to_id);
+    else write_canonical(path, sets, rank_to_id);
+}
+
+// Lê linhas "i1 i2 ... (suporte)", com itens e linhas em qualquer ordem, e
+// chama add(itens, n, suporte) para cada uma. O conjunto vazio (linha só com o
+// suporte) é descartado. Aceita o texto em pedaços (feed várias vezes) e
+// lança std::runtime_error se o formato estiver errado.
+class ItemsetTextParser {
+public:
+    template <class Add>
+    void feed(const char* buf, size_t n, Add&& add) {
+        for (size_t i = 0; i < n; ++i) {
+            const char c = buf[i];
+            if (c >= '0' && c <= '9') {
+                cur_ = (cur_ < 0 ? 0 : cur_ * 10) + (c - '0');
+                if (cur_ > INT32_MAX) throw std::runtime_error("número fora de int32");
+            } else if (c == '(') {
+                if (in_sup_) throw std::runtime_error("suporte malformado");
+                if (cur_ >= 0) line_.push_back(static_cast<int32_t>(cur_));
+                cur_ = -1;
+                in_sup_ = true;
+            } else if (c == ')') {
+                if (!in_sup_ || cur_ < 0) throw std::runtime_error("suporte malformado");
+                if (!line_.empty()) add(line_.data(), static_cast<int>(line_.size()), static_cast<int32_t>(cur_));
+                line_.clear();
+                cur_ = -1;
+                in_sup_ = false;
+            } else {
+                if (cur_ >= 0 && !in_sup_) line_.push_back(static_cast<int32_t>(cur_));
+                if (!in_sup_) cur_ = -1;
+                if (c != ' ' && c != '\n' && c != '\r' && c != '\t') throw std::runtime_error("caractere inválido");
+            }
+        }
+    }
+    // Erro se o texto terminou no meio de uma linha.
+    void finish() const {
+        if (!line_.empty() || in_sup_ || cur_ >= 0) throw std::runtime_error("última linha sem suporte");
+    }
+
+private:
+    std::vector<int32_t> line_;
+    int64_t cur_ = -1;
+    bool in_sup_ = false;
+};
+
+// Linhas canônicas ordenadas de `sets`, inclusive as de `sets.text`.
+std::vector<std::string> to_canonical_lines_all(const ItemsetList& sets, const std::vector<int32_t>& rank_to_id);
 
 }  // namespace fpg

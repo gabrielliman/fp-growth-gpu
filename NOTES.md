@@ -714,3 +714,73 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   saída é grande (chess, mushroom, kosarak ×k 0,00085) quem manda é a escrita:
   próximo passo, etapa 3.2. As rodadas de `results/low_support/` e
   `results/no_output/` não foram refeitas e continuam com a leitura antiga.
+
+## 2026-10-29 — Etapa 3.2, passo 0: saída em qualquer ordem
+
+- **O que é.** `--out-order any` (em `fpg_seq`, `fpg_omp`, `fpg_gpu` e nos
+  baselines Apriori/Eclat; padrão continua `canonical`): as linhas saem na
+  ordem da mineração, com os itens na ordem da busca, como o Borgelt escreve.
+  No host, `write_any` formata e grava em blocos de 4 MB, sem ordenar. Na GPU
+  (`MineOptions::out_text`), a chave de ordenação e o radix sort saem do
+  caminho; a GPU formata as linhas (tamanho por itemset, scan, escrita: uma
+  thread por itemset) e copia só o texto pronto, que o host grava com um
+  `fwrite`. A formatação na GPU entra em `transferencia_d2h` (onde já ficavam a
+  chave e a ordenação) e aparece também na subetapa
+  `transferencia_d2h_formatacao`. Validação: `fpg_canon` converte para a forma
+  canônica (byte a byte igual à do sequencial em 25 combinações de base e
+  implementação) e o benchmark compara o resumo do arquivo
+  (`fpg_canon --summary`, fora do tempo medido; `FPG_OUT_ORDER=any`).
+- **Bug achado nos testes:** sem nenhum item frequente, `rank_to_id` fica vazio
+  e `gpu::mine` recusava `no_output` (e agora `out_text`), embora não houvesse
+  nada a traduzir: `fpg_gpu --no-output` abortava numa base sem itens
+  frequentes. A verificação passou a exigir a tabela só quando há itens.
+- **Armadilha de medição:** gravar por cima de um arquivo existente custa ~1 s
+  a mais no `fclose` (ext4 com `auto_da_alloc` força a escrita dos dados quando
+  um arquivo truncado é regravado): mushroom 0,05 com `--out-order any` deu
+  1.170 ms de escrita sobre um arquivo antigo e 123–151 ms num arquivo novo. O
+  `bench.py` apaga a saída depois de cada execução, então as rodadas não são
+  afetadas, mas medições à mão precisam apagar o arquivo antes.
+- **Hipótese (antes de medir).** Sequencial, só CPU, à mão: escrita de mushroom
+  0,05 1.050 → ~130 ms (a ordenação era 680 ms), kosarak 0,001 281 → 32 ms,
+  chess 0,5 343 → 155 ms. Na GPU dinâmica, a escrita é 85–89 % do total em
+  chess 0,5 e mushroom 0,05 (243 de 286 ms; 771 de 864 ms); sem ordenar e sem
+  formatar no host, sobra gravar o texto (~120 MB em mushroom 0,05, algumas
+  dezenas de ms no cache de páginas). Esperado: escrita da GPU 5–15× mais
+  rápida nessas configurações e o total da GPU perto do Borgelt (hoje a GPU
+  perde ponta a ponta nas 8 configurações de chess e mushroom do conjunto
+  padrão: 286 contra 45 ms em chess 0,5, 864 contra 83 ms em mushroom 0,05).
+  Nas configurações pequenas (chess 0,8, mushroom 0,3: 7 ms contra 3–5 ms) a
+  diferença é custo fixo e não deve mudar. No conjunto reduzido, mushroom 0,01
+  (90 M itemsets) deve ir de ~26 s de escrita canônica para alguns segundos,
+  agora limitado pela gravação de ~3 GB.
+- **Resultado (rodadas com `FPG_OUT_ORDER=any` dos conjuntos common, low e
+  large, mais uma rodada canônica do low com a leitura paralela para servir de
+  "antes"; 2.310 execuções, todas válidas pelo resumo do arquivo;
+  `results/any_order/`, `reports/relatorio_saida_qualquer_ordem.md`).**
+  Escrita, média geométrica antes/depois: GPU dinâmica 21× (common), 42× (low)
+  e 33× (large); sequencial e OpenMP 7–8×. Soma da escrita da GPU no low:
+  56,3 → 1,1 s. A hipótese subestimou o ganho da GPU (previsto 5–15×): sem a
+  ordenação, a escrita na GPU é só o `fwrite` do texto. Total da GPU dinâmica:
+  5,6× no low, 1,8× no common, 1,75× no large; mushroom 0,01 30,2 → 1,2 s;
+  chess 0,5 286 → 30 ms.
+- **Contra o Borgelt (ponta a ponta):** a GPU perdia em 13 de 24
+  configurações do low e agora não perde em nenhuma (razão Borgelt/GPU, média
+  geométrica, 0,74× → 4,1×); no common, 8 → 6 de 24 (2,3× → 4,0×), e as 6 são
+  chess 0,6–0,8 e mushroom 0,1–0,3, com 3–18 ms no Borgelt (custos fixos; chess
+  0,6 é empate: 12,78 contra 12,76 ms); no large, 2 → 0 de 21 (9,2× → 16×).
+  Como previsto, o Borgelt ficou em 1,00× nas três rodadas (controle).
+- **Regressões aparentes** no total do sequencial e do OpenMP em retail e
+  T10I4D100K (0,82–0,96×): a escrita melhorou nelas também; o que piorou foi a
+  leitura (retail 3,9 → 8,3 ms no sequencial) e, no OpenMP, construção e
+  mineração, que a mudança não toca. É deriva entre rodadas mais a leitura
+  paralela instável nas bases de poucos MB (TODO 2.10).
+- **O que sobra na saída da GPU:** a formatação na GPU é pequena (66 ms para
+  90 M itemsets); o resto é a cópia para memória paginável (425 ms em
+  mushroom 0,01, ~8 GB/s) e o `fwrite` para o cache de páginas (473 ms). A
+  cópia é irregular abaixo de 32 MB: o buffer de texto não usa páginas enormes
+  e o `cudaMemcpy` paga as faltas de página (kosarak 0,001, ~29 MB: 12 ms;
+  kosarak 0,0009, maior: 5 ms). Alvo da etapa 3.3 (memória *pinned*, TODO 2.11).
+- Rodada canônica nova do low: leitura da GPU dinâmica 2,2× mais rápida
+  (antes em `results/pre_read/low_support/`, comparação em
+  `results/comparacao_leitura/low_*.md`); `relatorio_fases_suporte_reduzido.md`
+  regenerado.
