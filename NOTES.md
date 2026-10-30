@@ -1348,3 +1348,140 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   registradores a menos, e os testes de caminhos longos ficaram. O que
   sobra do kosarak 0,00075 sem saída (GPU 14,4 s contra Borgelt 12,9 s) é o
   custo das 459 M construções condicionais pequenas (~1,3 itemset cada).
+
+## 2026-10-30 — TODO 2.13: por que o Apriori minera mais rápido no webdocs
+
+- **Situação com a etapa 4.3** (`results/large/`): no T40I10D1M o FP-Growth
+  em GPU já minera mais rápido que o Apriori em GPU em 0,0025 (2,0 contra
+  3,7 s) e 0,005 (0,67 contra 0,82 s); só perde em 0,01 (303 contra 56 ms),
+  onde a pré-construção (219 ms) é quase todo o custo, e em 0,0025 a passada
+  única estoura a capacidade da saída e é refeita inteira (retentativa de
+  757 ms). No webdocs a diferença é grande: 0,08 11,0 contra 1,0 s, 0,1 3,3
+  contra 0,13 s.
+- **Diagnóstico** (`--task-log` e `--block-stats`, webdocs 0,08 sem saída,
+  10,97 s de mineração). São 679 lançamentos: o principal leva 140 ms; os
+  678 estouros viram, em série, uma projeção sobre a base inteira (1,66 M
+  transações), uma construção de grade, e um lançamento próprio com
+  preparação: soma dos lançamentos dos estouros 7,0 s (mediana 0,14 ms,
+  média 10 ms, máx. 202 ms) e ~3,6 s de projeção, construção e preparação
+  no host. **O custo está nos estouros**, não em árvores largas no kernel
+  principal. Ainda no principal, as cinco construções mais longas (91–139
+  ms, raízes 339–343) são construções de profundidade 1 que *falham* por
+  falta de arena (34 MB por bloco): o tempo é gasto e descartado.
+- **Desperdício nos estouros.** As 678 construções que falharam somavam
+  29,9 s de tempo de bloco (mediana 61 ms nas de profundidade 2, as raízes
+  dos lançamentos de estouro), e em 39 lançamentos a construção mais longa
+  era uma falha (5,0 s de caminho crítico). A ocupação dos lançamentos de
+  estouro era 3,8 % (68 s de construções em 7,0 s × 256 blocos).
+- **Correção 1: falha antecipada** em `build_conditional`. A falha só
+  aparecia na reserva da árvore ou da sparse table, depois da ordenação dos
+  caminhos (a parte cara). Logo depois de P2 e n2, o que ainda falta
+  reservar contando a árvore com N = 0 (buffers da ordenação, sparse table
+  n2 × níveis, cabeçalho, cursor) é um limite inferior exato: se não cabe, a
+  construção certamente falharia, então falhar ali dá o mesmo resultado.
+  webdocs 0,08: mineração 10,97 → 8,95 s; falhas 29,9 → 5,0 s de bloco;
+  lançamento principal 140 → 50 ms.
+- **Correção 2: pré-construção nas árvores dos estouros.** A árvore projetada
+  de cada estouro tem raízes gigantes como a global (construções de 60–200
+  ms num bloco só, que estouravam de novo: 413 dos 678 estouros vinham de
+  dentro de lançamentos de estouro). A escolha da 4.2 virou `pick_prebuild`
+  e vale também para cada job de estouro (`estimate_needs` + `prebuild` na
+  árvore projetada; tempo em `mineracao_preconstrucao` e `mineracao`;
+  `pre_construidas_estouros` no stderr). webdocs 0,08: 8,95 → 3,52 s, 265
+  estouros (os do lançamento principal), 1.878 raízes pré-construídas nos
+  jobs, mesmo hash. Ainda sobra custo fixo por estouro (~10 ms: projeção
+  sobre a base inteira, pré-construção e lançamento próprios; os kernels dos
+  266 lançamentos somam 733 ms para 52 ms de trabalho por bloco): o próximo
+  passo seria tratar os estouros de um lançamento em lote, num job só.
+  Kernels: dinâmico 119 → 120 registradores, estático 113 → 120, sem pilha.
+- **Testes:** suíte 3143 verificações, 0 falhas (nova: a pré-construção nos
+  estouros é exercitada na variante de arena de 32 KB; `n_prebuilt` continua
+  contando só as raízes da árvore global). `validate_gpu.sh` com estouros
+  reais (webdocs 0,08 e 0,1, T10I4D10M 0,0001, T40I10D1M 0,01, kosarak ×8
+  0,00085) e com arena de 256 KB e 1 MB nas comuns (dinâmica, estática, duas
+  passadas com 8 blocos, sem saída).
+- **Hipótese da medição** (GPU estática e dinâmica nos três conjuntos, contra
+  a rodada da 2.12): só mudam as configurações com estouros. Mineração
+  dinâmica: webdocs 0,08 ~3× (11,0 → ~3,6 s), 0,1 ~2× (3,3 → ~1,5 s),
+  T10I4D10M 0,0001 e T40I10D1M (poucos estouros) ±5 %; common e low sem
+  estouros nas arenas automáticas: iguais (±3 %), estática igual apesar dos
+  7 registradores a mais (a ocupação já é limitada pela memória
+  compartilhada a 2 blocos por SM). Com isso o FP-Growth em GPU segue mais
+  lento que o Apriori no webdocs 0,08 (1,0 s), mas a diferença cai de 11×
+  para ~3,5×.
+- **Resultado da medição das correções 1 e 2** (GPU estática e dinâmica nos
+  três conjuntos, Borgelt de controle 1,00–1,01×; todas válidas; contra a
+  rodada da 2.12). **Confirmado:** mineração dinâmica webdocs 0,08 10,98 →
+  3,52 s (3,12×; previsto ~3×), 0,1 3,33 → 1,55 s (2,15×; ~2×), soma do large
+  19,7 → 10,4 s; T40I10D1M, T10I4D10M, common e low iguais (±2 %). Estática:
+  ~1 % mais lenta de modo uniforme no low (0,98–0,99×, 14 configurações
+  acima do ruído); provável efeito dos 7 registradores a mais ou da conta
+  da falha antecipada em cada construção; aceito. Agora o FP-Growth em GPU
+  minera o webdocs 0,08 em 3,5 s contra 1,0 s do Apriori (era 11×, ficou
+  3,5×). (Nota de processo: um `git checkout` do mine.cu, que era para
+  desfazer só uma linha de teste, apagou as correções 1 e 2; reapliquei-as
+  pelo texto das edições, e o binário recompilado difere do medido só nos
+  17 bytes de nomes internos do fatbin.)
+- **Correção 3: passada única abortável.** As retentativas da passada única
+  apareciam em muitas configurações e custavam uma mineração inteira cada
+  (chess 0,35 144 de 296 ms, retail 3e-5 98 ms, accidents 0,1 201 ms,
+  kosarak 0,00085 153 ms, T40I10D1M 0,0025 748 ms; ~900 ms dos 2.130 ms de
+  mineração do low), porque a tentativa que estoura a capacidade (4 M
+  itemsets / 24 M itens) minerava até o fim só para contar o tamanho exato.
+  Começar com a capacidade do orçamento (64 M / 256 M) resolve a mineração,
+  mas reservar ~2 GB custa ~3,4 ms a mais no total de toda base pequena
+  (chess 0,8: total 5,4 → 8,9 ms), fora das etapas cronometradas; nenhuma
+  grandeza da árvore separa as saídas grandes (chess 0,35 tem 26 mil nós).
+  Agora a tentativa que estoura é abortada (`MineCtx::abort_ovf`: os blocos
+  param de pegar tarefas e, no `run_stack`, de expandir quadros) e repetida
+  com 8× a capacidade, até o orçamento; acima dele, duas passadas como
+  antes. Primeira versão sem a parada dentro da tarefa: muito pior (chess
+  0,35 3,1 s): cada bloco terminava sozinho a subárvore que tinha, com os
+  outros já parados. `MineOptions::out_cap_sets` (só testes) força
+  capacidade inicial pequena. Kernels: 120 registradores, sem pilha.
+- **Testes:** suíte com capacidade inicial de 16 itemsets (estática e
+  dinâmica, com e sem arena de 32 KB): 3359 verificações, 0 falhas;
+  `validate_gpu.sh` nas configurações com retentativa (chess 0,35, retail
+  3e-5, accidents 0,1, kosarak 0,00085, mushroom 0,05, T10I4D100K 3e-5),
+  estática e arena de 256 KB: OK.
+- **Hipótese da medição** (binário com as correções 1 a 3, contra a rodada
+  das correções 1 e 2): mineração dinâmica chess 0,35 ~1,6× (292 → ~180 ms),
+  retail 3e-5 ~1,7×, accidents 0,1 ~1,3×, kosarak 0,00085 ~1,4× (também nas
+  réplicas), T10I4D100K 3e-5 ~1,2×, mushroom 0,01 ~1,3× (duas passadas, com
+  menos desperdício), T40I10D1M 0,0025 ~1,2×; low ~1,15× na soma da
+  mineração; configurações sem retentativa iguais. Estática: só as com
+  retentativa melhoram (mesma lógica).
+- **Resultado da correção 3** (contra as correções 1 e 2; Borgelt 1,00×;
+  todas válidas; `results/tmp/g213b_*`). **Confirmado** na dinâmica: low
+  mineração 2.130 → 1.642 ms (1,13× em média geométrica; previsto ~1,15× na
+  soma, foi 1,30×): chess 0,35 1,61× (previsto ~1,6×), retail 3e-5 1,73×
+  (~1,7×), accidents 0,1 1,35× (~1,3×), kosarak 0,00085 1,36× (~1,4×, igual
+  nas réplicas), mushroom 0,01 1,24× (~1,3×), 0,03 1,55× (não previsto: a
+  retentativa dela não estava na minha lista), T10I4D100K 3e-5 1,20× (~1,2×),
+  T40I10D1M 0,0025 1,19× (~1,2×); large 10,4 → 9,8 s; common igual.
+  Estática: ganhos grandes onde havia retentativa (chess 0,35 6,19 → 3,52 s,
+  kosarak 0,00085 9,5 → 5,5 s, retail 3e-5 1,86×; low 47,0 → 31,0 s), mas
+  **2–3 % pior** nas demais (chess 0,5 465 → 477 ms, kosarak 0,001 527 →
+  538). Causa: a leitura volátil do sinalizador em memória global a cada
+  quadro do `run_stack` põe a latência de um acesso global em cada iteração
+  da busca estática (muitos quadros pequenos). Ajuste: ler a cada 8 quadros
+  (contador uniforme no bloco). Teste rápido da estática, mediana de 5:
+  chess 0,5 477 → 470 ms (antes da correção 3: 465), kosarak 0,001 539 →
+  530 (527), accidents 0,3 100,9 → 99,3 (98,5). Kernel dinâmico 118
+  registradores, estático 120, sem pilha. Rodada final refeita com isso.
+- **Resultado final da 2.13** (correções 1 a 3 com o ajuste; GPU estática e
+  dinâmica nos três conjuntos, Borgelt de controle 1,00×; todas válidas;
+  `results/comparacao_213/`, contra a rodada da 2.12, agora em
+  `results/pre_213/`; as comparações de cada passo estão em
+  `results/comparacao_213/intermediarias/`). Mineração da dinâmica: common
+  igual (1,01×), low 1,13× em média geométrica (2.126 → 1.656 ms), large
+  1,18× (19,7 → 9,8 s; webdocs 0,08 11,0 → 3,5 s, 0,1 3,3 → 1,5 s, kosarak
+  0,00085 e réplicas 1,35×, T40I10D1M 0,0025 1,19×). Total da dinâmica:
+  1,01×, 1,05× e 1,13×. Única piora na dinâmica: mushroom 0,02 0,95× (+2 ms;
+  a saída passa do primeiro múltiplo de 8 e faz três tentativas, onde antes
+  fazia uma retentativa no tamanho exato). Estática: low 1,20× (46,4 →
+  30,6 s), large 1,12×, com resíduo de 2 % nas configurações sem retentativa
+  (0,96–0,99×). Contra o Apriori em GPU no núcleo: webdocs 0,08 GPU
+  FP-Growth 3,6 s contra Apriori 3,0 s (0,8×; era 0,3×), 0,1 1,6 contra 1,8 s
+  (1,1×); no T40I10D1M o FP-Growth ganha nos três suportes (1,8–2,5×). Resta no webdocs o
+  custo fixo por estouro (TODO 2.13).

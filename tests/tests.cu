@@ -70,6 +70,10 @@ SeqResult run_seq(const Csr& db, int32_t minsup) {
 OutputSummary summary_of_lines(const std::vector<std::string>& lines);
 
 // Compara pré-processamento, árvore e (opcionalmente) mineração da GPU com o sequencial.
+// TODO 2.13: raízes pré-construídas nas árvores projetadas dos estouros, somadas
+// sobre as bases (variante de arena de 32 KB com todas as raízes pré-construídas).
+int64_t g_prebuilt_jobs = 0;
+
 void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool with_mining) {
     SeqResult s = run_seq(db, minsup);
     int32_t max_id = -1;
@@ -166,6 +170,21 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                 ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
                 expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": grain auto" + names[variant]);
             }
+            // TODO 2.13: passada única com capacidade inicial de 16 itemsets: as
+            // tentativas que estouram são abortadas e repetidas com 8x a
+            // capacidade (estática e dinâmica, também com arena de 32 KB).
+            for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic})
+                for (size_t arena : {size_t(0), size_t(32) << 10}) {
+                    gpu::MineOptions mo;
+                    mo.mode = mode;
+                    mo.out_cap_sets = 16;
+                    mo.arena_bytes = arena;
+                    gpu::MineStats ms;
+                    ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                    expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets,
+                           label + ": capacidade inicial 16" + (mode == gpu::MineMode::Static ? " static" : " dynamic") +
+                               (arena ? " (arena 32 KB)" : ""));
+                }
             // Etapa 4.2: todas as raízes pré-construídas (prebuild_min 1), também
             // com arena pequena (estouros dentro das árvores prontas), dois blocos
             // (espera na fila), duas passadas (lotes de raízes) e só o resumo.
@@ -196,6 +215,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                 ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
                 const std::string tag = label + ": pre-construcao" + names[variant];
                 expect(ms.n_prebuilt == with_base, tag + " (raizes)");
+                if (variant == 1) g_prebuilt_jobs += ms.n_prebuilt_jobs;
                 if (variant == 4) {
                     expect(ms.summary == summary_of_lines(s.sets), tag);
                 } else {
@@ -674,6 +694,7 @@ int main(int argc, char** argv) {
         Csr none = make_csr({{1, 2}, {3}, {4, 5}});
         check_any_order("sem itens frequentes", none, 2);
         check_summary("sem itens frequentes resumo", none, 2);
+        expect(g_prebuilt_jobs > 0, "pre-construcao nas arvores dos estouros exercitada");
     }
 
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);

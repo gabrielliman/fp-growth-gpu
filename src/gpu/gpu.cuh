@@ -241,6 +241,9 @@ struct MineOptions {
     size_t pool_bytes = 0;            // bytes do pool global de tarefas (0 = automático)
     int queue_capacity = 1 << 16;
     bool two_pass = false;            // força a saída em duas passadas (contagem + escrita)
+    // Capacidade inicial da passada única em itemsets (itens: 4x); 0 = 4 M / 24 M.
+    // Só para testes (força tentativas abortadas e o crescimento da capacidade).
+    unsigned long long out_cap_sets = 0;
     // Dinâmica: raízes com base >= split_min vão para a rotina de grade inteira.
     // Desligado por padrão (0): testado em accidents, piorou 1,5–2x, porque as
     // construções gigantes já rodam em paralelo, cada uma num bloco.
@@ -278,6 +281,7 @@ struct MineStats {
     int64_t n_overflow_tasks = 0;
     int64_t n_split = 0;              // raízes divididas pela rotina de grade (split_min)
     int64_t n_prebuilt = 0;           // raízes com a árvore de primeiro nível pré-construída (prebuild_min)
+    int64_t n_prebuilt_jobs = 0;      // o mesmo nas árvores projetadas dos estouros (TODO 2.13)
     double prebuild_ms = 0;           // tempo da pré-construção (dentro de mineracao_preparacao)
     int64_t n_tasks = 0;
     int64_t n_enqueued = 0;

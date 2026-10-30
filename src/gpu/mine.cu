@@ -106,6 +106,7 @@ struct MineCtx {
     int32_t* out_len;
     int32_t* out_sup;
     int* out_overflow;
+    int32_t abort_ovf;  // TODO 2.13: com a saída estourada, os blocos param de pegar trabalho
 
     // Tarefas que estouraram a arena (só na passada 2).
     int32_t* ovf_suffix;  // max_ovf * max_depth
@@ -279,6 +280,16 @@ __device__ bool build_conditional(const TreeView& T, int32_t y, int32_t minsup, 
     int32_t* ord = ar.scratch<int32_t>(n2);
     int32_t* tmp = ar.scratch<int32_t>(n2);
     if (ar.failed) return fail();
+    // TODO 2.13: o que ainda falta reservar depois da ordenação, contando a
+    // árvore com N = 0, é um limite inferior exato; se nem isso cabe, a
+    // construção estouraria depois da ordenação (a parte cara: no webdocs,
+    // 60–200 ms por construção descartada). Falha já, com o mesmo resultado.
+    {
+        auto al = [](int64_t n) { return Arena::align(size_t(n) * sizeof(int32_t)); };
+        const size_t rest = al(n2 + 1) * 3 + al(P2) + al(n2) + al(y + 1) * 2 + al(y) * 2 +
+                            al(int64_t(n2) * sparse_levels(n2));
+        if (ar.top - ar.bottom < rest) return fail();
+    }
     for (int32_t j = tid; j < m; j += kBlock) {
         if (noff[j + 1] == noff[j]) continue;
         int32_t k = pidx[j], o = noff[j];
@@ -738,6 +749,7 @@ __device__ void start_prebuilt(const MineCtx& cx, const Task& task, int32_t* suf
 // Esvazia a pilha de quadros (busca em profundidade local).
 __device__ void run_stack(const MineCtx& cx, int32_t root, int32_t* suffix, Frame* frames, int32_t n_frames,
                           Arena& ar, int32_t* smem_hist, bool dynamic, BlockWork& bw, Shared& sh) {
+    int32_t iter = 0;
     while (n_frames > 0) {
         Frame& F = frames[n_frames - 1];
         const int32_t next = F.next;
@@ -750,8 +762,18 @@ __device__ void run_stack(const MineCtx& cx, int32_t root, int32_t* suffix, Fram
         const TreeView t = F.t;
         const int32_t depth = F.depth;
         __syncthreads();
-        if (threadIdx.x == 0) F.next = next + 1;
+        // TODO 2.13: saída estourada numa tentativa abortável: para também no
+        // meio da tarefa (uma subárvore inteira num bloco só, com os outros
+        // blocos já parados, serializava o resto: chess 0,35 2,9 s). A leitura
+        // global fica a cada 8 quadros: a cada quadro, a latência dela deixava
+        // a estática 2–3 % mais lenta.
+        const bool check = cx.abort_ovf && (++iter & 7) == 0;
+        if (threadIdx.x == 0) {
+            F.next = next + 1;
+            if (check) sh.i0 = *(volatile int*)cx.out_overflow;
+        }
         __syncthreads();
+        if (check && sh.i0) return;
         expand(cx, t, t.fitems[next], depth, root, suffix, frames, n_frames, ar, smem_hist, dynamic, bw, sh);
     }
 }
@@ -779,9 +801,11 @@ __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
         int s = blockIdx.x % cx.n_slots;
         while (atomicCAS(&cx.slot_lock[s], 0, 1) != 0) s = (s + 1) % cx.n_slots;
         sh.i1 = s;
+        sh.i0 = cx.abort_ovf && *(volatile int*)cx.out_overflow;
     }
     __syncthreads();
     const int slot = sh.i1;
+    const bool skip = sh.i0;
     const long long t0 = clock64();
 
     Frame* frames;
@@ -789,9 +813,11 @@ __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
     Arena ar = open_arena(cx, slot, frames, suffix);
     BlockWork bw;
     int32_t n_frames = 0;
-    expand(cx, cx.root, cx.root.fitems[root], cx.prefix_len, root, suffix, frames, n_frames, ar, smem_hist, false, bw,
-           sh);
-    run_stack(cx, root, suffix, frames, n_frames, ar, smem_hist, false, bw, sh);
+    if (!skip) {
+        expand(cx, cx.root, cx.root.fitems[root], cx.prefix_len, root, suffix, frames, n_frames, ar, smem_hist, false,
+               bw, sh);
+        run_stack(cx, root, suffix, frames, n_frames, ar, smem_hist, false, bw, sh);
+    }
     bw.flush(cx);
 
     __syncthreads();
@@ -825,7 +851,8 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
     while (true) {
         if (threadIdx.x == 0) {
             int state;
-            if (try_dequeue(cx, sh.task)) state = 1;
+            if (cx.abort_ovf && *(volatile int*)cx.out_overflow) state = 2;
+            else if (try_dequeue(cx, sh.task)) state = 1;
             else if (*(volatile unsigned long long*)cx.pending == 0) state = 2;
             else state = 0;
             sh.i0 = state;
@@ -1431,23 +1458,9 @@ public:
         // Etapa 4.2: as raízes gigantes têm a árvore de primeiro nível construída
         // antes do kernel; a arena passa a ser dimensionada pelas outras raízes e
         // pela maior construção dentro das árvores pré-construídas.
+        stack_bytes_ = stack_bytes;
         if (dynamic_ && opt.prebuild_min > 0 && opt.split_min == 0 && n_items > 0) {
-            // Gigante: base >= prebuild_min e maior que a parte média de um bloco
-            // (sozinha num bloco, seria o caminho crítico), ou cuja construção não
-            // cabe na maior arena possível (estouraria e seria refeita no host).
-            int64_t total_base = 0;
-            for (int32_t y = 0; y < n_items; ++y) total_base += root_base_[y];
-            const double share = opt.prebuild_rel * double(total_base) / n_slots_;
-            std::vector<int32_t> ys;
-            int64_t sum = 0;
-            for (int32_t y = n_items - 1; y >= 0; --y)
-                if (root_base_[y] >= opt.prebuild_min &&
-                    (double(root_base_[y]) >= share || root_need_[y] + stack_bytes > arena_bytes_) &&
-                    sum + root_base_[y] < (int64_t(1) << 30)) {
-                    ys.push_back(y);
-                    sum += root_base_[y];
-                }
-            std::reverse(ys.begin(), ys.end());
+            const std::vector<int32_t> ys = pick_prebuild(n_items);
             if (!ys.empty()) {
                 GpuTimer tp;
                 std::vector<size_t> needs;
@@ -1487,6 +1500,27 @@ public:
         stats_.n_blocks = n_slots_;
         stats_.grain = grain_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
+    }
+
+    // Etapa 4.2: raízes a pré-construir, pelas bases e necessidades de
+    // estimate_needs. Gigante: base >= prebuild_min e maior que a parte média de
+    // um bloco (sozinha num bloco, seria o caminho crítico), ou cuja construção
+    // não cabe na arena (estouraria e seria refeita no host).
+    std::vector<int32_t> pick_prebuild(int32_t n_items) const {
+        int64_t total_base = 0;
+        for (int32_t y = 0; y < n_items; ++y) total_base += root_base_[y];
+        const double share = opt_.prebuild_rel * double(total_base) / n_slots_;
+        std::vector<int32_t> ys;
+        int64_t sum = 0;
+        for (int32_t y = n_items - 1; y >= 0; --y)
+            if (root_base_[y] >= opt_.prebuild_min &&
+                (double(root_base_[y]) >= share || root_need_[y] + stack_bytes_ > arena_bytes_) &&
+                sum + root_base_[y] < (int64_t(1) << 30)) {
+                ys.push_back(y);
+                sum += root_base_[y];
+            }
+        std::reverse(ys.begin(), ys.end());
+        return ys;
     }
 
     // Memória (bytes) de build_conditional com m nós do item na árvore e base de
@@ -1740,8 +1774,28 @@ public:
                     overflow.push_back({y});
                     ++stats_.n_split;
                 }
+            // TODO 2.13: a árvore projetada de um estouro tem as mesmas raízes
+            // gigantes (no webdocs, construções de ~60–200 ms num bloco só, que
+            // estouravam de novo); a mesma pré-construção vale para ela.
+            if (!global_job) {
+                pre_has_.clear();
+                if (dynamic_ && opt_.prebuild_min > 0 && opt_.split_min == 0 && tree.n_items > 0) {
+                    GpuTimer tp;
+                    size_t tn = 0, ts = 0;
+                    estimate_needs(tree, tn, ts);
+                    const std::vector<int32_t> ys = pick_prebuild(tree.n_items);
+                    if (!ys.empty()) {
+                        std::vector<size_t> needs;
+                        prebuild(tree, ys, needs);
+                        stats_.n_prebuilt_jobs += int64_t(ys.size());
+                    }
+                    const double ms = tp.ms();
+                    times.add("mineracao_preconstrucao", ms);
+                    times.add("mineracao", ms);
+                }
+            }
             std::vector<int32_t> root_items;
-            if (global_job && !pre_has_.empty()) {
+            if (!pre_has_.empty()) {
                 root_items.resize(view.n_fitems);
                 thrust::copy(fitems.begin(), fitems.begin() + view.n_fitems, root_items.begin());
                 pre_items_ = &root_items;
@@ -1934,23 +1988,26 @@ private:
             // Passada única otimista. Os contadores globais continuam somando depois
             // que o buffer enche, então uma tentativa que estoura sai com o tamanho
             // exato da saída e faz o papel da passada de contagem.
-            unsigned long long ns = 0, ni = 0;
-            if (run_pass(cx, 0, n_roots, 4ull << 20, 24ull << 20, "mineracao_passada_unica", out, overflow, times,
-                         ns, ni))
-                return;
-            if (ns <= budget_sets && ni <= budget_items) {
-                unsigned long long cs = ns, ci = ni;
-                if (dynamic_) {  // estouros de arena podem variar entre execuções
-                    cs += cs / 8 + 1024;
-                    ci += ci / 8 + 8192;
-                }
-                while (!run_pass(cx, 0, n_roots, cs, ci, "mineracao_passada_retentativa", out, overflow, times, ns,
-                                 ni)) {
-                    cs = 2 * std::max(cs, ns);
-                    ci = 2 * std::max(ci, ni);
-                }
-                return;
+            // TODO 2.13: uma tentativa que estoura a capacidade é abortada (os
+            // blocos param de pegar trabalho) e repetida com 8x a capacidade, até
+            // o orçamento. Antes ela minerava até o fim só para contar o tamanho
+            // exato, e a retentativa refazia tudo (chess 0,35: 144 de 296 ms;
+            // T40I10D1M 0,0025: 748 ms); agora o desperdício fica em ~1/8 do
+            // trabalho, e só as saídas grandes reservam buffers grandes (começar
+            // com o orçamento custava ~3,4 ms a mais em toda base pequena).
+            unsigned long long cs = opt_.out_cap_sets ? opt_.out_cap_sets : 4ull << 20;
+            unsigned long long ci = opt_.out_cap_sets ? 4 * opt_.out_cap_sets : 24ull << 20;
+            cx.abort_ovf = 1;
+            const char* label = "mineracao_passada_unica";
+            while (true) {
+                unsigned long long ns = 0, ni = 0;
+                if (run_pass(cx, 0, n_roots, cs, ci, label, out, overflow, times, ns, ni)) return;
+                if (cs >= budget_sets && ci >= budget_items) break;
+                cs = std::min(budget_sets, 8 * cs);
+                ci = std::min(budget_items, 8 * ci);
+                label = "mineracao_passada_retentativa";
             }
+            cx.abort_ovf = 0;
             // Saída maior que o orçamento: duas passadas com lotes por raiz.
         }
 
@@ -2172,6 +2229,7 @@ private:
     int grain_ = 0;         // grain usado (opt_.grain, ou grain_min com --grain auto)
     unsigned long long q_low_ = ~0ull;  // limite de publicação sob demanda (grain auto)
     int32_t max_path_ = 0;  // caminho mais longo da árvore global (limita o sufixo)
+    size_t stack_bytes_ = 0;  // pilha de quadros e sufixo no fundo de cada arena
     DevBuf arenas_, pool_;
     dvec<char> q_task_;
     dvec<int> slot_lock_, error_, blk_tasks_, blk_slot_, out_ovf_, ovf_count_;

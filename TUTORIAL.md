@@ -168,7 +168,9 @@ suporte mínimo como **fração**; a contagem absoluta é `ceil(minsup · n)`.
   valor), para que os kernels sejam carregados aqui e não no primeiro
   lançamento, dentro das etapas.
 - **stderr**: resumo `chave=valor` (itens frequentes, nós da árvore, itemsets,
-  tarefas, estouros, desbalanceamento, memória, barramento PCI).
+  tarefas, estouros, desbalanceamento, memória, barramento PCI; `pre_construidas` e
+  `pre_construidas_estouros` contam as raízes pré-construídas na árvore global e nas
+  árvores projetadas dos estouros).
 
 ### 4.2 Sequencial
 
@@ -332,7 +334,7 @@ texto na GPU, e a cópia para o host entra na `escrita`.
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 2458 verificações: bases à mão, casos de borda (inclusive prefixos no fim da janela do radix), 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela, leitura direto para a GPU, construção com merge e com radix, pré-construção das raízes gigantes (5 variantes)
+./build/tests                 # 3359 verificações: bases à mão, casos de borda (inclusive prefixos no fim da janela do radix), 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, caminhos únicos longos, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela, leitura direto para a GPU, construção com merge e com radix, pré-construção das raízes gigantes (5 variantes, também nas árvores dos estouros), grain auto sob pressão (pool, fila, blocos), passada única com capacidade inicial pequena (tentativas abortadas)
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```
