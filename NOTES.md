@@ -1164,3 +1164,137 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   resto do kosarak, chess, mushroom, retail e T10I4D100K: igual (0,98–1,01×).
   Critério da etapa 4 ("desbalanceamento menor em accidents"): 0,6 de ~39
   para ~12, 0,3 de ~10 para ~1,6 (`runs.csv`).
+
+## 2026-10-30 — Etapa 4.3: `grain` automático (TODO 2.4)
+
+- **Interação com a 4.2.** O `grain` só decide, em `expand`, se uma árvore
+  condicional recém-construída vira tarefa da fila (`publish_subtree`) ou
+  quadro da pilha local. As tarefas `kPrebuilt` (um filho de uma árvore
+  pronta) expandem pelo mesmo `run_stack`, então as árvores de segundo nível
+  das raízes gigantes passam pelo mesmo limiar. Nada a mudar ali.
+- **Dados antigos** (`results/grain.csv` e `results/low_support/grain.csv`,
+  anteriores às etapas 3 e 4, 12 configurações, grains 0–4096): o 16 fica a
+  até 5 % do melhor nas 12; o 64 (padrão) chega a 3,69× pior (mushroom 0,1)
+  e 1,49× (mushroom 0,03); 256 e acima pioram muito nas densas pequenas
+  (chess 0,6: 5,3× com 256, 25× com 1024) e nas esparsas com poucos itens
+  por base (T10I4D100K 0,002: 1,84×); 0 perde 1,5–3× no chess e 1,2–1,4×
+  no kosarak 0,001 e retail 0,0001 (sobrecarga da fila).
+- **Hipótese** (antes da varredura, `scripts/bench_grain.py`, grains 0, 8,
+  16, 32, 64, 128, 256 e 1024, `--no-output`, 1 aquecimento + 3 medidas,
+  55 configurações dos três conjuntos): com o código atual o 16 continua a
+  até 5 % do melhor em pelo menos 90 % das configurações; o 64 fica 1,5–4×
+  pior nas de mushroom com suporte ≤ 0,1 e no chess baixo, e empata (±5 %)
+  em accidents, retail, kosarak e nas bases grandes (onde o tempo é das
+  construções gigantes, não da fila). O 0 e o 8 perdem 1,1–1,5× onde há
+  muitas árvores pequenas (kosarak, retail baixo, webdocs). Se isso valer, a
+  regra pode ser quase constante (16), com um ajuste só se as bases grandes
+  preferirem grains maiores; espero no máximo um caso fora dos 10 % com 16
+  fixo.
+- **Primeira varredura** (código do HEAD d623304, 55 configurações, 21 min,
+  todas válidas; `results/grain_auto/antes_reciclagem/varredura.csv`).
+  **Hipótese errada.** O 16 fica fora dos 10 % em 12 configurações (pior:
+  chess 0,35 1,77×, kosarak 0,00085 1,75×, T10I4D100K 3e-5 1,37×,
+  mushroom 0,01 1,24×), e nenhum grain fixo serve: o melhor fixo (32) também
+  erra 12 e chega a 2,75× (mushroom 0,1). As pesadas (chess ≤ 0,35, kosarak
+  0,00085, mushroom 0,01, T10I4D100K 3e-5, retail 1e-4) pedem ≥ 32–64; as
+  leves (chess 0,7–0,8, mushroom 0,2–0,3, accidents 0,8) pedem ≤ 8–16. As
+  bases grandes são indiferentes (±2 %: o tempo é das construções gigantes).
+- **Por que nenhuma regra pela árvore funciona.** mushroom 0,05 e 0,01 têm
+  árvores quase iguais (305 e 277 nós por item frequente, 8.124 transações)
+  e precisam de grains opostos (≤ 16 contra 32–64); o que muda é o volume de
+  mineração, que não se conhece antes de minerar.
+- **Mecanismo.** Com grain pequeno, `enfileiradas` cai em vez de subir
+  (kosarak 0,00085: 124 mil com 0 contra 269 mil com 64) e o
+  desbalanceamento sobe (chess 0,35: 16 com 0). O pool da fila era só
+  incrementado, nunca devolvido: as árvores pequenas do começo o esgotavam, e
+  daí em diante nenhuma árvore era publicada, nem as grandes do fim, que
+  ficavam num bloco só. No kosarak a fila (65.536 posições) enchia antes, e
+  cada publicação recusada pela fila perdia o espaço já reservado no pool.
+  Com `--pool-mb 2048` e grain 16: chess 0,35 262 → 162 ms (desbalanceamento
+  1,77 → 1,00), mushroom 0,01 84 → 76; kosarak não muda (é a fila).
+- **O que mudou.** (1) Pool reciclável: blocos de 2^c bytes por classe, com
+  uma lista livre sem trava por classe (cabeça com marca contra ABA); a
+  tarefa `kSubtree` devolve o seu bloco ao terminar, e uma publicação
+  recusada pela fila devolve o que reservou. (2) `--grain auto` (padrão):
+  `grain_min` 16 e publicação sob demanda, só quando a fila tem menos de
+  `fila_demanda` (2) × blocos tarefas esperando; com a fila abastecida
+  ninguém espera a árvore, e publicar só custaria a cópia. O grain fixo
+  continua disponível e sem o limite de demanda. Desvio do plano: a regra
+  não usa só grandezas anteriores à mineração (impossível, acima), mas o
+  estado da fila durante a mineração. Tentativa descartada: subir o grain
+  4× a cada quarto do pool consumido (sem reciclagem): chess 0,45 piorou
+  34,6 → 37 ms, e mushroom 0,01 oscilava 81–116 ms conforme o momento em
+  que o pool esgotava. Kernel dinâmico: 120 → 122 registradores, sem pilha.
+- **Testes:** suíte com `dynamic/auto` (e o grain usado) e seis variantes do
+  auto sob pressão (pool de 64 KB, fila de 16, 2 blocos com demanda 1, duas
+  passadas, grain 0 com pool de 64 KB, sem demanda): 3019 verificações, 0
+  falhas. `validate_gpu.sh` com o padrão, com `--grain 0 --pool-mb 1`
+  (reciclagem intensa), `--queue 64 --blocks 4` e `--two-pass --arena-kb 256`
+  em 8 configurações (inclusive chess 0,35 e mushroom 0,01, este com
+  `FPG_MEM_LIMIT=auto`: com 20 GB o `--debug` estoura a RAM), e o padrão em
+  webdocs 0,2, T40I10D1M 0,01, T10I4D10M 0,001, kosarak ×8 0,002 e
+  accidents 0,1: tudo OK.
+- **Hipótese da segunda varredura** (mesmas 55 configurações, grains fixos
+  e as variantes do auto, com o código novo): o auto fica a até 10 % do
+  melhor grain fixo em todas as configurações acima de ~2 ms de mineração;
+  nas de menos de 1 ms (retail common, accidents 0,8, mushroom 0,3) as
+  diferenças entre grains são de 0,1–0,2 ms e ruído. No teste rápido (13
+  configurações, melhor de 3): chess 0,35 155 contra 152 ms (64 fixo),
+  kosarak 0,00085 167 contra 164, mushroom 0,01 71 contra 68, chess 0,45
+  35,8 contra 33,2 (1,08×, o mais apertado), retail 3e-5 104 (melhor que
+  todo fixo: 113 com 16, 239 com 64). Os grains fixos pequenos também
+  melhoram com a reciclagem (chess 0,35 com 16: 262 → 167 ms).
+- **Resultado da segunda varredura** (34 min, todas válidas;
+  `results/grain_auto/varredura.csv`; razão sobre o melhor grain fixo,
+  mediana de 3). **Hipótese confirmada.** O auto (16/2) fica a até 10 % do
+  melhor fixo em todas as configurações com mais de 2 ms de mineração (pior:
+  kosarak 0,00085 1,09×, T10I4D100K 1e-4 1,09×), média geométrica 1,018
+  (fixos: 16 1,072, 32 1,093, 64 1,156, 0 1,43). Ganha de todo fixo em retail
+  baixo (0,92–0,96×), mushroom 0,03 (0,89×) e chess 0,5–0,6 (0,94×). Fora dos
+  10 % só três de menos de 1 ms: accidents 0,8 (1,13×), mushroom 0,3 (1,21×) e
+  retail 0,01 (1,16×). Com 15 repetições intercaladas: accidents 0,8 0,631
+  contra 0,614 ms (1,03×), mushroom 0,3 0,862 contra 0,800 (1,08×), retail
+  0,01 0,81 contra 0,71 (IQR ~0,14 ms: ruído). Variantes: demanda 1 e 4
+  equivalem (geo 1,017–1,018, uma ou duas configurações acima de 2 ms fora);
+  `grain_min` 8 erra 7 (kosarak 0,00085 1,14×, mushroom 0,05 1,15×) e 32 erra
+  4 (mushroom 0,1 2,6×: com pouca mineração o grain mínimo volta a mandar).
+  Com a reciclagem os grains fixos pequenos também melhoraram (chess 0,35 com
+  16: 1,77× → 1,10× do melhor; accidents 0,1 com 0 piorou, 1,29× → 4,4×: com
+  pool sempre disponível tudo é publicado, e a cópia domina — por isso o auto
+  tem o limite de demanda).
+- **Hipótese da rodada principal** (GPU dinâmica nos três conjuntos, Borgelt
+  como controle no common e low, contra as rodadas da etapa 4.2, que usavam
+  grain 64): pela varredura, a mineração da dinâmica (com saída) melhora onde
+  o 64 era ruim: mushroom 0,1 ~3,5× (8,4 → ~2,4 ms), 0,2 ~3×, 0,05 ~2×; chess
+  0,8 ~1,8×, 0,7 ~1,5×; retail 3e-5 ~2,2× (240 → ~105 ms), 5e-5 ~1,3×;
+  T10I4D100K 0,001–0,002 ~1,15×, 2e-4 ~1,2×; o resto (accidents, kosarak,
+  bases grandes, chess ≤ 0,5) igual (±5 %). Mineração somada: common ~1,05×,
+  low ~1,1×, large 1,00×. No total, só mushroom e retail baixo mudam além do
+  ruído (mushroom 0,1 total ~−6 ms).
+- **Resultado da rodada principal** (GPU dinâmica nos três conjuntos, Borgelt
+  como controle no common e low: total 1,03× e 1,03×, a máquina um pouco mais
+  rápida; 585 execuções, todas válidas; `results/comparacao_etapa43/`, contra
+  as rodadas da 4.2, agora em `results/pre_e43/`). Mineração da dinâmica:
+  common 1,20× em média geométrica (160 → 139 ms somados; previsto ~1,05×:
+  errei para menos, porque os ganhos grandes caem nas configurações
+  pequenas, que pesam pouco na soma mas muito na média geométrica), low 1,09×
+  (2.348 → 2.118 ms), large 0,98× (19,8 → 19,7 s). Total: 1,06×, 1,02× e
+  0,99×. **Confirmado** onde o 64 era ruim: mushroom 0,1 8,05 → 2,34 ms
+  (3,44×; previsto ~3,5×), 0,2 3,26× (~3×), 0,05 2,09× (~2×); chess 0,8 1,74×
+  (~1,8×), 0,7 1,45× (~1,5×); retail 3e-5 420 → 192 ms (2,19×; previsto
+  ~2,2×), 5e-5 1,28× (~1,3×); T10I4D100K 2e-4 1,17× (~1,2×). Total de mushroom
+  0,1 19,6 → 13,5 ms (1,46×), retail 3e-5 685 → 459 ms (1,49×). **Errado no
+  kosarak** de suporte baixo (previsto igual): mineração 0,93–0,95× em
+  0,00085–0,001, em todas as réplicas (kosarak 0,00085 290 → 308–313 ms; a
+  varredura sem saída já mostrava o auto a 1,03–1,09× do melhor contra
+  1,00–1,06× do 64). Teste com saída, mediana de 3: 64 fixo 303 ms, auto com
+  demanda 2, 1, 0,5 e 0,25: 310–316 ms; nenhum fator recupera. O kosarak
+  prefere grain 128–256 (árvores condicionais largas, cópia cara para pouco
+  trabalho por item), e o grain mínimo 16 publica árvores que o 64 deixava
+  locais quando a fila esvazia no fim. Fica dentro do critério (10 %); não
+  achei regra que separe o kosarak sem perder nas leves.
+  Critério da etapa 4.3 cumprido: auto a até 10 % do melhor grain fixo em
+  todas as configurações (as três de menos de 1 ms fora estão no ruído).
+- **Estresse** (`stress_dynamic.sh`, agora com `--grain auto`): 7
+  configurações × grains 0, 256, 4096 e auto × 20 repetições, 560 execuções,
+  0 problemas (`results/stress_dynamic.txt`).

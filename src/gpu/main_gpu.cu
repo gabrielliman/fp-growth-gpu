@@ -1,6 +1,6 @@
 // fpg_gpu: FP-Growth com contagem, pré-processamento, construção e mineração na GPU.
 // uso: fpg_gpu <arquivo.dat> --minsup <fração> [--mine=static|dynamic] [--count=v1|v2]
-//              [--grain N] [--out saida.txt] [--dump-tree arvore.txt] [--debug]
+//              [--grain auto|N] [--grain-min N] [--fila-demanda K] [--out saida.txt] [--dump-tree arvore.txt] [--debug]
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
 //              [--block-stats blocos.csv] [--task-log tarefas.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
 //              [--split-min N] [--prebuild-min N] [--prebuild-rel X] [--blocks N] [--no-output] [--out-order canonical|any]
@@ -149,7 +149,11 @@ int main(int argc, char** argv) try {
     // Fases 4 e 5: mineração.
     gpu::MineOptions mopt;
     mopt.mode = args.get("mine", "static") == "dynamic" ? gpu::MineMode::Dynamic : gpu::MineMode::Static;
-    mopt.grain = static_cast<int>(args.get_long("grain", 64));
+    const std::string grain = args.get("grain", "auto");
+    mopt.grain = grain == "auto" ? gpu::MineOptions::kGrainAuto : static_cast<int>(args.get_long("grain", 0));
+    if (mopt.grain < 0 && grain != "auto") throw std::runtime_error("--grain deve ser auto ou >= 0");
+    mopt.grain_min = int(args.get_long("grain-min", mopt.grain_min));
+    mopt.fila_demanda = args.get_double("fila-demanda", mopt.fila_demanda);
     mopt.arena_bytes = size_t(args.get_long("arena-kb", 0)) << 10;
     mopt.pool_bytes = size_t(args.get_long("pool-mb", 0)) << 20;
     mopt.queue_capacity = static_cast<int>(args.get_long("queue", 1 << 16));
@@ -197,7 +201,7 @@ int main(int argc, char** argv) try {
                  "mem_mineracao_MB=%.0f mem_gpu_pico_MB=%.0f pci=%s divididos=%lld pre_construidas=%lld",
                  name.c_str(), minsup, minsup_abs, pre.n_frequent, pre.db.n(), tree.n_nodes,
                  bstats.peak_bytes / 1048576.0, no_output ? size_t(mstats.summary.n) : sets.n_all(), mopt.mode == gpu::MineMode::Dynamic ? "dynamic" : "static",
-                 mopt.grain, mstats.n_blocks, (long long)mstats.n_tasks, (long long)mstats.n_enqueued,
+                 mstats.grain, mstats.n_blocks, (long long)mstats.n_tasks, (long long)mstats.n_enqueued,
                  (long long)mstats.n_overflow_tasks, mstats.max_over_mean_block_time, mstats.peak_bytes / 1048576.0,
                  gpu::MemTracker::peak() / 1048576.0, pci_bus, (long long)mstats.n_split, (long long)mstats.n_prebuilt);
     if (no_output) mstats.summary.print(stderr);

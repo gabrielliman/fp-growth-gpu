@@ -188,7 +188,7 @@ cmp seq.txt gpu.txt && echo idênticas
 | Opção | Efeito |
 | --- | --- |
 | `--mine=static\|dynamic` | mineração estática (um bloco por item) ou dinâmica (fila global); padrão `static` |
-| `--grain N` | na dinâmica, árvores condicionais com base ≥ N itens vão para a fila (padrão 64) |
+| `--grain auto\|N` | na dinâmica, árvores condicionais com base ≥ N itens vão para a fila; `auto` (padrão, etapa 4.3) usa N = `--grain-min` (padrão 16) e só publica quando a fila tem menos de `--fila-demanda` × blocos tarefas esperando (padrão 2; 0 = sem limite). O pool da fila é reciclado (blocos por classe de tamanho, devolvidos ao fim de cada tarefa) |
 | `--count=v1\|v2\|auto` | contagem com atômicos globais (v1), histograma em memória compartilhada (v2) ou automático (padrão: v2 se os ids cabem em até 8 faixas de 12 k, v1 acima disso; no webdocs, com 5,3 M ids, o v2 relê a base 432 vezes e leva 621 ms contra 12 ms do v1) |
 | `--build-sort=auto\|merge\|radix` | ordenação das transações na construção: merge sort (de bloco até 16 k transações, do Thrust acima) ou radix por rodadas com vários ranks por chave de 64 bits e cauda por comparação; `auto` (padrão) usa radix até 16 k e acima de 256 k transações e merge entre os dois (etapa 4.1; medição com `scripts/bench_build_sort.py`) |
 | `--debug` | compara suportes, CSR, árvore e itemsets com o sequencial e imprime OK/FALHOU |
@@ -361,7 +361,7 @@ Compara 12 configurações (chess, mushroom, retail, T10I4D100K). Usa
 ### 5.4 Estresse da mineração dinâmica
 
 ```bash
-./scripts/stress_dynamic.sh > results/stress_dynamic.txt   # 7 configs × 3 grains × 20 repetições
+./scripts/stress_dynamic.sh > results/stress_dynamic.txt   # 7 configs × 4 grains (0, 256, 4096, auto) × 20 repetições
 REPS=3 ./scripts/stress_dynamic.sh                         # versão curta
 ```
 
@@ -419,6 +419,7 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório, para o "depois" de uma mudança) em todas as configurações | `raw.csv`, `runs.csv` |
 | `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
 | `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 no suporte `MID` | `grain.csv` |
+| `$PY scripts/bench_grain.py` | etapa 4.3: dinâmica `--no-output` com vários grains (`GRAINS=0,8,…,auto,auto/G/K`; `auto/G/K` = `--grain-min G --fila-demanda K`) em todas as configurações dos três conjuntos, com itens frequentes, nós e transações | `results/grain_auto/varredura.csv` |
 | `$PY scripts/bench.py blocks` | instrumentação por bloco, estática e dinâmica, no `MID` | `blocks/*.csv` |
 | `./scripts/config_stats.sh` | itens frequentes, transações, itens pré-processados e nós por configuração | `results/micro/config_stats_<set>.csv` |
 | `./build/microbench <n_tx> <n_itens>` | banda D2D, H2D (paginável e pinned) e radix sort de 32/64 bits | stdout (ver `run_all.sh`) |

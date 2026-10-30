@@ -126,16 +126,45 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                                           pre.rank_to_id) == s.sets, label + ": eclat gpu (pool minimo)");
             }
             for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
-                for (int grain : {0, 64, 1 << 30}) {
+                for (int grain : {0, 64, 1 << 30, gpu::MineOptions::kGrainAuto}) {
                     if (mode == gpu::MineMode::Static && grain != 0) continue;
                     gpu::MineOptions mo;
                     mo.mode = mode;
                     mo.grain = grain;
                     gpu::MineStats ms;
                     ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
-                    std::string tag = mode == gpu::MineMode::Static ? "static" : "dynamic/" + std::to_string(grain);
+                    std::string tag = mode == gpu::MineMode::Static ? "static"
+                                      : grain < 0                   ? "dynamic/auto"
+                                                                    : "dynamic/" + std::to_string(grain);
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": mineracao " + tag);
+                    // Etapa 4.3: o grain usado é o pedido, ou um valor escolhido >= 0.
+                    if (mode == gpu::MineMode::Dynamic)
+                        expect(grain < 0 ? ms.grain >= 0 : ms.grain == grain, label + ": grain usado " + tag);
                 }
+            }
+            // Etapa 4.3: reciclagem do pool e publicação sob demanda sob pressão:
+            // pool de 64 KB (blocos reaproveitados e publicações recusadas), fila
+            // de 16 posições, 2 blocos, duas passadas, e grain 0 sem demanda.
+            for (int variant = 0; variant < 6; ++variant) {
+                static const char* names[] = {" (pool 64 KB)", " (fila 16)", " (2 blocos, demanda 1)",
+                                              " (duas passadas)", " (grain 0, pool 64 KB)", " (grain_min 0, sem demanda)"};
+                gpu::MineOptions mo;
+                mo.mode = gpu::MineMode::Dynamic;
+                if (variant == 0 || variant == 4) mo.pool_bytes = size_t(64) << 10;
+                if (variant == 1) mo.queue_capacity = 16;
+                if (variant == 2) {
+                    mo.max_blocks = 2;
+                    mo.fila_demanda = 1;
+                }
+                if (variant == 3) mo.two_pass = true;
+                if (variant == 4) mo.grain = 0;
+                if (variant == 5) {
+                    mo.grain_min = 0;
+                    mo.fila_demanda = 0;
+                }
+                gpu::MineStats ms;
+                ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": grain auto" + names[variant]);
             }
             // Etapa 4.2: todas as raízes pré-construídas (prebuild_min 1), também
             // com arena pequena (estouros dentro das árvores prontas), dois blocos

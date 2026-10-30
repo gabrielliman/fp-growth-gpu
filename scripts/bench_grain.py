@@ -7,9 +7,10 @@ x4 do kosarak, que repetem o x8) roda `fpg_gpu --mine=dynamic --no-output
 grains a cada repetição) e grava results/grain_auto/varredura.csv com a
 mineração e as grandezas da árvore global que o host conhece antes de minerar
 (itens frequentes, nós, transações). Com --grain auto (se GRAINS incluir
-"auto"), mede também a regra automática.
+"auto"), mede também a regra automática; "auto/G/K" passa --grain-min G e
+--fila-demanda K.
 
-uso: bench_grain.py [saida.csv]   (GRAINS=0,8,16,... para trocar a lista)
+uso: bench_grain.py [saida.csv]   (GRAINS=0,8,16,...,auto,auto/8/2 para trocar a lista)
 """
 import csv
 import os
@@ -56,7 +57,10 @@ def main(out_path):
         for rep in range(REPS + 1):  # a primeira é aquecimento
             for g in GRAINS:
                 cmd = [os.path.join(ROOT, "build", "fpg_gpu"), path, "--minsup", str(s), "--mine=dynamic",
-                       "--no-output", "--grain", g]
+                       "--no-output", "--grain", g.split("/")[0]]
+                if "/" in g:
+                    _, gm, fd = g.split("/")
+                    cmd += ["--grain-min", gm, "--fila-demanda", fd]
                 p = subprocess.run(limited(cmd), capture_output=True, text=True, env=env)
                 if p.returncode != 0:
                     print(f"falhou {ds} {s} grain={g}: {p.stderr[-300:]}", flush=True)

@@ -14,7 +14,7 @@ total=0; bad=0
 for c in chess:0.6 mushroom:0.1 retail:0.002 T10I4D100K:0.002 kosarak:0.002 accidents:0.4 chess:0.5; do
   d=${c%%:*}; s=${c##*:}
   "${LIM[@]}" "$BUILD/fpg_seq" "$ROOT/data/$d.dat" --minsup "$s" --out "$TMP/ref.txt" > /dev/null 2>&1
-  for g in 0 256 4096; do
+  for g in 0 256 4096 auto; do
     ok=0; hang=0; diff=0
     for r in $(seq "$REPS"); do
       timeout 300 "${LIM[@]}" "$BUILD/fpg_gpu" "$ROOT/data/$d.dat" --minsup "$s" --mine=dynamic --grain "$g" \

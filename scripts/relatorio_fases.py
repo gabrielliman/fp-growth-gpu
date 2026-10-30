@@ -202,7 +202,7 @@ def main(out_path):
     # ------------------------------------------------------------ 1. resumo
     w("## 1. Resumo dos resultados\n")
     w("Na tabela, **speedup = tempo do sequencial / tempo da versão final em GPU** "
-      "(mineração dinâmica, `grain` 64). Faixa e média geométrica sobre as "
+      "(mineração dinâmica, `grain` automático). Faixa e média geométrica sobre as "
       f"{len(configs)} configurações (6 datasets × 4 suportes).\n")
     w("| Fase | Ideia final | Speedup mín. | Speedup mediano | Speedup máx. | Média geométrica |")
     w("| --- | --- | ---: | ---: | ---: | ---: |")
@@ -563,10 +563,12 @@ def main(out_path):
     w("\n\\* trabalho total dividido por 256 blocos residentes, sobre o tempo do bloco mais lento.\n")
     w("### 9.3 Ideia 2 — Mineração dinâmica: fila global de tarefas com blocos persistentes\n")
     w("256 blocos persistentes consomem uma fila global MPMC sem travas (número de sequência por posição); "
-      "árvores condicionais com base ≥ `grain` são copiadas para um pool global e publicadas como tarefas; "
+      "árvores condicionais com base ≥ `grain` são copiadas para um pool global e publicadas como tarefas "
+      "(com `--grain auto`, o padrão, só quando a fila tem menos de 2 × blocos tarefas esperando; o pool é "
+      "reciclado por classes de tamanho, etapa 4.3); "
       "terminação por contador de pendentes; fila ou pool cheio → processamento local. (Tabela de mecanismos: "
       "seção 9.3 de `relatorio_fases.md`.)\n")
-    w("**Desempenho** (`grain` = 64):\n")
+    w("**Desempenho** (`grain` automático):\n")
     w("| Dataset | minsup | Seq. (ms) | Estática (ms) | Dinâmica (ms) | Din. vs. seq. | Din. vs. est. | "
       "Mais lento / média: est. → din. | Tarefas na fila |")
     w("| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |")
@@ -631,7 +633,29 @@ def main(out_path):
       f"{sp(gm.loc[worst, 64] / gm.loc[worst].min())} do melhor ({worst} {sup(MID[worst])}; a causa não foi "
       "investigada); nos outros datasets fica a no máximo "
       f"{sp(max(gm.loc[d, 64] / gm.loc[d].min() for d in DATASETS if d != worst))}. Grains ≥ 1024 fazem a "
-      "dinâmica voltar ao tempo da estática onde há carga desigual (chess, mushroom, kosarak).\n")
+      "dinâmica voltar ao tempo da estática onde há carga desigual (chess, mushroom, kosarak). (Tabela acima: "
+      "experimento antigo, anterior às etapas 3 e 4.)\n")
+    va = os.path.join(ROOT, "results", "grain_auto", "varredura.csv")
+    if os.path.exists(va):
+        v = pd.read_csv(va)
+        gp = v.groupby(["dataset", "minsup", "grain"]).mineracao_ms.median().unstack("grain")
+        fixed = sorted([c for c in gp.columns if not c.startswith("auto")], key=int)
+        best = gp[fixed].min(axis=1)
+        rr = gp.div(best, axis=0)
+        acima2 = best > 2
+        w("**`grain` automático (etapa 4.3).** O padrão 64 perdia por outro motivo: o pool da fila só crescia, e "
+          "com grain pequeno as árvores pequenas do começo o esgotavam, deixando as grandes do fim num bloco só. "
+          "Com o pool reciclado e a publicação sob demanda (`--grain auto`: grain mínimo 16, só com menos de 2 × "
+          f"blocos tarefas na fila), a varredura de `results/grain_auto/varredura.csv` ({len(gp)} configurações "
+          "dos três conjuntos, `--no-output`, mediana de 3) dá, em razão sobre o melhor grain fixo de cada "
+          "configuração:\n")
+        w("| Grain | Média geométrica | Pior | Fora de 10 % | Fora de 10 % (> 2 ms) |")
+        w("| --- | ---: | ---: | ---: | ---: |")
+        for c in fixed + ["auto"]:
+            x = rr[c]
+            w(f"| {c} | {np.exp(np.log(x).mean()):.3f}".replace(".", ",") + f" | {sp(x.max())} | {int((x > 1.10).sum())} | "
+              f"{int(((x > 1.10) & acima2).sum())} |")
+        w("\nAs configurações de menos de 2 ms fora dos 10 % ficam dentro do ruído (NOTES, 2026-10-30).\n")
     # ------------------------------------------------ 9.5 otimizações de custo fixo
     w("### 9.5 Otimizações de custo fixo\n")
     w("Com os suportes padrão, o que fazia a GPU perder nas configurações pequenas eram custos fixos, não o "
@@ -933,7 +957,7 @@ def main(out_path):
     w("## 14. Comparação final: tudo junto\n")
     w("**Versão final:** leitura paralela na CPU, cada parte copiada para a GPU pela thread que a interpretou → "
       "montagem da base na GPU (H2D) → contagem v2 → pré-processamento por primitivas → construção por "
-      "ordenação + LCP + sparse table → mineração dinâmica (`grain` 64) → texto da saída formatado e ordenado na "
+      "ordenação + LCP + sparse table → mineração dinâmica (`grain` automático) → texto da saída formatado e ordenado na "
       "GPU (D2H) → cópia em pedaços sobreposta à gravação (escrita).\n")
     w("### 14.1 Speedup de cada fase e total, por configuração\n")
     w("Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pré-processamento + "

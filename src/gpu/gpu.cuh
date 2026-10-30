@@ -227,7 +227,16 @@ enum class MineMode { Static, Dynamic };
 
 struct MineOptions {
     MineMode mode = MineMode::Static;
-    int grain = 64;                   // limiar de granularidade (itens da base) da versão dinâmica
+    // Limiar de granularidade (itens da base) da versão dinâmica: árvores
+    // condicionais com base >= grain viram tarefas da fila. kGrainAuto (etapa
+    // 4.3) usa grain_min e só publica quando a fila tem menos de
+    // fila_demanda x blocos tarefas esperando (publicação sob demanda): com
+    // grain fixo pequeno, a fila e o pool (que nunca é devolvido) enchiam de
+    // árvores pequenas e as grandes, vindas depois, ficavam num bloco só.
+    static constexpr int kGrainAuto = -1;
+    int grain = kGrainAuto;
+    int grain_min = 16;
+    double fila_demanda = 2.0;        // 0 = sem limite (só grain_min)
     size_t arena_bytes = 0;           // bytes por arena de bloco (0 = automático)
     size_t pool_bytes = 0;            // bytes do pool global de tarefas (0 = automático)
     int queue_capacity = 1 << 16;
@@ -273,6 +282,7 @@ struct MineStats {
     int64_t n_tasks = 0;
     int64_t n_enqueued = 0;
     int n_blocks = 0;
+    int grain = 0;                    // grain usado (o escolhido, com --grain auto)
     size_t peak_bytes = 0;
     double max_over_mean_block_time = 0;
     OutputSummary summary;            // no_output: resumo da saída

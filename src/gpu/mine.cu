@@ -125,9 +125,11 @@ struct MineCtx {
     unsigned long long* q_seq;
     unsigned long long *q_head, *q_tail;
     unsigned long long q_cap;
+    unsigned long long q_low;  // grain auto: só publica com menos que isso na fila (~0ull: sempre)
     unsigned long long* pending;
     char* pool;
     unsigned long long* pool_used;
+    unsigned long long* pool_free;  // kPoolClasses cabeças das listas livres (task_pool_alloc)
     unsigned long long pool_bytes;
     unsigned long long* n_enqueued;
 
@@ -500,16 +502,62 @@ __device__ bool try_dequeue(const MineCtx& cx, Task& out) {
     }
 }
 
+// Pool da fila dinâmica (etapa 4.3): blocos de 2^c bytes (classe c), tirados
+// da lista livre da classe ou, se ela estiver vazia, do fim do pool; uma
+// tarefa kSubtree devolve o seu bloco ao terminar. Antes, o pool só crescia:
+// com grain pequeno ele esgotava no começo e as árvores grandes do fim ficavam
+// num bloco só. Cada lista é uma pilha sem trava; a cabeça guarda
+// (marca << 40) | (deslocamento / 16 + 1), e a marca, incrementada a cada
+// troca, evita o problema ABA. O próximo da pilha fica nos 8 primeiros bytes
+// do bloco livre. Só a thread 0 chama.
+constexpr int kPoolClasses = 48;
+constexpr unsigned long long kPoolOffMask = (1ull << 40) - 1;
+
+__host__ __device__ inline size_t pool_task_bytes(int32_t n_nodes, int32_t n_items, int32_t depth) {
+    auto al = [](size_t n) { return (n * 4 + 15) & ~size_t(15); };
+    return 5 * al(n_nodes) + al(n_items + 1) + 2 * al(n_items) + al(depth);
+}
+
+__device__ inline int pool_class(size_t bytes) { return max(8, 64 - __clzll((unsigned long long)bytes - 1)); }
+
+__device__ unsigned long long task_pool_alloc(const MineCtx& cx, int c) {
+    volatile unsigned long long* vhead = cx.pool_free + c;
+    unsigned long long h = *vhead;
+    while (h & kPoolOffMask) {
+        const unsigned long long off = ((h & kPoolOffMask) - 1) << 4;
+        const unsigned long long next = *(volatile unsigned long long*)(cx.pool + off);
+        const unsigned long long prev = atomicCAS(cx.pool_free + c, h, (((h >> 40) + 1) << 40) | next);
+        if (prev == h) return off;
+        h = prev;
+    }
+    const unsigned long long sz = 1ull << c;
+    const unsigned long long off = atomicAdd(cx.pool_used, sz);
+    return off + sz <= cx.pool_bytes ? off : ~0ull;
+}
+
+__device__ void task_pool_free(const MineCtx& cx, int c, unsigned long long off) {
+    volatile unsigned long long* vhead = cx.pool_free + c;
+    unsigned long long h = *vhead;
+    while (true) {
+        *(volatile unsigned long long*)(cx.pool + off) = h & kPoolOffMask;
+        __threadfence();
+        const unsigned long long prev = atomicCAS(cx.pool_free + c, h, (((h >> 40) + 1) << 40) | ((off >> 4) + 1));
+        if (prev == h) return;
+        h = prev;
+    }
+}
+
 // Copia a árvore C e o sufixo para o pool e enfileira. Devolve false se não houver
 // espaço no pool ou na fila (o chamador processa localmente).
 __device__ bool publish_subtree(const MineCtx& cx, const TreeView& C, const int32_t* suffix, int32_t depth,
                                 int32_t root, Shared& sh) {
     const int32_t N = C.n_nodes, y = C.n_items;
     auto al = [](size_t n) { return (n * 4 + 15) & ~size_t(15); };
-    const size_t bytes = 5 * al(N) + al(y + 1) + 2 * al(y) + al(depth);
     if (threadIdx.x == 0) {
-        unsigned long long off = atomicAdd(cx.pool_used, (unsigned long long)bytes);
-        sh.u0 = off + bytes <= cx.pool_bytes ? off : ~0ull;
+        // Etapa 4.3: com a fila abastecida, ninguém está ocioso esperando esta
+        // árvore; publicar só gastaria cópia e pool.
+        volatile unsigned long long *vtail = cx.q_tail, *vhead = cx.q_head;
+        sh.u0 = *vtail - *vhead >= cx.q_low ? ~0ull : task_pool_alloc(cx, pool_class(pool_task_bytes(N, y, depth)));
     }
     __syncthreads();
     const unsigned long long off = sh.u0;
@@ -548,8 +596,12 @@ __device__ bool publish_subtree(const MineCtx& cx, const TreeView& C, const int3
         Task t{D, suf, depth, root, kSubtree};
         atomicAdd(cx.pending, 1ull);  // 5.5: antes de publicar
         bool ok = try_enqueue(cx, t);
-        if (ok) atomicAdd(cx.n_enqueued, 1ull);
-        else atomicAdd(cx.pending, ~0ull);  // desfaz o incremento
+        if (ok) {
+            atomicAdd(cx.n_enqueued, 1ull);
+        } else {
+            atomicAdd(cx.pending, ~0ull);  // desfaz o incremento
+            task_pool_free(cx, pool_class(pool_task_bytes(N, y, depth)), off);
+        }
         sh.i0 = ok;
     }
     __syncthreads();
@@ -792,6 +844,10 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
         busy += clock64() - tb;
         __syncthreads();
         if (threadIdx.x == 0) {
+            // Etapa 4.3: a árvore e o sufixo da tarefa voltam ao pool.
+            if (task.kind == kSubtree)
+                task_pool_free(cx, pool_class(pool_task_bytes(task.t.n_nodes, task.t.n_items, task.depth)),
+                          (unsigned long long)(reinterpret_cast<const char*>(task.t.item) - cx.pool));
             __threadfence();
             atomicAdd(cx.pending, ~0ull);  // 5.5: tarefa concluída
         }
@@ -1410,7 +1466,13 @@ public:
         if (opt.out_text && n_items > 0 && opt.rank_to_id.empty())
             throw std::invalid_argument("out_text exige rank_to_id (o texto usa os ids originais)");
         if (!opt.rank_to_id.empty()) rank_to_id_.assign(opt.rank_to_id.begin(), opt.rank_to_id.end());
+        // Etapa 4.3: grain auto = grain mínimo pequeno + publicação sob demanda
+        // (só com menos de fila_demanda x blocos tarefas esperando na fila).
+        grain_ = opt.grain >= 0 ? opt.grain : opt.grain_min;
+        if (opt.grain < 0 && opt.fila_demanda > 0)
+            q_low_ = std::max<unsigned long long>(1, (unsigned long long)(opt.fila_demanda * n_slots_));
         stats_.n_blocks = n_slots_;
+        stats_.grain = grain_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
     }
 
@@ -1704,7 +1766,7 @@ private:
         cx.prefix_len = prefix_len;
         cx.max_depth = std::min(prefix_len + view.n_items, max_path_) + 1;
         cx.minsup = minsup_;
-        cx.grain = opt_.grain;
+        cx.grain = grain_;
         cx.arenas = arenas_.p;
         cx.arena_bytes = arena_bytes_;
         cx.slot_lock = raw(slot_lock_);
@@ -1768,15 +1830,18 @@ private:
             CUDA_CHECK(cudaMemcpy(raw(q_task_), init.data(), n_init * sizeof(Task), cudaMemcpyHostToDevice));
             q_seq_.assign(seq.begin(), seq.end());
             std::vector<unsigned long long> ctl = {0, n_init, n_init, 0, 0};
-            q_ctl_.assign(ctl.begin(), ctl.end());  // head, tail, pending, pool_used, enqueued
+            ctl.resize(5 + kPoolClasses, 0);
+            q_ctl_.assign(ctl.begin(), ctl.end());  // head, tail, pending, pool_used, enqueued, listas livres
             cx.q_task = reinterpret_cast<Task*>(raw(q_task_));
             cx.q_seq = raw(q_seq_);
             cx.q_cap = cap;
             cx.q_head = raw(q_ctl_);
             cx.q_tail = raw(q_ctl_) + 1;
+            cx.q_low = q_low_;
             cx.pending = raw(q_ctl_) + 2;
             cx.pool_used = raw(q_ctl_) + 3;
             cx.n_enqueued = raw(q_ctl_) + 4;
+            cx.pool_free = raw(q_ctl_) + 5;
         }
         if (cx.tlog) tlog_n_[0] = 0;
         GpuTimer t;
@@ -2091,6 +2156,8 @@ private:
     int clock_khz_ = 0;
     size_t smem_bytes_ = 0, arena_bytes_ = 0, pool_bytes_ = 0;
     int n_slots_ = 0;
+    int grain_ = 0;         // grain usado (opt_.grain, ou grain_min com --grain auto)
+    unsigned long long q_low_ = ~0ull;  // limite de publicação sob demanda (grain auto)
     int32_t max_path_ = 0;  // caminho mais longo da árvore global (limita o sufixo)
     DevBuf arenas_, pool_;
     dvec<char> q_task_;
