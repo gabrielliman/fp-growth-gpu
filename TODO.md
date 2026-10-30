@@ -79,7 +79,7 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | # | Fase | Melhoria | Ganho esperado |
 | --- | --- | --- | --- |
 | 2.1 | mineração | ~~dimensionar arenas e pool pela necessidade~~ **feito**; reduzir o que resta da preparação | ~1–3 ms por execução nas configurações pequenas |
-| 2.2 | mineração | ~~saída em passada única~~ **feito** (otimista, com retentativa de tamanho exato) | — |
+| 2.2 | mineração | ~~saída em passada única~~ **feito** (otimista; desde o TODO 2.13, a tentativa que estoura a capacidade é abortada e repetida com 8× a capacidade, até o orçamento; acima dele, duas passadas) | — |
 | 2.3 | mineração | ~~árvores condicionais gigantes (accidents)~~ **feito** (etapa 4.2: pré-construção conjunta pela grade inteira das árvores de primeiro nível das raízes gigantes, uma tarefa por filho; mineração de accidents 1,6–3,2×, webdocs 0,2 2,8×, T40I10D1M 1,9–2,8×, T10I4D10M 0,0001 5,4×). Resta: (a) a regra de escolha pega 115 raízes no kosarak 0,005 (0,74×) e 27 no 0,01; trocar a parte por bloco por soma / min(blocos, itens) resolve o kosarak mas piora accidents 0,3–0,4 (NOTES); (b) a estimativa de arena (~4× conservadora) faz T10I4D10M 0,001 pré-construir 429 raízes sem precisar (0,80×); (c) a arena ainda é grande em accidents 0,3 (5,7 GB): as construções de segundo nível também são gigantes. Tentado para (a) e (b): escolher pela base filtrada (P2) das candidatas — descartado: o cálculo custa ~2 ms e tira raízes úteis do webdocs e do T40I10D1M (NOTES, 2026-10-30); falta uma estimativa do tempo da construção, não da base | — |
 | 2.4 | mineração | ~~investigar `grain` 64 em mushroom 0,1~~ **feito** (etapa 4.3: a causa era o pool da fila, que só crescia e esgotava com grain pequeno; pool reciclado por classes de tamanho e `--grain auto` (padrão: grain mínimo 16 e publicação só com menos de 2 × blocos tarefas na fila). Varredura em 59 configurações: auto a até 10 % do melhor grain fixo em todas acima de 2 ms, média geométrica 1,018 do melhor; o 64 fixo dava 1,156 e até 3,7×). Não foi possível uma regra só com grandezas anteriores à mineração: mushroom 0,05 e 0,01 têm árvores quase iguais e pedem grains opostos | — |
 | 2.5 | construção | ~~ordenação lexicográfica por radix híbrido~~ **feito** (etapa 4.1: radix de vários ranks por chave de 64 bits em rodadas + cauda por comparação; `--build-sort=auto`: construção 1,3–1,5× mais rápida em média geométrica, T10I4D10M 2,4×, sem perda nas árvores pequenas). Resta: retail com poucos itens (common 0,01–0,002) ficaria ~0,2 ms mais rápido com radix, mas o auto escolhe merge pela faixa de tamanho | — |
@@ -94,9 +94,9 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 
 ## 3. Melhorias de método
 
-- **[exp] Baseline multi-thread na CPU:** hoje o sequencial é single-thread.
-  Uma versão com OpenMP (mineração paralela por item) tornaria a comparação
-  mais justa.
+- ~~**[exp] Baseline multi-thread na CPU**~~ **feito** (etapa 1): `fpg_omp`
+  (mineração paralela por item, 24 threads) e o Borgelt estão no benchmark
+  (`cpu_omp`, `cpu_borgelt`) e nos relatórios.
 - **[exp] Contadores de hardware:** o Nsight Compute exige permissão de
   administrador (`ERR_NVGPUCTRPERM`) e o Nsight Systems desta máquina está sem
   o importador. Com acesso, medir a banda e a ocupação reais de cada kernel no
