@@ -267,6 +267,9 @@ struct MineOptions {
     // Só para testes: toda construção condicional com sufixo deste tamanho estoura
     // (força estouros de conjuntos com vários itens, em vários níveis); 0 = nunca.
     int force_ovf_depth = 0;
+    // Só para testes: teto da memória que os estouros em lote consideram disponível
+    // (força a divisão dos lotes e a volta ao caminho em série); 0 = sem teto.
+    size_t batch_mem = 0;
     std::string block_stats_path;     // CSV com instrumentação por bloco
     std::string task_log_path;        // CSV com cada árvore condicional construída (--task-log)
     // Se não vazio (rank -> id original), a saída é ordenada na GPU pela chave
@@ -289,6 +292,8 @@ struct MineStats {
     int64_t n_split = 0;              // raízes divididas pela rotina de grade (split_min)
     int64_t n_prebuilt = 0;           // raízes com a árvore de primeiro nível pré-construída (prebuild_min)
     int64_t n_prebuilt_jobs = 0;      // o mesmo nas árvores projetadas dos estouros (TODO 2.13)
+    int64_t n_ovf_batches = 0;        // lançamentos de estouros em lote
+    int64_t n_ovf_serial = 0;         // conjuntos estourados que não couberam em lote (em série)
     double prebuild_ms = 0;           // tempo da pré-construção (dentro de mineracao_preparacao)
     int64_t n_tasks = 0;
     int64_t n_enqueued = 0;

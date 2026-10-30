@@ -1581,3 +1581,39 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   **No núcleo, o FP-Growth em GPU agora ganha do Apriori em GPU em todas as
   bases grandes:** webdocs 0,08 1,76 contra 2,97 s (1,7×; era 0,8×), 0,1 2,3×,
   0,2 10×; T40I10D1M 1,9–2,5×. O TODO 2.13 está resolvido.
+- **Bug achado depois do commit dos estouros em lote** (ao testar a regra
+  de pré-construção sem o critério de arena): T40I10D1M 0,0025 com muitos
+  estouros (pré-construção desligada, ou arena de 2 MB) abortava com
+  `cudaErrorMemoryAllocation`. Os pedaços de até 2^30 itens extraídos não
+  cabiam ao lado das arenas (~6 GB) e do pool da fila (~3 GB): no T40I10D1M a
+  base filtrada é densa e a construção conjunta é grande. Nenhuma
+  configuração do benchmark passava por isso com os parâmetros padrão (todas
+  as execuções da rodada foram válidas), mas é real. O `CUDA_CHECK` encerra o
+  processo, então não dá para capturar e dividir. Pico medido da construção
+  conjunta (contador `UsedMemHigh` do memory pool): 8–10 bytes por item da
+  base filtrada no webdocs e no accidents (a árvore comprime bem), 31–33 no
+  T10I4D10M e no T40I10D1M (quase um nó por item).
+- **Correção:** (1) o pedaço é dimensionado pela extração (~8 bytes por item
+  sem filtro, ~128 por nó de origem) em 70 % da memória disponível (livre no
+  dispositivo mais a reservada e não usada pelo memory pool); (2)
+  `prebuild_core` confere, com o P exato antes de reservar a extração e com
+  a base filtrada antes da construção (34 bytes por item), se cabe em 80 %;
+  se não, o lote é dividido ao meio, e um conjunto que não cabe sozinho volta
+  ao caminho em série (`lotes_estouro` e `estouros_em_serie` no stderr); (3)
+  as arenas e o pool da fila, ociosos entre lançamentos, voltam ao memory
+  pool durante a construção do lote e são realocados antes do lançamento (sem
+  reserva nova). Primeira versão com 48 bytes por item e sem liberar as
+  arenas: webdocs 0,08 1,65 → 2,49 s (pedaços demais); com 34 bytes e as
+  arenas liberadas: 1,79 s (0,1: 0,72 → 0,71 s; T40I10D1M igual). T40I10D1M
+  0,0025 sem pré-construção: 431 estouros em 2 lotes, mesmo hash. Ganchos de
+  teste `batch_mem` (teto da memória disponível para os lotes): com 64 KB os
+  lotes se dividem, com 1 KB os conjuntos voltam em série; 4736 verificações,
+  0 falhas.
+- **Hipótese da medição da correção** (GPU dinâmica no large, contra a
+  rodada dos estouros em lote): webdocs 0,08 ~0,93× (1,67 → ~1,79 s), o resto
+  igual (sem estouros com os parâmetros padrão).
+- **Resultado** (GPU dinâmica no large; `results/comparacao_lote/correcao_memoria_large_gpu_dynamic.md`,
+  contra a rodada dos estouros em lote, agora em `results/pre_lote2/large/`).
+  **Confirmado:** webdocs 0,08 1,67 → 1,78 s (0,93×; previsto 0,93×), o resto
+  igual (1,00×). No núcleo, o FP-Growth em GPU segue à frente do Apriori em GPU
+  no webdocs 0,08 (1,6×).

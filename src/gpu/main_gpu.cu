@@ -201,13 +201,13 @@ int main(int argc, char** argv) try {
     std::fprintf(stderr,
                  "[gpu] %s minsup=%g (%d) itens_freq=%d transacoes=%d nos=%d mem_construcao_MB=%.1f itemsets=%zu "
                  "mine=%s grain=%d blocos=%d tarefas=%lld enfileiradas=%lld estouros=%lld desbalanceamento=%.2f "
-                 "mem_mineracao_MB=%.0f mem_gpu_pico_MB=%.0f pci=%s divididos=%lld pre_construidas=%lld pre_construidas_estouros=%lld",
+                 "mem_mineracao_MB=%.0f mem_gpu_pico_MB=%.0f pci=%s divididos=%lld pre_construidas=%lld pre_construidas_estouros=%lld lotes_estouro=%lld estouros_em_serie=%lld",
                  name.c_str(), minsup, minsup_abs, pre.n_frequent, pre.db.n(), tree.n_nodes,
                  bstats.peak_bytes / 1048576.0, no_output ? size_t(mstats.summary.n) : sets.n_all(), mopt.mode == gpu::MineMode::Dynamic ? "dynamic" : "static",
                  mstats.grain, mstats.n_blocks, (long long)mstats.n_tasks, (long long)mstats.n_enqueued,
                  (long long)mstats.n_overflow_tasks, mstats.max_over_mean_block_time, mstats.peak_bytes / 1048576.0,
                  gpu::MemTracker::peak() / 1048576.0, pci_bus, (long long)mstats.n_split, (long long)mstats.n_prebuilt,
-                 (long long)mstats.n_prebuilt_jobs);
+                 (long long)mstats.n_prebuilt_jobs, (long long)mstats.n_ovf_batches, (long long)mstats.n_ovf_serial);
     if (no_output) mstats.summary.print(stderr);
     std::fprintf(stderr, "\n");
     times.print_csv();

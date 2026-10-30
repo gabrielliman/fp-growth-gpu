@@ -74,6 +74,8 @@ OutputSummary summary_of_lines(const std::vector<std::string>& lines);
 // sobre as bases (variante de arena de 32 KB com todas as raízes pré-construídas).
 int64_t g_prebuilt_jobs = 0;
 int64_t g_batch_sets = 0;  // conjuntos estourados tratados em lote, somados sobre as bases
+int64_t g_batch_split = 0;  // lançamentos em lote com memória de 64 KB além dos de 1 KB (divisões)
+int64_t g_batch_serial = 0;  // conjuntos de volta em série (memória de 1 KB)
 
 void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool with_mining) {
     SeqResult s = run_seq(db, minsup);
@@ -178,11 +180,13 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
             // (fonte = árvore global) e com todas as raízes pré-construídas
             // (fonte = árvore da raiz), em vários modos de saída.
             for (int lote = 0; lote < 2; ++lote)
-                for (int variant = 0; variant < 9; ++variant) {
+                for (int variant = 0; variant < 11; ++variant) {
                     static const char* names[] = {"sem pre-construcao", "todas pre-construidas", "duas passadas",
                                                   "resumo", "2 blocos", "capacidade 16",
                                                   "estouro forcado no sufixo 2", "estouro forcado no sufixo 3",
-                                                  "estouro forcado no sufixo 2, sem pre-construcao"};
+                                                  "estouro forcado no sufixo 2, sem pre-construcao",
+                                                  "memoria de 64 KB (lotes divididos)",
+                                                  "memoria de 1 KB (de volta em serie)"};
                     gpu::MineOptions mo;
                     mo.mode = gpu::MineMode::Dynamic;
                     mo.ovf_batch = lote;
@@ -199,6 +203,9 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     if (variant == 6 || variant == 8) mo.force_ovf_depth = 2;
                     if (variant == 7) mo.force_ovf_depth = 3;
                     if (variant == 8) mo.prebuild_min = 0;
+                    if (variant == 9 || variant == 10) mo.force_ovf_depth = 2;
+                    if (variant == 9) mo.batch_mem = size_t(64) << 10;
+                    if (variant == 10) mo.batch_mem = 1024;
                     gpu::MineStats ms;
                     ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
                     const std::string tag =
@@ -206,6 +213,8 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     if (variant == 3) expect(ms.summary == summary_of_lines(s.sets), tag);
                     else expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
                     if (lote) g_batch_sets += ms.n_prebuilt_jobs;
+                    if (lote && variant == 9) g_batch_split += ms.n_ovf_batches;
+                    if (lote && variant == 10) g_batch_serial += ms.n_ovf_serial;
                 }
             // TODO 2.13: passada única com capacidade inicial de 16 itemsets: as
             // tentativas que estouram são abortadas e repetidas com 8x a
@@ -739,6 +748,8 @@ int main(int argc, char** argv) {
         check_summary("sem itens frequentes resumo", none, 2);
         expect(g_prebuilt_jobs > 0, "pre-construcao nas arvores dos estouros exercitada");
         expect(g_batch_sets > 0, "estouros em lote exercitados");
+        expect(g_batch_split > 0, "lotes divididos por memoria exercitados");
+        expect(g_batch_serial > 0, "volta ao caminho em serie exercitada");
     }
 
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);

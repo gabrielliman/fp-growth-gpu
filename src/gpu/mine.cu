@@ -1466,6 +1466,10 @@ struct BlockRecord {
 struct DevBuf {
     char* p = nullptr;
     void alloc(size_t bytes) { p = static_cast<char*>(pool_alloc(bytes)); }
+    void release() {
+        pool_free(p);
+        p = nullptr;
+    }
     ~DevBuf() { pool_free(p); }
 };
 
@@ -1635,8 +1639,11 @@ public:
         pre_cost_.swap(po.cost);
     }
 
+    // Com fits (estouros em lote), confere antes de reservar a extração e antes
+    // da construção se a memória livre basta; se não, *fits = false e nada é
+    // construído (o lote é dividido).
     void prebuild_core(const SrcTree& t, const std::vector<int32_t>& ys, std::vector<size_t>& needs,
-                       const std::vector<std::vector<int32_t>>* sets, PreOut& po) {
+                       const std::vector<std::vector<int32_t>>* sets, PreOut& po, bool* fits = nullptr) {
         const int32_t K = int32_t(ys.size()), Y = t.n_items;
         const std::vector<int32_t>& hoff = t.hoff;
         auto dp = [](const int32_t* q) { return thrust::device_pointer_cast(q); };
@@ -1675,6 +1682,10 @@ public:
                                    thrust::make_permutation_iterator(dp(t.depth), nodes.end()), poff.begin() + 1);
         }
         const int32_t P = poff[m];
+        if (fits && 4.0 * double(P) + 8.0 * double(K) * Y > 0.8 * double(avail_bytes())) {
+            *fits = false;
+            return;
+        }
         dvec<int32_t> buf(std::max(P, 1)), cnt(int64_t(K) * Y, 0);
         pre_extract_kernel<<<grid(m), 256>>>(raw(nodes), raw(seg), m, t.item, t.count, t.parent,
                                              t.depth, raw(poff), Y, raw(buf), raw(cnt),
@@ -1692,6 +1703,13 @@ public:
         thrust::inclusive_scan(exec(), thrust::make_transform_iterator(flen.begin(), IsPositive{}),
                                thrust::make_transform_iterator(flen.end(), IsPositive{}), fidx.begin() + 1);
         const int32_t n_paths = fidx[m], n_total = foff[m];
+        // Construção ponderada: pico medido de 8 (webdocs, accidents: a árvore
+        // comprime bem) a 33 bytes por item (T10I4D10M, T40I10D1M: quase um nó
+        // por item), com caminhos, chaves, LCP e sparse table incluídos.
+        if (fits && 34.0 * double(n_total) > 0.8 * double(avail_bytes())) {
+            *fits = false;
+            return;
+        }
         DeviceTree G;
         if (n_paths > 0) {
             DeviceCsr db;
@@ -1925,8 +1943,9 @@ public:
             if (view.n_fitems > 0) run_root(view, job.prefix, out, overflow, times);
             pre_items_ = nullptr;
             if (global_job && dynamic_ && opt_.ovf_batch) {
-                run_batches(global, std::move(overflow), out, times);
-                overflow.clear();
+                std::vector<std::vector<int32_t>> serial;
+                run_batches(global, std::move(overflow), out, times, serial);
+                overflow.swap(serial);  // os que não cabem em lote seguem em série
             }
             for (auto& X : overflow) {
                 // Constrói a árvore projetada de X com a rotina de dispositivo inteiro.
@@ -1958,51 +1977,96 @@ private:
     // árvores de todos os X de um lote são construídas juntas a partir da árvore
     // global (prebuild com sets) e mineradas num lançamento só, uma tarefa kFrame
     // por (X, filho); o que estoura nele forma o lote seguinte.
+    // Os conjuntos que não cabem nem sozinhos voltam em serial (caminho em série).
     void run_batches(const DeviceTree& global, std::vector<std::vector<int32_t>> todo, ItemsetList& out,
-                     StageTimes& times) {
+                     StageTimes& times, std::vector<std::vector<int32_t>>& serial) {
         while (!todo.empty()) {
             for (auto& X : todo) std::sort(X.begin(), X.end());
+            // Pedaço: extração (~8 bytes por item, ~128 por nó de origem) em 70 %
+            // da memória disponível, no máximo 2^30 itens extraídos e
+            // histogramas de até 2^26 posições. A construção conjunta é conferida
+            // depois do filtro (prebuild_core); se não couber, o pedaço é dividido
+            // (no T40I10D1M 0,0025 com estouros forçados, 2^30 itens não cabiam
+            // ao lado das arenas e do pool).
+            const double budget = 0.7 * double(avail_bytes());
             std::vector<std::vector<int32_t>> next;
+            std::vector<std::pair<size_t, size_t>> pieces;  // [i, j) de todo
             for (size_t i = 0; i < todo.size();) {
-                // Pedaço: limite da extração somado abaixo de 2^30 e histogramas
-                // de até 2^26 posições.
                 size_t j = i;
                 int64_t sum = 0, hist = 0;
+                double bytes = 0;
                 while (j < todo.size()) {
                     int32_t y = 0;
-                    const int64_t b = extract_bound(todo[j], y), h = int64_t(std::max(y, 1));
-                    if (j > i && (sum + b >= (int64_t(1) << 30) || hist + h > (int64_t(1) << 26))) break;
+                    int64_t nodes = 0;
+                    const int64_t b = extract_bound(todo[j], y, nodes), h = int64_t(std::max(y, 1));
+                    const double c = 8.0 * double(b) + 128.0 * double(nodes);
+                    if (j > i && (sum + b >= (int64_t(1) << 30) || hist + h > (int64_t(1) << 26) || bytes + c > budget))
+                        break;
                     sum += b;
                     hist += h;
+                    bytes += c;
                     ++j;
                 }
-                std::vector<std::vector<int32_t>> sets(todo.begin() + i, todo.begin() + j);
+                pieces.push_back({i, j});
                 i = j;
-                run_batch(global, sets, out, next, times);
+            }
+            while (!pieces.empty()) {
+                const auto [i, j] = pieces.back();
+                pieces.pop_back();
+                std::vector<std::vector<int32_t>> sets(todo.begin() + i, todo.begin() + j);
+                if (run_batch(global, sets, out, next, times)) continue;
+                if (j - i == 1) {
+                    serial.push_back(todo[i]);
+                    ++stats_.n_ovf_serial;
+                } else {
+                    const size_t mid = i + (j - i) / 2;
+                    pieces.push_back({mid, j});
+                    pieces.push_back({i, mid});
+                }
             }
             todo.swap(next);
         }
     }
 
+    // Memória que uma reserva nova pode usar: a livre no dispositivo mais a já
+    // reservada pelo memory pool e não usada.
+    size_t avail_bytes() const {
+        size_t free_b = 0, total_b = 0;
+        CUDA_CHECK(cudaMemGetInfo(&free_b, &total_b));
+        int dev = 0;
+        CUDA_CHECK(cudaGetDevice(&dev));
+        cudaMemPool_t pool;
+        CUDA_CHECK(cudaDeviceGetDefaultMemPool(&pool, dev));
+        unsigned long long reserved = 0, used = 0;
+        CUDA_CHECK(cudaMemPoolGetAttribute(pool, cudaMemPoolAttrReservedMemCurrent, &reserved));
+        CUDA_CHECK(cudaMemPoolGetAttribute(pool, cudaMemPoolAttrUsedMemCurrent, &used));
+        const size_t a = free_b + size_t(reserved > used ? reserved - used : 0);
+        return opt_.batch_mem ? std::min(a, opt_.batch_mem) : a;
+    }
+
     // Fonte da árvore do conjunto X (crescente): a árvore pré-construída da raiz
     // y = maior item de X, se houver (o conjunto passa a ser X sem y), ou -1 (a
-    // árvore global). Devolve um limite dos itens extraídos e, em y_items, os
-    // itens da fonte.
+    // árvore global).
     int32_t batch_source(const std::vector<int32_t>& X) const {
         const int32_t y = X.back();
         return X.size() > 1 && y < int32_t(pre_has_.size()) && pre_has_[y] ? y : -1;
     }
-    int64_t extract_bound(const std::vector<int32_t>& X, int32_t& y_items) const {
+    // Limite dos itens extraídos para X; em y_items, os itens da fonte, e em
+    // nodes, um limite dos nós de onde a extração parte.
+    int64_t extract_bound(const std::vector<int32_t>& X, int32_t& y_items, int64_t& nodes) const {
         const int32_t y = batch_source(X);
         if (y >= 0) {  // cada caminho de C_y tem no máximo um nó do segundo maior item
             y_items = y;
+            nodes = pre_view_[y].n_nodes;
             return std::max<int64_t>(pre_view_[y].base_items, 1);
         }
         y_items = int32_t(root_base_.size());
+        nodes = root_off_[X.back() + 1] - root_off_[X.back()];
         return std::max<int64_t>(root_base_[X.back()], 1);
     }
 
-    void run_batch(const DeviceTree& global, const std::vector<std::vector<int32_t>>& sets, ItemsetList& out,
+    // Devolve false (sem minerar nada) se as árvores do lote não couberem.
+    bool run_batch(const DeviceTree& global, const std::vector<std::vector<int32_t>>& sets, ItemsetList& out,
                    std::vector<std::vector<int32_t>>& overflow, StageTimes& times) {
         const int32_t K = int32_t(sets.size());
         GpuTimer tp;
@@ -2014,6 +2078,15 @@ private:
             groups[batch_source(sets[k])].push_back(k);
         }
         dvec<int32_t> dsuf(flat.begin(), flat.end());
+        // As arenas e o pool da fila ficam ociosos entre os lançamentos: voltam
+        // ao memory pool durante a construção do lote (sem devolver ao driver,
+        // então realocar não custa reserva) e dão lugar a pedaços maiores.
+        arenas_.release();
+        pool_.release();
+        auto restore = [&]() {
+            arenas_.alloc(arena_bytes_ * n_slots_);
+            if (dynamic_) pool_.alloc(pool_bytes_);
+        };
         std::vector<PreOut> outs(groups.size());  // vivos até o fim do lançamento
         std::vector<std::pair<int64_t, Task>> kids;
         size_t g = 0;
@@ -2046,7 +2119,16 @@ private:
             for (const auto& X : sub) ys.push_back(X.front());
             std::vector<size_t> needs;
             PreOut& po = outs[g++];
-            if (src.n_items > 0 && (y < 0 || pre_view_[y].n_nodes > 0)) prebuild_core(src, ys, needs, &sub, po);
+            bool fits = true;
+            if (src.n_items > 0 && (y < 0 || pre_view_[y].n_nodes > 0)) prebuild_core(src, ys, needs, &sub, po, &fits);
+            if (!fits) {
+                outs.clear();
+                restore();
+                const double ms = tp.ms();
+                times.add("mineracao_preconstrucao", ms);
+                times.add("mineracao", ms);
+                return false;
+            }
             for (size_t i = 0; i < ks.size(); ++i) {
                 if (i >= po.has.size() || !po.has[i]) continue;
                 const TreeView& C = po.view[i];
@@ -2062,16 +2144,19 @@ private:
         std::vector<Task> tasks;
         tasks.reserve(kids.size());
         for (auto& kt : kids) tasks.push_back(kt.second);
+        restore();
         const double ms = tp.ms();
         times.add("mineracao_preconstrucao", ms);
         times.add("mineracao", ms);
-        if (tasks.empty()) return;
+        if (tasks.empty()) return true;
+        ++stats_.n_ovf_batches;
         batch_ = &tasks;
         dvec<int32_t> dummy(1);
         MineCtx cx = base_ctx(TreeView{}, dummy, 0);
         cx.max_depth = max_path_ + 1;
         run_cx(cx, K, out, overflow, times);
         batch_ = nullptr;
+        return true;
     }
 
     MineCtx base_ctx(const TreeView& view, const dvec<int32_t>& d_prefix, int32_t prefix_len) {
