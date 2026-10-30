@@ -1485,3 +1485,31 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   FP-Growth 3,6 s contra Apriori 3,0 s (0,8×; era 0,3×), 0,1 1,6 contra 1,8 s
   (1,1×); no T40I10D1M o FP-Growth ganha nos três suportes (1,8–2,5×). Resta no webdocs o
   custo fixo por estouro (TODO 2.13).
+
+## 2026-10-30 — TODO 2.3 (a, b): escolha das raízes pela base filtrada (descartada)
+
+- **Diagnóstico** (`--task-log` sem pré-construção, construções de primeiro
+  nível): a regra da 4.2 usa a base sem filtro (soma das profundidades).
+  No kosarak ela é grande, mas a base filtrada (P2, só os itens frequentes
+  na condicional) de todas as raízes fica abaixo de 60 mil, e a maior
+  construção leva 2,5 ms (0,005) e 2,1 ms (0,01): não há caminho crítico,
+  e a pré-construção de 115 e 27 raízes só custa (mineração sem saída 9,0
+  contra 6,3 ms e 5,3 contra 4,9 sem pré-construção). No accidents as duas
+  bases coincidem (0,3: 14 raízes com base filtrada ≥ 60 mil, construções de
+  33–40 ms; sem pré-construção 47,7 ms, com 15,8).
+- **Tentativa:** recalcular, para as raízes candidatas, a base filtrada
+  (histograma ponderado por raiz e item, e a soma dos itens frequentes por
+  caminho, em dois kernels) e reaplicar a regra com ela (também na
+  estimativa de arena). **Hipótese** (escrita no teste rápido, não numa
+  rodada): kosarak 0,005 → ~6,3 ms, 0,01 → ~4,9, T10I4D10M 0,001 → ~124,
+  accidents e webdocs iguais. **Errada:** o cálculo da base filtrada custa
+  ~2–2,5 ms (percorre os caminhos inteiros sem filtro, com atômicos):
+  kosarak 0,005 8,7 → 8,1 ms (0 raízes), accidents 0,3 15,7 → 18,2 (as
+  mesmas 14 raízes); e raízes com base filtrada menor eram úteis:
+  webdocs 0,2 90 → 163 ms (35 em vez de 40 raízes, 4 estouros novos),
+  T40I10D1M 0,01 302 → 366 (155 em vez de 601), T10I4D10M 0,0001 449 → 495,
+  0,001 156 → 174 (9 raízes; pior mesmo assim). Descartada
+  (`results/tmp/tentativa_base_filtrada.diff`, não versionado). O que separa
+  o kosarak parece ser o tempo da construção, não a base: uma estimativa de
+  custo mais fiel (ou medir as primeiras construções e decidir depois) fica
+  para o TODO 2.3.
