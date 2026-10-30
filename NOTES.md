@@ -1054,3 +1054,113 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   Critério da etapa 4 ("construção sem perda em árvores pequenas")
   cumprido: chess empata e mushroom ganha. Efeito no total: 0,1–1 ms nas
   bases comuns (accidents ~3,5 ms de ~25–150 ms), 52 ms no T10I4D10M.
+
+## 2026-10-29 — Etapa 4.2: árvores condicionais gigantes (pré-construção)
+
+- **Diagnóstico** (`--task-log`, novo: uma linha por árvore condicional
+  construída, com início e fim em ns, bloco, profundidade, base e nós).
+  accidents 0,6, dinâmica: o kernel termina em 2,69 ms, mas depois de ~0,5 ms
+  só 1–3 construções estão rodando; a raiz 0 (base de 52 mil itens, 11 nós)
+  leva 2,63 ms num bloco só. accidents 0,3: 11 raízes com bases de 185–820
+  mil itens levam 11–38 ms cada, num bloco cada; o kernel leva 40 ms para
+  885 ms de construções somadas (~3,5 ms em 256 blocos; média de 22 blocos
+  ocupados). Além disso, a arena de **todos** os blocos é dimensionada pela
+  maior construção de primeiro nível: 4–7 GB reservados, e reservar custa
+  ~5 ms (`mineracao_preparacao` 5,3 ms em accidents 0,6, mais que o kernel).
+  Com `--arena-kb 4096` (sem estouros) a mineração de accidents 0,6 cai de
+  7,7 para 3,95 ms: a estimativa da arena é ~4× conservadora.
+- **Desvio do plano.** O plano pedia dividir uma construção entre vários
+  blocos dentro do kernel persistente, com sincronização entre blocos. Fiz
+  outra coisa, mais simples e que ataca os dois custos: as árvores de
+  primeiro nível das raízes gigantes são construídas **antes** do kernel,
+  **todas juntas** numa única construção de grade inteira (`Miner::prebuild`:
+  extração das bases na GPU com histograma por (raiz, item), filtro, um
+  marcador por raiz como primeiro item de cada caminho, `build_tree`
+  ponderado, e a árvore conjunta separada em uma `TreeView` por raiz; os ids
+  dos nós de cada subárvore são contíguos porque a ordenação põe o marcador
+  primeiro). Elas entram na fila do mesmo lançamento como tarefas prontas
+  (`kPrebuilt`). O `--split-min` descartado antes fazia uma construção e um
+  lançamento por raiz, em série; aqui tudo vai numa construção e num
+  lançamento. A arena passa a ser dimensionada pelas outras raízes e pela
+  maior construção dentro das árvores prontas (calculada por (raiz, item)).
+- **Segundo nível.** Com só a pré-construção, accidents 0,3 caiu de 48 para
+  27 ms, e o log mostrou o novo caminho crítico: o bloco que pega uma árvore
+  pronta constrói os filhos dela em série (bloco 10: itens 20, 19, 18 e 17
+  da raiz 10, 3–5 ms cada). Correção: uma tarefa por filho de cada árvore
+  pronta (as de base maior primeiro) e uma que emite {y}. accidents 0,3:
+  27 → 16 ms, desbalanceamento 9,1 → 1,6.
+- **Escolha das raízes.** Varredura de `--prebuild-min` (0, 5 mil, 20 mil,
+  100 mil) em 43 configurações dos três conjuntos (só a mineração, mediana
+  de 3; `results/tmp/sweep_pre.csv`): ganhos grandes em accidents (2,2–3,5×),
+  webdocs 0,2 (3,3×), T40I10D1M (2,0–2,9×) e T10I4D10M 0,0001 (5,3×); perdas
+  no kosarak (até 0,44×: 542–1.348 raízes pré-construídas, 17–53 ms, sem
+  caminho crítico para tirar, porque as bases são uniformes), nas pequenas
+  com limiar baixo (chess, mushroom, T10I4D100K: ~1–3 ms fixos) e em
+  T10I4D10M 0,001 (0,83×). Regra final: base >= `prebuild_min` (60 mil) **e**
+  (base >= `prebuild_rel` (1) × soma das bases / blocos — a raiz sozinha
+  num bloco seria o caminho crítico — **ou** construção estimada maior que a
+  maior arena possível, que estouraria e seria refeita no host). O fator
+  relativo zera o kosarak (0 raízes; 0,5 ainda pegava 265 no 0,002). O piso
+  de 60 mil tira o chess (com 20 mil, 6–11 raízes e +0,7–1,9 ms; uma raiz só
+  já custa ~1 ms). O critério da arena acerta onde há estouros de verdade
+  (T10I4D10M 0,0001: 273 estouros sem a pré-construção, 2.390 → 445 ms;
+  T40I10D1M 0,01: 115, 582 → 309 ms), mas a estimativa não separa
+  T10I4D10M 0,001 (mesma estimativa, nenhum estouro de verdade): lá a
+  pré-construção de 429 raízes custa 140 ms e a mineração piora 123 → 162 ms.
+  Com margem 2× no critério, o 0,0001 volta a 2,4 s; aceitei a perda no
+  0,001.
+- **Testes:** suíte com a pré-construção de todas as raízes
+  (`prebuild_rel` 0) em cinco variantes por base (padrão, arena de 32 KB,
+  2 blocos — `--blocks`, novo, pedido no plano —, duas passadas, só o
+  resumo), conferindo também quantas raízes foram pré-construídas: 2458
+  verificações, 0 falhas. `validate_gpu.sh` com o padrão em 11 configurações
+  dos três conjuntos, com `--blocks 4`, e com todas as raízes e arena de
+  256 KB (estouros dentro das árvores prontas).
+- **Hipótese da rodada final** (GPU dinâmica nos três conjuntos, contra as
+  rodadas atuais; a estática não muda): mineração de accidents 2–3× mais
+  rápida (0,6: 6,9 → ~4 ms; 0,3: 47 → ~17; 0,1: 540 → ~245), total de
+  accidents 1,3–2×; webdocs 0,2 ~3× na mineração; T40I10D1M ~2–2,9×;
+  T10I4D10M 0,0001 ~5×, 0,001 ~0,75×; chess, mushroom, retail, kosarak e
+  T10I4D100K sem mudança (nenhuma raiz escolhida). Desbalanceamento de
+  accidents: 0,6 de ~39 para ~12, 0,3 de ~10 para ~2.
+- **Regressão achada na primeira rodada final** (descartada, em
+  `results/tmp/e4_spill/`): a mineração dinâmica ficou 8–11 % mais lenta em
+  todas as configurações sem raiz pré-construída (chess, mushroom, retail,
+  T10I4D100K, kosarak). `cuobjdump --dump-resource-usage`: o kernel
+  dinâmico passou de 113 registradores sem pilha para 128 com 48 bytes de
+  pilha (derramamento). Causa: `start_prebuilt` tinha uma segunda chamada de
+  `expand` e de `emit_single_path`, ambas expandidas inline, mais o código do
+  `--task-log`. Correção: a tarefa de um filho vira um quadro com limite
+  (`Frame::stop`), e `run_stack` faz a expansão, sem outra chamada de
+  `expand`. Tentei pôr `emit_single_path` e o log fora de linha
+  (`__noinline__`): pior, 536–776 bytes de pilha (a chamada salva os
+  registradores vivos). Ficou tudo inline: 120 registradores, sem pilha
+  (117 sem o log). Contra o binário de antes da 4.2, 9 execuções
+  intercaladas: chess 0,5 18,26 → 18,21 ms, retail 0,0001 10,01 → 9,99,
+  mushroom 0,05 12,40 → 12,30 (iguais). Lição: conferir registradores e
+  pilha dos kernels persistentes a cada mudança neles.
+- **Resultado** (rodada final refeita com a correção dos registradores: GPU
+  estática e dinâmica nos três conjuntos, Borgelt como controle no common e
+  low, 1,02× e 1,00×; 16.400 linhas, todas válidas;
+  `results/comparacao_etapa4/`, contra as rodadas da etapa 3, agora em
+  `results/pre_e4/`). Inclui a etapa 4.1 (construção 1,39× common, 1,30×
+  low, 1,50× large, nas duas versões). Mineração da dinâmica: 1,11× common
+  (207 → 160 ms somados), 1,17× low (3.013 → 2.348 ms), 1,33× large
+  (26,6 → 19,8 s). Total da dinâmica: 1,06×, 1,11× e 1,28× em média
+  geométrica (large: 31,1 → 23,8 s somados).
+  **Hipótese confirmada** em accidents: mineração 0,6 6,9 → 4,2 ms (previsto
+  ~4), 0,4 25,5 → 9,9, 0,3 47,5 → 16,0 (~17), 0,2 144 → 57, 0,1
+  839 → 437 ms (previsto ~245: a medição da varredura era com
+  `--no-output`; com a escrita, a passada de saída pesa); total de accidents
+  0,3 1,9×, 0,1 2,1×. webdocs 0,2 251 → 90 ms (2,8×), T40I10D1M 1,9–2,8×,
+  T10I4D10M 0,0001 5,4×, 0,0002 3,1×. **Perdas:** T10I4D10M 0,001 0,80×
+  (prevista: 429 raízes pela estimativa de arena, sem estouro real) e
+  **kosarak 0,005** 6,2 → 8,4 ms (0,74×, não prevista): 115 raízes
+  escolhidas pelo critério relativo, porque com menos itens (156) que
+  blocos (256) a parte por bloco (soma / blocos) fica abaixo da base média.
+  Testei soma / min(blocos, itens) (com fator 1 e 2): resolve o kosarak
+  (0 raízes, 6,4 ms), mas accidents 0,4 piora 9,8 → 17,6–20,2 ms e 0,3
+  17 → 25–38 ms (menos raízes). Mantive a regra medida; fica no TODO. O
+  resto do kosarak, chess, mushroom, retail e T10I4D100K: igual (0,98–1,01×).
+  Critério da etapa 4 ("desbalanceamento menor em accidents"): 0,6 de ~39
+  para ~12, 0,3 de ~10 para ~1,6 (`runs.csv`).

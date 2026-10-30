@@ -74,8 +74,8 @@ def main(out_path):
       "saída idêntica à do sequencial (Borgelt: mesma contagem; ver o relatório por fase). Apriori e Eclat em GPU "
       "com limite de 300 s; as demais com 600 s. Versão da etapa 3 (leitura paralela direto para a GPU, texto da "
       "saída gerado na GPU): as CPUs e as baselines vêm da rodada consolidada da etapa 3; a GPU estática e a "
-      "dinâmica, de uma rodada focada logo depois, com a correção das páginas grandes nos buffers da saída (ver "
-      "NOTES.md, etapa 3.3). As medidas anteriores estão em `results/pre_e3/large/`.\n")
+      "dinâmica, da rodada das etapas 4.1 e 4.2 (construção por radix e pré-construção das árvores condicionais "
+      "gigantes; ver NOTES.md). As medidas anteriores da GPU estão em `results/pre_e4/large/`.\n")
 
     w("## 1. Bases\n")
     w("| Base | Tipo | Transações | Itens distintos | Tamanho médio | Arquivo |")

@@ -236,7 +236,20 @@ struct MineOptions {
     // Desligado por padrão (0): testado em accidents, piorou 1,5–2x, porque as
     // construções gigantes já rodam em paralelo, cada uma num bloco.
     int64_t split_min = 0;
+    // Dinâmica (etapa 4.2): itens raiz com base (soma das profundidades dos seus
+    // nós na árvore global) >= prebuild_min e, além disso, maior que
+    // prebuild_rel x (soma das bases das raízes / blocos) ou com construção
+    // estimada maior que a maior arena possível têm a árvore condicional de
+    // primeiro nível construída antes do kernel, todas juntas, pela grade
+    // inteira, e entram na fila como tarefas prontas (uma por filho).
+    // prebuild_min = 0 desliga; prebuild_rel = 0 pega todas >= prebuild_min.
+    // Padrões medidos na etapa 4.2 (NOTES): abaixo de ~60 mil a pré-construção
+    // (~1 ms fixo) custa mais do que tira do caminho crítico (chess).
+    int64_t prebuild_min = 60000;
+    double prebuild_rel = 1.0;
+    int max_blocks = 0;               // limita os blocos (arenas) da mineração; 0 = máximo residente
     std::string block_stats_path;     // CSV com instrumentação por bloco
+    std::string task_log_path;        // CSV com cada árvore condicional construída (--task-log)
     // Se não vazio (rank -> id original), a saída é ordenada na GPU pela chave
     // da linha canônica antes da cópia, para a escrita no host receber os
     // itemsets quase em ordem.
@@ -255,6 +268,8 @@ struct MineStats {
     int64_t n_itemsets_gpu = 0;
     int64_t n_overflow_tasks = 0;
     int64_t n_split = 0;              // raízes divididas pela rotina de grade (split_min)
+    int64_t n_prebuilt = 0;           // raízes com a árvore de primeiro nível pré-construída (prebuild_min)
+    double prebuild_ms = 0;           // tempo da pré-construção (dentro de mineracao_preparacao)
     int64_t n_tasks = 0;
     int64_t n_enqueued = 0;
     int n_blocks = 0;

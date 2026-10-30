@@ -15,6 +15,7 @@
 // construção da árvore, liberados ao fim de cada construção.
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <thread>
 #include <mutex>
@@ -27,7 +28,9 @@
 #include <cub/device/device_segmented_reduce.cuh>
 #include <thrust/copy.h>
 #include <thrust/count.h>
+#include <thrust/iterator/counting_iterator.h>
 #include <thrust/iterator/permutation_iterator.h>
+#include <thrust/iterator/transform_iterator.h>
 #include <thrust/execution_policy.h>
 #include <thrust/fill.h>
 #include <thrust/functional.h>
@@ -61,18 +64,25 @@ struct TreeView {
 struct Frame {
     TreeView t;
     int32_t next;   // próximo índice em t.fitems
+    int32_t stop;   // fim (exclusivo) dos índices a expandir: t.n_fitems, ou next + 1 (kPrebuilt)
     int32_t depth;  // tamanho do sufixo associado a t
     size_t mark;    // fundo da arena antes de t (liberado ao desempilhar)
 };
 
-enum TaskKind : int32_t { kRootItem = 0, kSubtree = 1 };
+// kPrebuilt (etapa 4.2): item raiz y cuja árvore condicional de primeiro nível
+// C foi construída antes do kernel pela grade inteira (Miner::prebuild). Com
+// item = -1, a tarefa emite {y} (e o caminho único, se C for um); com item = i,
+// expande o i-ésimo item frequente de C (uma tarefa por filho, para que as
+// construções de segundo nível das árvores gigantes rodem em blocos diferentes).
+enum TaskKind : int32_t { kRootItem = 0, kSubtree = 1, kPrebuilt = 2 };
 
 struct Task {
-    TreeView t;          // kSubtree: árvore no pool
+    TreeView t;          // kSubtree: árvore no pool; kPrebuilt: árvore pré-construída
     int32_t* suffix;     // kSubtree: sufixo no pool
     int32_t depth;       // tamanho do sufixo
     int32_t root;        // índice da tarefa raiz que originou esta (contagem por raiz)
     int32_t kind;
+    int32_t item;        // kPrebuilt: índice em t.fitems, ou -1
 };
 
 struct MineCtx {
@@ -128,7 +138,22 @@ struct MineCtx {
     long long* blk_sets;
     int* blk_slot;
     int* error_flag;
+
+    // --task-log: uma entrada por árvore condicional construída (kTaskLog
+    // valores: início e fim da construção em ns, bloco, profundidade, base,
+    // nós, raiz, item); nulo quando desligado.
+    unsigned long long* tlog;
+    unsigned long long* tlog_n;
+    unsigned long long tlog_cap;
 };
+
+constexpr int kTaskLog = 8;
+
+__device__ __forceinline__ unsigned long long global_ns() {
+    unsigned long long t;
+    asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t));
+    return t;
+}
 
 struct Shared {
     typename BlockScanT::TempStorage scan;
@@ -550,6 +575,23 @@ struct BlockWork {
     }
 };
 
+// --task-log: registra uma construção (fora de linha, para não pesar nos
+// registradores do kernel quando o log está desligado).
+__device__ void log_build(const MineCtx& cx, unsigned long long t_build, int32_t depth, bool built,
+                                       const TreeView& C, int32_t root, int32_t y) {
+    const unsigned long long k = atomicAdd(cx.tlog_n, 1ull);
+    if (k >= cx.tlog_cap) return;
+    unsigned long long* e = cx.tlog + k * kTaskLog;
+    e[0] = t_build;
+    e[1] = global_ns();
+    e[2] = blockIdx.x;
+    e[3] = (unsigned long long)depth;
+    e[4] = built ? (unsigned long long)C.base_items : ~0ull;
+    e[5] = built ? (unsigned long long)C.n_nodes : ~0ull;
+    e[6] = (unsigned long long)root;
+    e[7] = (unsigned long long)y;
+}
+
 // Expande o item y da árvore T (sufixo com depth itens já em suffix): emite
 // suffix ∪ {y}, constrói a árvore condicional e decide o destino dela.
 // Devolve true se um quadro novo foi empilhado.
@@ -564,7 +606,10 @@ __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t 
     const size_t mark = ar.bottom;
     TreeView C;
     ++bw.tasks;
-    if (!build_conditional(T, y, cx.minsup, ar, C, smem_hist, cx.hist_cap, sh)) {
+    const unsigned long long t_build = cx.tlog ? global_ns() : 0;
+    const bool built = build_conditional(T, y, cx.minsup, ar, C, smem_hist, cx.hist_cap, sh);
+    if (cx.tlog && threadIdx.x == 0) log_build(cx, t_build, depth + 1, built, C, root, y);
+    if (!built) {
         // 4.8 Estouro: registra suffix ∪ {y} para o host.
         if (threadIdx.x == 0 && cx.write) {
             int k = atomicAdd(cx.ovf_count, 1);
@@ -593,10 +638,36 @@ __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t 
         ar.bottom = mark;
         return false;
     }
-    if (threadIdx.x == 0) frames[n_frames] = Frame{C, 0, depth + 1, mark};
+    if (threadIdx.x == 0) frames[n_frames] = Frame{C, 0, C.n_fitems, depth + 1, mark};
     ++n_frames;
     __syncthreads();
     return true;
+}
+
+// Tarefa kPrebuilt: o que expand faria com o item raiz depois de construir a
+// árvore condicional, mas com a árvore já pronta e dividida por filho.
+__device__ void start_prebuilt(const MineCtx& cx, const Task& task, int32_t* suffix, Frame* frames, int32_t& n_frames,
+                               Arena& ar, BlockWork& bw, Shared& sh) {
+    const int32_t y = cx.root.fitems[task.root], depth = cx.prefix_len;
+    const TreeView& C = task.t;
+    if (threadIdx.x == 0) {
+        suffix[depth] = y;
+        if (task.item < 0) emit_one(cx, task.root, suffix, depth + 1, cx.root.support[y], bw.sets, bw.sum);
+    }
+    __syncthreads();
+    if (task.item < 0) {
+        ++bw.tasks;
+        if (C.n_nodes > 0 && C.single) {
+            emit_single_path(cx, task.root, suffix, depth + 1, C, bw.sets, bw.sum, sh);
+            __syncthreads();
+        }
+        return;
+    }
+    // Um quadro que expande só o filho task.item (sem outra chamada de expand
+    // no kernel: cada uma, inline, custava registradores e derramava na pilha).
+    if (threadIdx.x == 0) frames[0] = Frame{C, task.item, task.item + 1, depth + 1, ar.bottom};
+    n_frames = 1;
+    __syncthreads();
 }
 
 // Esvazia a pilha de quadros (busca em profundidade local).
@@ -605,7 +676,7 @@ __device__ void run_stack(const MineCtx& cx, int32_t root, int32_t* suffix, Fram
     while (n_frames > 0) {
         Frame& F = frames[n_frames - 1];
         const int32_t next = F.next;
-        if (next >= F.t.n_fitems) {
+        if (next >= F.stop) {
             ar.bottom = F.mark;
             --n_frames;
             __syncthreads();
@@ -709,9 +780,11 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
         if (task.kind == kRootItem) {
             expand(cx, cx.root, cx.root.fitems[task.root], cx.prefix_len, task.root, suffix, frames, n_frames, ar,
                    smem_hist, true, bw, sh);
+        } else if (task.kind == kPrebuilt) {
+            start_prebuilt(cx, task, suffix, frames, n_frames, ar, bw, sh);
         } else {
             for (int32_t i = threadIdx.x; i < task.depth; i += kBlock) suffix[i] = task.suffix[i];
-            if (threadIdx.x == 0) frames[0] = Frame{task.t, 0, task.depth, ar.bottom};
+            if (threadIdx.x == 0) frames[0] = Frame{task.t, 0, task.t.n_fitems, task.depth, ar.bottom};
             n_frames = 1;
             __syncthreads();
         }
@@ -944,6 +1017,117 @@ struct RootJob {
 
 // exclude: itens que não viram raízes do kernel (tratados à parte); sup_out
 // recebe o suporte de cada item, se não for nulo.
+// ---------------------------------------------------------------------------
+// Etapa 4.2: árvores condicionais de primeiro nível das raízes gigantes,
+// construídas juntas pela grade inteira (Miner::prebuild).
+
+// Bases condicionais: para cada nó v da lista (do item raiz seg[j]), sobe pelos
+// pais escrevendo os itens em buf e soma o contador de v no histograma da raiz.
+__global__ void pre_extract_kernel(const int32_t* nodes, const int32_t* seg, int64_t m, const int32_t* item,
+                                   const int32_t* count, const int32_t* parent, const int32_t* depth,
+                                   const int32_t* poff, int32_t Y, int32_t* buf, int32_t* cnt) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t v = nodes[j], w = count[v], b = poff[j];
+        int32_t* c = cnt + int64_t(seg[j]) * Y;
+        for (int32_t u = parent[v]; u != -1; u = parent[u]) {
+            buf[b + depth[u]] = item[u];
+            atomicAdd(&c[item[u]], w);
+        }
+    }
+}
+
+// Tamanho de cada caminho filtrado (marcador + itens frequentes; 0 se não sobra
+// item frequente) e itens da base filtrada por raiz.
+__global__ void pre_len_kernel(const int32_t* seg, int64_t m, const int32_t* poff, const int32_t* buf,
+                               const int32_t* cnt, int32_t Y, int32_t minsup, int32_t* flen,
+                               unsigned long long* base_items) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t* c = cnt + int64_t(seg[j]) * Y;
+        int32_t k = 0;
+        for (int32_t p = poff[j]; p < poff[j + 1]; ++p) k += c[buf[p]] >= minsup;
+        flen[j] = k ? k + 1 : 0;
+        if (k) atomicAdd(&base_items[seg[j]], (unsigned long long)k);
+    }
+}
+
+// Caminho filtrado: marcador da raiz (seg < K) e os itens frequentes + K, em
+// ordem crescente; peso = contador do nó.
+__global__ void pre_write_kernel(const int32_t* nodes, const int32_t* seg, int64_t m, const int32_t* poff,
+                                 const int32_t* buf, const int32_t* cnt, const int32_t* count, int32_t Y, int32_t K,
+                                 int32_t minsup, const int32_t* flen, const int32_t* foff, const int32_t* fidx,
+                                 int32_t* out, int32_t* w, int32_t* off) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
+        if (!flen[j]) continue;
+        const int32_t* c = cnt + int64_t(seg[j]) * Y;
+        int32_t o = foff[j];
+        out[o++] = seg[j];
+        for (int32_t p = poff[j]; p < poff[j + 1]; ++p)
+            if (c[buf[p]] >= minsup) out[o++] = buf[p] + K;
+        w[fidx[j]] = count[nodes[j]];
+        off[fidx[j]] = foff[j];
+    }
+}
+
+struct IsPositive {
+    __host__ __device__ int32_t operator()(int32_t x) const { return x > 0; }
+};
+struct IsZero {
+    __host__ __device__ bool operator()(int32_t x) const { return x == 0; }
+};
+
+// Descrição de uma árvore pré-construída dentro do vetor único de dados.
+struct PreLayout {
+    int32_t base;                    // id do nó marcador na árvore conjunta
+    int32_t n;                       // nós da árvore condicional
+    int64_t item, count, parent, depth, hdr_nodes;  // deslocamentos no vetor de dados
+};
+
+// Nós da árvore conjunta (fora os marcadores) para as árvores condicionais:
+// item - K, pai local (-1 sob o marcador), profundidade - 1; conta os nós por
+// (raiz, item), soma as profundidades por (raiz, item) (a base de cada
+// construção dentro da árvore, para dimensionar a arena) e acha a maior
+// profundidade (caminho único: nós = maior profundidade + 1).
+__global__ void pre_nodes_kernel(const int32_t* gitem, const int32_t* gcount, const int32_t* gparent,
+                                 const int32_t* gdepth, int32_t N, const PreLayout* lay, int32_t nk, int32_t K,
+                                 int32_t Y, int32_t* data, int32_t* hcount, unsigned long long* depth_sum,
+                                 int32_t* depth_max) {
+    for (int64_t v = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; v < N; v += int64_t(gridDim.x) * blockDim.x) {
+        if (gdepth[v] == 0) continue;  // marcador
+        int32_t lo = 0, hi = nk - 1;  // última árvore com base < v
+        while (lo < hi) {
+            const int32_t mid = (lo + hi + 1) / 2;
+            if (lay[mid].base < v) lo = mid;
+            else hi = mid - 1;
+        }
+        const PreLayout& L = lay[lo];
+        const int32_t l = int32_t(v) - L.base - 1, it = gitem[v] - K;
+        data[L.item + l] = it;
+        data[L.count + l] = gcount[v];
+        data[L.parent + l] = gparent[v] == L.base ? -1 : gparent[v] - L.base - 1;
+        data[L.depth + l] = gdepth[v] - 1;
+        atomicAdd(&hcount[int64_t(lo) * Y + it], 1);
+        atomicAdd(&depth_sum[int64_t(lo) * Y + it], (unsigned long long)(gdepth[v] - 1));
+        atomicMax(&depth_max[lo], gdepth[v] - 1);
+    }
+}
+
+// Posiciona cada nó no cabeçalho da sua árvore (cursor = início do item).
+__global__ void pre_header_kernel(const int32_t* gitem, const int32_t* gdepth, int32_t N, const PreLayout* lay,
+                                  int32_t nk, int32_t K, int32_t Y, int32_t* data, int32_t* cursor) {
+    for (int64_t v = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; v < N; v += int64_t(gridDim.x) * blockDim.x) {
+        if (gdepth[v] == 0) continue;
+        int32_t lo = 0, hi = nk - 1;
+        while (lo < hi) {
+            const int32_t mid = (lo + hi + 1) / 2;
+            if (lay[mid].base < v) lo = mid;
+            else hi = mid - 1;
+        }
+        const PreLayout& L = lay[lo];
+        const int32_t pos = atomicAdd(&cursor[int64_t(lo) * Y + gitem[v] - K], 1);
+        data[L.hdr_nodes + pos] = int32_t(v) - L.base - 1;
+    }
+}
+
 TreeView make_view(DeviceTree& t, dvec<int32_t>& fitems, int32_t minsup, const std::vector<char>& exclude = {},
                    std::vector<int32_t>* sup_out = nullptr) {
     std::vector<int32_t> sup(t.n_items), f;
@@ -1148,6 +1332,7 @@ public:
         int per_sm = 0;
         CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, kern, kBlock, smem_bytes_));
         n_slots_ = std::max(1, per_sm) * sms;
+        if (opt.max_blocks > 0) n_slots_ = std::min(n_slots_, opt.max_blocks);
         size_t free_b = 0, total_b = 0;
         CUDA_CHECK(cudaMemGetInfo(&free_b, &total_b));
         // Máquina compartilhada: usamos no máximo ~35 % da memória livre para as
@@ -1174,6 +1359,38 @@ public:
                                                   thrust::maximum<int32_t>()) + 1
                                  : 0;
         const size_t stack_bytes = (size_t(max_path_) + 2) * (sizeof(Frame) + sizeof(int32_t)) + 64;
+        // Etapa 4.2: as raízes gigantes têm a árvore de primeiro nível construída
+        // antes do kernel; a arena passa a ser dimensionada pelas outras raízes e
+        // pela maior construção dentro das árvores pré-construídas.
+        if (dynamic_ && opt.prebuild_min > 0 && opt.split_min == 0 && n_items > 0) {
+            // Gigante: base >= prebuild_min e maior que a parte média de um bloco
+            // (sozinha num bloco, seria o caminho crítico), ou cuja construção não
+            // cabe na maior arena possível (estouraria e seria refeita no host).
+            int64_t total_base = 0;
+            for (int32_t y = 0; y < n_items; ++y) total_base += root_base_[y];
+            const double share = opt.prebuild_rel * double(total_base) / n_slots_;
+            std::vector<int32_t> ys;
+            int64_t sum = 0;
+            for (int32_t y = n_items - 1; y >= 0; --y)
+                if (root_base_[y] >= opt.prebuild_min &&
+                    (double(root_base_[y]) >= share || root_need_[y] + stack_bytes > arena_bytes_) &&
+                    sum + root_base_[y] < (int64_t(1) << 30)) {
+                    ys.push_back(y);
+                    sum += root_base_[y];
+                }
+            std::reverse(ys.begin(), ys.end());
+            if (!ys.empty()) {
+                GpuTimer tp;
+                std::vector<size_t> needs;
+                prebuild(tree, ys, needs);
+                stats_.prebuild_ms = tp.ms();
+                stats_.n_prebuilt = int64_t(ys.size());
+                task_need = size_t(64) << 10;
+                for (int32_t y = 0; y < n_items; ++y)
+                    if (!pre_has_[y]) task_need = std::max(task_need, root_need_[y]);
+                for (size_t nd : needs) task_need = std::max(task_need, nd);
+            }
+        }
         // A pilha soma-se à área de trabalho (2x a maior construção condicional
         // de primeiro nível), sem passar do limite acima.
         if (!opt.arena_bytes) arena_bytes_ = std::min(arena_bytes_, (stack_bytes + 2 * task_need + 255) & ~size_t(255));
@@ -1195,6 +1412,186 @@ public:
         if (!opt.rank_to_id.empty()) rank_to_id_.assign(opt.rank_to_id.begin(), opt.rank_to_id.end());
         stats_.n_blocks = n_slots_;
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
+    }
+
+    // Memória (bytes) de build_conditional com m nós do item na árvore e base de
+    // p itens, para um item de rank y.
+    static size_t build_need(size_t m, size_t p, int32_t y) {
+        const size_t lv = size_t(sparse_levels(int32_t(std::min<size_t>(std::max<size_t>(m, 1), INT32_MAX))));
+        return 4 * (9 * p + (13 + lv) * m + 5 * size_t(y)) + 64 * 16;
+    }
+
+    // Etapa 4.2: constrói juntas, pela grade inteira, as árvores condicionais de
+    // primeiro nível dos itens raiz ys (crescentes) da árvore global t. Cada
+    // caminho da base condicional de ys[k] começa com o marcador k (os itens
+    // reais viram rank + K), então uma única construção ponderada (build_tree)
+    // dá uma árvore cujos filhos da raiz são os marcadores e cuja subárvore k é
+    // a árvore condicional de ys[k], com ids de nó contíguos (a ordenação põe o
+    // marcador primeiro). As subárvores são separadas em TreeViews em pre_data_.
+    // Devolve em needs a memória da maior construção dentro de cada uma.
+    void prebuild(const DeviceTree& t, const std::vector<int32_t>& ys, std::vector<size_t>& needs) {
+        const int32_t K = int32_t(ys.size()), Y = t.n_items;
+        const std::vector<int32_t>& hoff = root_off_;
+        std::vector<int64_t> nb(K + 1, 0);
+        for (int32_t k = 0; k < K; ++k) nb[k + 1] = nb[k] + (hoff[ys[k] + 1] - hoff[ys[k]]);
+        const int64_t m = nb[K];
+        auto grid = [](int64_t n) { return int(std::max<int64_t>(1, std::min<int64_t>((n + 255) / 256, 1 << 16))); };
+        // Nós de cada raiz (cabeçalho da árvore global) e offsets das bases.
+        dvec<int32_t> nodes(m), seg(m), poff(m + 1);
+        for (int32_t k = 0; k < K; ++k) {
+            thrust::copy(exec(), t.header_nodes.begin() + hoff[ys[k]], t.header_nodes.begin() + hoff[ys[k] + 1],
+                         nodes.begin() + nb[k]);
+            thrust::fill(exec(), seg.begin() + nb[k], seg.begin() + nb[k + 1], k);
+        }
+        poff[0] = 0;
+        thrust::inclusive_scan(exec(), thrust::make_permutation_iterator(t.depth.begin(), nodes.begin()),
+                               thrust::make_permutation_iterator(t.depth.begin(), nodes.end()), poff.begin() + 1);
+        const int32_t P = poff[m];
+        dvec<int32_t> buf(std::max(P, 1)), cnt(int64_t(K) * Y, 0);
+        pre_extract_kernel<<<grid(m), 256>>>(raw(nodes), raw(seg), m, raw(t.item), raw(t.count), raw(t.parent),
+                                             raw(t.depth), raw(poff), Y, raw(buf), raw(cnt));
+        CUDA_CHECK_KERNEL();
+        // Filtro por frequência na base de cada raiz e caminhos compactados.
+        dvec<int32_t> flen(m), foff(m + 1), fidx(m + 1);
+        dvec<unsigned long long> bitems(K, 0);
+        pre_len_kernel<<<grid(m), 256>>>(raw(seg), m, raw(poff), raw(buf), raw(cnt), Y, minsup_, raw(flen),
+                                         raw(bitems));
+        CUDA_CHECK_KERNEL();
+        foff[0] = 0;
+        fidx[0] = 0;
+        thrust::inclusive_scan(exec(), flen.begin(), flen.end(), foff.begin() + 1);
+        thrust::inclusive_scan(exec(), thrust::make_transform_iterator(flen.begin(), IsPositive{}),
+                               thrust::make_transform_iterator(flen.end(), IsPositive{}), fidx.begin() + 1);
+        const int32_t n_paths = fidx[m], n_total = foff[m];
+        DeviceTree G;
+        if (n_paths > 0) {
+            DeviceCsr db;
+            db.items.resize(n_total);
+            db.offsets.resize(n_paths + 1);
+            dvec<int32_t> w(n_paths);
+            pre_write_kernel<<<grid(m), 256>>>(raw(nodes), raw(seg), m, raw(poff), raw(buf), raw(cnt), raw(t.count),
+                                               Y, K, minsup_, raw(flen), raw(foff), raw(fidx), raw(db.items), raw(w),
+                                               raw(db.offsets));
+            CUDA_CHECK_KERNEL();
+            db.offsets[n_paths] = n_total;
+            buf.clear();
+            buf.shrink_to_fit();
+            StageTimes dummy("", "", 0);
+            G = build_tree(db, w, K + Y, BuildOptions{}, dummy);
+        }
+        // Marcadores (nós de profundidade 0), em ordem de id = ordem de k.
+        dvec<int32_t> mk(K);
+        const int32_t nm = G.n_nodes == 0 ? 0
+                         : int32_t(thrust::copy_if(exec(), thrust::counting_iterator<int32_t>(0),
+                                                   thrust::counting_iterator<int32_t>(G.n_nodes), G.depth.begin(),
+                                                   mk.begin(), IsZero{}) -
+                                   mk.begin());
+        std::vector<int32_t> mid(nm), mitem(nm);
+        if (nm) {
+            thrust::copy(mk.begin(), mk.begin() + nm, mid.begin());
+            thrust::copy(thrust::make_permutation_iterator(G.item.begin(), mk.begin()),
+                         thrust::make_permutation_iterator(G.item.begin(), mk.begin() + nm), mitem.begin());
+        }
+        std::vector<int32_t> hcnt(size_t(K) * Y);
+        thrust::copy(cnt.begin(), cnt.end(), hcnt.begin());
+        std::vector<unsigned long long> hbase(K);
+        thrust::copy(bitems.begin(), bitems.end(), hbase.begin());
+        // Layout no vetor de dados: árvores com nós (marcador presente) e, para
+        // todas as raízes, suporte e itens frequentes.
+        std::vector<PreLayout> lay(nm);
+        std::vector<int32_t> tree_of(K, -1);
+        int64_t total = 0;
+        for (int32_t q = 0; q < nm; ++q) {
+            const int32_t n = (q + 1 < nm ? mid[q + 1] : G.n_nodes) - mid[q] - 1;
+            PreLayout& L = lay[q];
+            L.base = mid[q];
+            L.n = n;
+            L.item = total;
+            L.count = total + n;
+            L.parent = total + 2 * int64_t(n);
+            L.depth = total + 3 * int64_t(n);
+            L.hdr_nodes = total + 4 * int64_t(n);
+            total += 5 * int64_t(n);
+            tree_of[mitem[q]] = q;
+        }
+        std::vector<int64_t> tail(K);  // hdr_off (y + 1), support (y), fitems (y) de cada raiz
+        for (int32_t k = 0; k < K; ++k) {
+            tail[k] = total;
+            total += 1 + 3 * int64_t(ys[k]);
+        }
+        pre_data_.resize(std::max<int64_t>(total, 1));
+        dvec<PreLayout> dlay(lay.begin(), lay.end());
+        dvec<int32_t> hc(int64_t(std::max(nm, 1)) * Y, 0), dmax(std::max(nm, 1), 0);
+        dvec<unsigned long long> dsum(int64_t(std::max(nm, 1)) * Y, 0);
+        if (nm) {
+            pre_nodes_kernel<<<grid(G.n_nodes), 256>>>(raw(G.item), raw(G.count), raw(G.parent), raw(G.depth),
+                                                       G.n_nodes, raw(dlay), nm, K, Y, raw(pre_data_), raw(hc),
+                                                       raw(dsum), raw(dmax));
+            CUDA_CHECK_KERNEL();
+        }
+        std::vector<int32_t> hhc(hc.size()), hmax(dmax.size());
+        std::vector<unsigned long long> hsum(dsum.size());
+        thrust::copy(hc.begin(), hc.end(), hhc.begin());
+        thrust::copy(dmax.begin(), dmax.end(), hmax.begin());
+        thrust::copy(dsum.begin(), dsum.end(), hsum.begin());
+        // Cabeçalho, suporte e itens frequentes no host; cursor dos cabeçalhos.
+        std::vector<int32_t> cursor(hc.size(), 0);
+        pre_view_.assign(Y, TreeView{});
+        pre_has_.assign(Y, 0);
+        pre_cost_.assign(Y, {});
+        needs.assign(K, 0);
+        const int64_t t0 = tail[0];
+        std::vector<int32_t> host(total - t0, 0);
+        for (int32_t k = 0; k < K; ++k) {
+            const int32_t y = ys[k], q = tree_of[k];
+            int32_t* hdr = host.data() + (tail[k] - t0);
+            int32_t* sup = hdr + y + 1;
+            int32_t* fit = sup + y;
+            hdr[0] = 0;
+            for (int32_t i = 0; i < y; ++i) {
+                const int32_t c = q >= 0 ? hhc[int64_t(q) * Y + i] : 0;
+                if (q >= 0) cursor[int64_t(q) * Y + i] = hdr[i];
+                hdr[i + 1] = hdr[i] + c;
+                const int32_t v = hcnt[int64_t(k) * Y + i];
+                sup[i] = v >= minsup_ ? v : 0;
+            }
+            int32_t nf = 0;
+            for (int32_t i = y - 1; i >= 0; --i)
+                if (sup[i]) fit[nf++] = i;
+            TreeView& V = pre_view_[y];
+            int32_t* d = raw(pre_data_);
+            V.n_items = y;
+            V.n_fitems = nf;
+            V.base_items = int32_t(std::min<unsigned long long>(hbase[k], INT32_MAX));
+            V.hdr_off = d + tail[k];
+            V.support = d + tail[k] + y + 1;
+            V.fitems = d + tail[k] + 2 * int64_t(y) + 1;
+            if (q >= 0) {
+                const PreLayout& L = lay[q];
+                V.n_nodes = L.n;
+                V.single = L.n == hmax[q] + 1;
+                V.item = d + L.item;
+                V.count = d + L.count;
+                V.parent = d + L.parent;
+                V.depth = d + L.depth;
+                V.hdr_nodes = d + L.hdr_nodes;
+                for (int32_t i = 0; i < y; ++i)
+                    if (sup[i])
+                        needs[k] = std::max(needs[k], build_need(size_t(hhc[int64_t(q) * Y + i]),
+                                                                 size_t(hsum[int64_t(q) * Y + i]), i));
+                // Custo de cada filho (base da construção), na ordem de fitems.
+                for (int32_t f = 0; f < nf; ++f) pre_cost_[y].push_back(int64_t(hsum[int64_t(q) * Y + fit[f]]));
+            }
+            pre_has_[y] = 1;
+        }
+        CUDA_CHECK(cudaMemcpy(raw(pre_data_) + t0, host.data(), host.size() * sizeof(int32_t),
+                              cudaMemcpyHostToDevice));
+        if (nm) {
+            dvec<int32_t> dcur(cursor.begin(), cursor.end());
+            pre_header_kernel<<<grid(G.n_nodes), 256>>>(raw(G.item), raw(G.depth), G.n_nodes, raw(dlay), nm, K, Y,
+                                                        raw(pre_data_), raw(dcur));
+            CUDA_CHECK_KERNEL();
+        }
     }
 
     // Estimativa da memória de uma construção condicional de primeiro nível
@@ -1221,10 +1618,12 @@ public:
         thrust::copy(P.begin(), P.end(), hp.begin());
         thrust::copy(t.header_offsets.begin(), t.header_offsets.end(), off.begin());
         root_base_ = hp;  // tamanho da base de cada item raiz (usado na divisão)
+        root_off_ = off;
+        root_need_.assign(n, 0);
         for (int32_t y = 0; y < n; ++y) {
             const size_t m = size_t(off[y + 1] - off[y]), p = size_t(hp[y]);
-            const size_t lv = size_t(sparse_levels(int32_t(std::max<size_t>(m, 1))));
-            const size_t need = 4 * (9 * p + (13 + lv) * m + 5 * size_t(y)) + 64 * 16;
+            const size_t need = build_need(m, p, y);
+            root_need_[y] = need;
             task_need = std::max(task_need, need);
             tree_sum += 4 * (5 * p + 3 * size_t(y));
         }
@@ -1266,7 +1665,14 @@ public:
                     overflow.push_back({y});
                     ++stats_.n_split;
                 }
+            std::vector<int32_t> root_items;
+            if (global_job && !pre_has_.empty()) {
+                root_items.resize(view.n_fitems);
+                thrust::copy(fitems.begin(), fitems.begin() + view.n_fitems, root_items.begin());
+                pre_items_ = &root_items;
+            }
             if (view.n_fitems > 0) run_root(view, job.prefix, out, overflow, times);
+            pre_items_ = nullptr;
             for (auto& X : overflow) {
                 // Constrói a árvore projetada de X com a rotina de dispositivo inteiro.
                 GpuTimer t;
@@ -1283,6 +1689,7 @@ public:
             }
         }
         if (!opt_.block_stats_path.empty()) write_block_stats();
+        if (!opt_.task_log_path.empty()) write_task_log();
         stats_.max_over_mean_block_time = imbalance();
         out.summary = nullptr;  // aponta para dados do Miner, que vai ser destruído
         out.summary_ids = nullptr;
@@ -1307,6 +1714,11 @@ private:
         cx.pool_bytes = pool_bytes_;
         cx.error_flag = dalloc(error_, 1);
         cx.max_ovf = 1 << 16;
+        if (!opt_.task_log_path.empty()) {
+            cx.tlog_cap = 1ull << 22;
+            cx.tlog = dalloc(tlog_, cx.tlog_cap * kTaskLog);
+            cx.tlog_n = dalloc(tlog_n_, 1);
+        }
         return cx;
     }
 
@@ -1324,16 +1736,38 @@ private:
         if (dynamic_) {
             // Fila inicial: uma tarefa por item raiz.
             unsigned long long cap = std::max<unsigned long long>(opt_.queue_capacity, 2ull * n);
-            std::vector<Task> init(n);
-            std::vector<unsigned long long> seq(cap, 0);
+            // Raízes pré-construídas (etapa 4.2, só na árvore global): uma tarefa
+            // por filho, as de base maior primeiro, e uma que emite {y}; depois
+            // as outras raízes.
+            std::vector<Task> init;
+            std::vector<std::pair<int64_t, Task>> kids;
             for (int32_t i = 0; i < n; ++i) {
-                init[i] = Task{TreeView{}, nullptr, cx.prefix_len, lo + i, kRootItem};
-                seq[i] = i + 1;
+                const int32_t y = pre_items_ ? (*pre_items_)[lo + i] : -1;
+                if (y < 0 || !pre_has_[y]) continue;
+                const TreeView& C = pre_view_[y];
+                init.push_back(Task{C, nullptr, cx.prefix_len, lo + i, kPrebuilt, -1});
+                if (C.n_nodes == 0 || C.single) continue;
+                for (int32_t f = 0; f < C.n_fitems; ++f)
+                    kids.push_back({pre_cost_[y][f], Task{C, nullptr, cx.prefix_len, lo + i, kPrebuilt, f}});
             }
+            std::stable_sort(kids.begin(), kids.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            std::vector<Task> all;
+            all.reserve(init.size() + kids.size() + n);
+            for (auto& k : kids) all.push_back(k.second);
+            all.insert(all.end(), init.begin(), init.end());
+            for (int32_t i = 0; i < n; ++i) {
+                const int32_t y = pre_items_ ? (*pre_items_)[lo + i] : -1;
+                if (y < 0 || !pre_has_[y]) all.push_back(Task{TreeView{}, nullptr, cx.prefix_len, lo + i, kRootItem, -1});
+            }
+            init.swap(all);
+            const unsigned long long n_init = init.size();
+            cap = std::max<unsigned long long>(cap, 2 * n_init);
+            std::vector<unsigned long long> seq(cap, 0);
+            for (unsigned long long i = 0; i < n_init; ++i) seq[i] = i + 1;
             q_task_.resize(cap * sizeof(Task));
-            CUDA_CHECK(cudaMemcpy(raw(q_task_), init.data(), n * sizeof(Task), cudaMemcpyHostToDevice));
+            CUDA_CHECK(cudaMemcpy(raw(q_task_), init.data(), n_init * sizeof(Task), cudaMemcpyHostToDevice));
             q_seq_.assign(seq.begin(), seq.end());
-            std::vector<unsigned long long> ctl = {0, (unsigned long long)n, (unsigned long long)n, 0, 0};
+            std::vector<unsigned long long> ctl = {0, n_init, n_init, 0, 0};
             q_ctl_.assign(ctl.begin(), ctl.end());  // head, tail, pending, pool_used, enqueued
             cx.q_task = reinterpret_cast<Task*>(raw(q_task_));
             cx.q_seq = raw(q_seq_);
@@ -1344,11 +1778,13 @@ private:
             cx.pool_used = raw(q_ctl_) + 3;
             cx.n_enqueued = raw(q_ctl_) + 4;
         }
+        if (cx.tlog) tlog_n_[0] = 0;
         GpuTimer t;
         if (dynamic_) mine_dynamic_kernel<<<n_slots_, kBlock, smem_bytes_>>>(cx);
         else mine_static_kernel<<<n, kBlock, smem_bytes_>>>(cx);
         CUDA_CHECK_KERNEL();
         float ms = t.ms();
+        if (cx.tlog) save_task_log(cx);
         MemTracker::sample();
         int err = error_[0];
         if (err) throw std::runtime_error(err == 1 ? "caminho único longo demais (> 40 itens)"
@@ -1358,6 +1794,34 @@ private:
             stats_.n_enqueued += (long long)enq;
         }
         return ms;
+    }
+
+    // Copia o log de tarefas desta execução do kernel (tempos relativos ao
+    // primeiro início).
+    void save_task_log(const MineCtx& cx) {
+        const unsigned long long n = std::min<unsigned long long>(tlog_n_[0], cx.tlog_cap);
+        std::vector<unsigned long long> h(n * kTaskLog);
+        thrust::copy(tlog_.begin(), tlog_.begin() + int64_t(n * kTaskLog), h.begin());
+        unsigned long long t0 = ~0ull;
+        for (unsigned long long i = 0; i < n; ++i) t0 = std::min(t0, h[i * kTaskLog]);
+        for (unsigned long long i = 0; i < n; ++i) {
+            const unsigned long long* e = &h[i * kTaskLog];
+            task_log_.push_back({double(launch_id_), (e[0] - t0) / 1e3, (e[1] - t0) / 1e3, double(e[2]), double(e[3]),
+                                 e[4] == ~0ull ? -1.0 : double(e[4]), e[5] == ~0ull ? -1.0 : double(e[5]),
+                                 double(e[6]), double(e[7])});
+        }
+        if (tlog_n_[0] > cx.tlog_cap) task_log_lost_ += tlog_n_[0] - cx.tlog_cap;
+    }
+
+    void write_task_log() {
+        FILE* f = std::fopen(opt_.task_log_path.c_str(), "w");
+        if (!f) throw std::runtime_error("não foi possível abrir " + opt_.task_log_path);
+        std::fprintf(f, "execucao,inicio_us,fim_us,bloco,profundidade,base,nos,raiz,item\n");
+        for (auto& e : task_log_)
+            std::fprintf(f, "%.0f,%.3f,%.3f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n", e[0], e[1], e[2], e[3], e[4], e[5], e[6],
+                         e[7], e[8]);
+        std::fclose(f);
+        if (task_log_lost_) std::fprintf(stderr, "[task-log] %llu entradas perdidas\n", task_log_lost_);
     }
 
     void record_blocks(int n_blocks) {
@@ -1637,8 +2101,19 @@ private:
     dvec<int32_t> out_items_, out_len_, out_sup_, ovf_suffix_, ovf_len_;
     dvec<int64_t> out_start_;
     std::vector<BlockRecord> blocks_;
+    dvec<unsigned long long> tlog_, tlog_n_;
+    std::vector<std::array<double, 9>> task_log_;
+    unsigned long long task_log_lost_ = 0;
     int launch_id_ = 0;
     std::vector<int64_t> root_base_;
+    std::vector<int32_t> root_off_;    // cabeçalho da árvore global no host
+    std::vector<size_t> root_need_;    // memória da construção de primeiro nível de cada item
+    // Etapa 4.2: árvores pré-construídas, por item raiz da árvore global.
+    dvec<int32_t> pre_data_;
+    std::vector<TreeView> pre_view_;
+    std::vector<char> pre_has_;
+    std::vector<std::vector<int64_t>> pre_cost_;  // base de cada filho (ordem de fitems), para ordenar a fila
+    const std::vector<int32_t>* pre_items_ = nullptr;  // índice -> item raiz, na execução da árvore global
 
 public:
     TextChunks text_;  // saída formatada por passada, juntada (e ordenada) no fim por finish_text
@@ -1656,6 +2131,7 @@ ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const
     GpuTimer prep;
     auto m = std::make_unique<Miner>(minsup, opt, pre_db, stats, tree);
     float setup = prep.ms();
+    if (stats.n_prebuilt) times.add("mineracao_preconstrucao", stats.prebuild_ms);
     ItemsetList out = m->run(tree, times);
     TextChunks chunks = std::move(m->text_);
     prep.start();

@@ -195,6 +195,9 @@ cmp seq.txt gpu.txt && echo idênticas
 | `--dump-tree f` | FP-tree global no mesmo formato do sequencial |
 | `--no-mine` | para após a construção |
 | `--block-stats f.csv` | tempo, tarefas e itemsets de cada bloco (instrumentação com `clock64`) |
+| `--task-log f.csv` | uma linha por árvore condicional construída na mineração: início e fim (µs, `%globaltimer`), bloco, profundidade, base e nós (para achar o caminho crítico) |
+| `--prebuild-min N`, `--prebuild-rel X` | dinâmica (etapa 4.2): raízes com base ≥ N (padrão 60000) e ≥ X × soma das bases / blocos (padrão 1), ou que não caberiam na arena, têm a árvore de primeiro nível construída antes do kernel pela grade inteira, todas juntas, e entram na fila uma tarefa por filho; `--prebuild-min 0` desliga |
+| `--blocks N` | limita os blocos (arenas) da mineração; o padrão é o máximo residente (testes de espera na fila) |
 | `--count-bench N` | mede os kernels de contagem v1 e v2 (média de N lançamentos) e sai |
 | `--arena-kb K` | arena por bloco em KB; valores pequenos forçam o caminho de estouro |
 | `--pool-mb M`, `--queue Q` | pool e capacidade da fila da dinâmica (testes de degradação) |
@@ -329,7 +332,7 @@ texto na GPU, e a cópia para o host entra na `escrita`.
 ### 5.1 Suíte de testes
 
 ```bash
-./build/tests                 # 1948 verificações: bases à mão, casos de borda (inclusive prefixos no fim da janela do radix), 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela, leitura direto para a GPU, construção com merge e com radix
+./build/tests                 # 2458 verificações: bases à mão, casos de borda (inclusive prefixos no fim da janela do radix), 30 aleatórias, árvores ponderadas, arena sem estouros, resumo da saída, contagem com muitos ids, leitura paralela, saída em qualquer ordem, ordem canônica na GPU, escrita paralela, leitura direto para a GPU, construção com merge e com radix, pré-construção das raízes gigantes (5 variantes)
 ./build/tests --no-mining     # só pré-processamento e árvore (mais rápido)
 ./build/tests --with-eclat    # inclui o Eclat em GPU
 ```

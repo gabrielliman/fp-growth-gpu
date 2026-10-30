@@ -67,6 +67,8 @@ SeqResult run_seq(const Csr& db, int32_t minsup) {
     return r;
 }
 
+OutputSummary summary_of_lines(const std::vector<std::string>& lines);
+
 // Compara pré-processamento, árvore e (opcionalmente) mineração da GPU com o sequencial.
 void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool with_mining) {
     SeqResult s = run_seq(db, minsup);
@@ -133,6 +135,42 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
                     std::string tag = mode == gpu::MineMode::Static ? "static" : "dynamic/" + std::to_string(grain);
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": mineracao " + tag);
+                }
+            }
+            // Etapa 4.2: todas as raízes pré-construídas (prebuild_min 1), também
+            // com arena pequena (estouros dentro das árvores prontas), dois blocos
+            // (espera na fila), duas passadas (lotes de raízes) e só o resumo.
+            // Raízes com base > 0: itens com algum nó abaixo de outro.
+            int64_t with_base = 0;
+            {
+                std::vector<int32_t> it, ct, pa;
+                gpu::download_tree(tree, it, ct, pa);
+                std::vector<char> has(pre.n_frequent, 0);
+                for (size_t v = 0; v < it.size(); ++v)
+                    if (pa[v] != -1) has[it[v]] = 1;
+                for (char h : has) with_base += h;
+            }
+            for (int variant = 0; variant < 5; ++variant) {
+                static const char* names[] = {"", " (arena 32 KB)", " (2 blocos)", " (duas passadas)", " (resumo)"};
+                gpu::MineOptions mo;
+                mo.mode = gpu::MineMode::Dynamic;
+                mo.prebuild_min = 1;
+                mo.prebuild_rel = 0;
+                if (variant == 1) mo.arena_bytes = size_t(32) << 10;
+                if (variant == 2) mo.max_blocks = 2;
+                if (variant == 3) mo.two_pass = true;
+                if (variant == 4) {
+                    mo.no_output = true;
+                    mo.rank_to_id = pre.rank_to_id;
+                }
+                gpu::MineStats ms;
+                ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                const std::string tag = label + ": pre-construcao" + names[variant];
+                expect(ms.n_prebuilt == with_base, tag + " (raizes)");
+                if (variant == 4) {
+                    expect(ms.summary == summary_of_lines(s.sets), tag);
+                } else {
+                    expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
                 }
             }
         }

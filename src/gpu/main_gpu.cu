@@ -2,8 +2,8 @@
 // uso: fpg_gpu <arquivo.dat> --minsup <fração> [--mine=static|dynamic] [--count=v1|v2]
 //              [--grain N] [--out saida.txt] [--dump-tree arvore.txt] [--debug]
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
-//              [--block-stats blocos.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
-//              [--split-min N] [--no-output] [--out-order canonical|any]
+//              [--block-stats blocos.csv] [--task-log tarefas.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
+//              [--split-min N] [--prebuild-min N] [--prebuild-rel X] [--blocks N] [--no-output] [--out-order canonical|any]
 //              [--build-sort auto|merge|radix]
 // --no-output: só mineração; nenhum itemset é escrito nem copiado para o host, e
 // o resumo da saída (contagem, soma dos suportes, hash; summary.hpp) vai para o stderr.
@@ -154,8 +154,12 @@ int main(int argc, char** argv) try {
     mopt.pool_bytes = size_t(args.get_long("pool-mb", 0)) << 20;
     mopt.queue_capacity = static_cast<int>(args.get_long("queue", 1 << 16));
     mopt.block_stats_path = args.get("block-stats", "");
+    mopt.task_log_path = args.get("task-log", "");
     mopt.two_pass = args.has("two-pass");
     mopt.split_min = args.get_long("split-min", mopt.split_min);
+    mopt.prebuild_min = args.get_long("prebuild-min", mopt.prebuild_min);
+    mopt.prebuild_rel = args.get_double("prebuild-rel", mopt.prebuild_rel);
+    mopt.max_blocks = int(args.get_long("blocks", mopt.max_blocks));
     const bool no_output = args.has("no-output");
     mopt.no_output = no_output;
     if (args.has("out") || no_output) mopt.rank_to_id = pre.rank_to_id;
@@ -190,12 +194,12 @@ int main(int argc, char** argv) try {
     std::fprintf(stderr,
                  "[gpu] %s minsup=%g (%d) itens_freq=%d transacoes=%d nos=%d mem_construcao_MB=%.1f itemsets=%zu "
                  "mine=%s grain=%d blocos=%d tarefas=%lld enfileiradas=%lld estouros=%lld desbalanceamento=%.2f "
-                 "mem_mineracao_MB=%.0f mem_gpu_pico_MB=%.0f pci=%s divididos=%lld",
+                 "mem_mineracao_MB=%.0f mem_gpu_pico_MB=%.0f pci=%s divididos=%lld pre_construidas=%lld",
                  name.c_str(), minsup, minsup_abs, pre.n_frequent, pre.db.n(), tree.n_nodes,
                  bstats.peak_bytes / 1048576.0, no_output ? size_t(mstats.summary.n) : sets.n_all(), mopt.mode == gpu::MineMode::Dynamic ? "dynamic" : "static",
                  mopt.grain, mstats.n_blocks, (long long)mstats.n_tasks, (long long)mstats.n_enqueued,
                  (long long)mstats.n_overflow_tasks, mstats.max_over_mean_block_time, mstats.peak_bytes / 1048576.0,
-                 gpu::MemTracker::peak() / 1048576.0, pci_bus, (long long)mstats.n_split);
+                 gpu::MemTracker::peak() / 1048576.0, pci_bus, (long long)mstats.n_split, (long long)mstats.n_prebuilt);
     if (no_output) mstats.summary.print(stderr);
     std::fprintf(stderr, "\n");
     times.print_csv();
