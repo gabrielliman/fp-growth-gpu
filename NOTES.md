@@ -1617,3 +1617,39 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   **Confirmado:** webdocs 0,08 1,67 → 1,78 s (0,93×; previsto 0,93×), o resto
   igual (1,00×). No núcleo, o FP-Growth em GPU segue à frente do Apriori em GPU
   no webdocs 0,08 (1,6×).
+
+## 2026-10-30 — Pré-construção mais barata (item 3 do plano)
+
+- **Fases medidas** (marcos temporários na pré-construção, sem saída):
+  kosarak 0,005 (115 raízes, 3,9 ms): cópia dos nós de origem 1,1 ms,
+  extração 0,6, filtro 0,5, construção conjunta 1,4; T10I4D10M 0,001 (429
+  raízes, 100 ms): cópia 4,9, extração 28, filtro 16, construção 46;
+  T40I10D1M 0,01 (601 raízes, 193 ms): cópia 6,1, extração 58, filtro 22,
+  construção 75, kernel dos nós 20. O histograma da extração em memória
+  compartilhada já tinha entrado com os estouros em lote.
+- **Cópia dos nós num kernel só** (`gather_roots_kernel`, busca binária da
+  raiz por posição), no lugar de um `copy` + `fill` por raiz (~10 µs cada):
+  pré-construção kosarak 0,005 3,8 → 2,8 ms (mineração 8,2 → 7,1),
+  T10I4D10M 0,001 100 → 96, T40I10D1M 0,01 193 → 188, mesmo hash.
+- **Descartado:** histograma em memória compartilhada também no
+  `pre_nodes_kernel` (trechos contíguos por bloco). Pior no T40I10D1M
+  (0,0025: 453 → 558 ms com a grade de até 65 mil blocos; 476 com 1.024
+  blocos): com Y = 738 só cabem ~4 árvores por trecho, e zerar e descarregar
+  o histograma em cada bloco custa mais que os atômicos que poupa.
+- **Testado e descartado: tirar o critério de arena da escolha das raízes**
+  (com os estouros baratos em lote, uma raiz que estoura de verdade seria
+  tratada no lote): T10I4D10M 0,001 144 → 122 ms, mas 0,0001 436 → 499,
+  0,0002 311 → 316, T40I10D1M 0,01 276 → 284, webdocs 0,2 44 → 57. Foi esse
+  teste que expôs o bug de memória dos lotes (acima).
+- **Hipótese da medição** (GPU dinâmica nos três conjuntos, Borgelt de
+  controle, contra a rodada atual): só mudam as configurações com raízes
+  pré-construídas: kosarak 0,005 ~1,15× (8,4 → ~7,2 ms), 0,01 ~1,05×,
+  T10I4D10M 0,001 ~1,03×, T40I10D1M 0,01 ~1,02×; o resto igual (±2 %).
+- **Resultado** (GPU dinâmica nos três conjuntos, Borgelt 1,00×; todas
+  válidas; `results/comparacao_pre/`, anteriores em `results/pre_pre/`).
+  **Confirmado em linhas gerais:** kosarak 0,005 8,1 → 7,3 ms (1,12×;
+  previsto ~1,15×), T40I10D1M 0,01 1,02× (~1,02×), T10I4D10M 0,0002 1,01×,
+  0,001 1,01× (ruído; previsto ~1,03×), webdocs 0,2 1,02×; o resto igual. O
+  kosarak 0,005 continua mais lento que sem pré-construção (7,3 contra ~6,4
+  ms) e o T10I4D10M 0,001 também (142 contra ~123): o TODO 2.3 (a, b) segue
+  aberto, agora com o custo fixo menor.

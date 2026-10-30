@@ -1131,6 +1131,22 @@ struct RootJob {
 
 // Bases condicionais: para cada nó v da lista (do item raiz seg[j]), sobe pelos
 // pais escrevendo os itens em buf e soma o contador de v no histograma da raiz.
+// Nós de origem de cada raiz k (cabeçalho de hdr_nodes a partir de first[k])
+// nas posições nb[k]..nb[k+1]-1, e seg = k.
+__global__ void gather_roots_kernel(const int32_t* hdr_nodes, const int64_t* first, const int64_t* nb, int32_t K,
+                                    int64_t m, int32_t* nodes, int32_t* seg) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < m; j += int64_t(gridDim.x) * blockDim.x) {
+        int32_t lo = 0, hi = K - 1;  // última raiz com nb[k] <= j
+        while (lo < hi) {
+            const int32_t mid = (lo + hi + 1) / 2;
+            if (nb[mid] <= j) lo = mid;
+            else hi = mid - 1;
+        }
+        nodes[j] = hdr_nodes[first[lo] + (j - nb[lo])];
+        seg[j] = lo;
+    }
+}
+
 // Cada bloco percorre um trecho contíguo de nós (seg crescente: poucas raízes
 // por trecho) e, se o histograma dessas raízes couber, acumula em memória
 // compartilhada antes de somar no global: com um histograma pequeno (Y itens
@@ -1656,10 +1672,12 @@ public:
         auto grid = [](int64_t n) { return int(std::max<int64_t>(1, std::min<int64_t>((n + 255) / 256, 1 << 16))); };
         // Nós de cada raiz (cabeçalho da árvore global) e offsets das bases.
         dvec<int32_t> nodes(m), seg(m), poff(m + 1), start;
-        for (int32_t k = 0; k < K; ++k) {
-            thrust::copy(exec(), dp(t.hdr_nodes) + hoff[src[k]], dp(t.hdr_nodes) + hoff[src[k] + 1],
-                         nodes.begin() + nb[k]);
-            thrust::fill(exec(), seg.begin() + nb[k], seg.begin() + nb[k + 1], k);
+        if (m) {  // um lançamento só (um copy + fill por raiz custava ~10 µs cada: 5–6 ms com 400–600 raízes)
+            std::vector<int64_t> first(K);
+            for (int32_t k = 0; k < K; ++k) first[k] = hoff[src[k]];
+            dvec<int64_t> dnb(nb.begin(), nb.end()), dfirst(first.begin(), first.end());
+            gather_roots_kernel<<<grid(m), 256>>>(t.hdr_nodes, raw(dfirst), raw(dnb), K, m, raw(nodes), raw(seg));
+            CUDA_CHECK_KERNEL();
         }
         poff[0] = 0;
         if (sets) {
