@@ -478,6 +478,24 @@ int main(int argc, char** argv) {
             Csr db = random_db(rng, n_tx, n_items, max_len, 1.0 + (rng() % 4));
             check_summary("aleatoria resumo " + std::to_string(it), db, 1 + int32_t(rng() % std::max(1, n_tx / 20)));
         }
+        // TODO 2.12: caminhos únicos longos (L = 9 a 20: cada thread do bloco
+        // percorre um trecho de várias máscaras em código de Gray no resumo, e
+        // a escrita usa o laço sobre os bits ligados). Transações = prefixos
+        // da cadeia 0..L-1, o prefixo k repetido k + 1 vezes (suportes
+        // distintos por nível), mais ruído fora da cadeia.
+        for (int L : {9, 13, 20}) {
+            std::vector<std::vector<int32_t>> txs;
+            for (int k = 1; k <= L; ++k)
+                for (int r = 0; r <= k; ++r) {
+                    std::vector<int32_t> t;
+                    for (int i = 0; i < k; ++i) t.push_back(i);
+                    if (r == 0) t.push_back(100 + k);  // itens raros, abaixo do suporte
+                    txs.push_back(t);
+                }
+            Csr db = make_csr(txs);
+            check_summary("caminho unico L=" + std::to_string(L) + " resumo", db, 2);
+            check_gpu("caminho unico L=" + std::to_string(L), db, 2, true);
+        }
         // Sensibilidade: um suporte a mais, um item trocado ou um itemset a menos
         // mudam o resumo; a ordem das linhas e dos itens não muda.
         const std::vector<std::string> base = {"1 2 (5)", "1 (7)", "2 3 4 (3)"};

@@ -1298,3 +1298,53 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
 - **Estresse** (`stress_dynamic.sh`, agora com `--grain auto`): 7
   configurações × grains 0, 256, 4096 e auto × 20 repetições, 560 execuções,
   0 problemas (`results/stress_dynamic.txt`).
+
+## 2026-10-30 — TODO 2.12: caminhos únicos por código de Gray
+
+- **Diagnóstico atualizado.** O TODO partiu do kosarak 0,00075 sem saída
+  (48,8 s, 2026-10-28). Com as etapas 3 e 4 ele leva 14,3 s (Borgelt 12,9 s),
+  balanceado (desbalanceamento 1,02), e são 459 M árvores condicionais
+  construídas para 596 M itemsets (~1,3 por construção): ali quase nada sai
+  de caminhos únicos longos. Onde eles pesam é nas densas (mushroom 0,01: 91 M
+  itemsets de 2,4 M construções, ~37 por construção).
+- **O que mudou** (`emit_single_path`). Modo resumo: cada thread percorre um
+  trecho contíguo dos índices 1..2^L−1 em código de Gray (g = i ^ (i >> 1));
+  de um índice ao seguinte muda só o bit ctz(i), e a soma dos `item_mix` muda
+  de um item: um `mix64` do item mais os dois do `set_hash` por itemset, em
+  vez de ~L/2 + 2. Modo com saída: os itens vêm do laço sobre os bits ligados
+  (`__ffsll`, em vez de testar os L bits), e `popcount_prefix` (posição de
+  cada itemset na saída) usa deslocamentos no lugar de divisão e resto de 64
+  bits por potências de 2 (emulados, dezenas de instruções por bit). A ordem
+  das máscaras na escrita não muda (coalescida entre threads). Kernel
+  dinâmico 122 → 119 registradores, sem pilha.
+- **Testes:** bases sintéticas cujas árvores condicionais são caminhos únicos
+  de 9, 13 e 20 itens (suportes distintos por nível), no resumo (estática e
+  dinâmica, com arena de 32 KB) e com saída (todas as variantes de
+  `check_gpu`): 3142 verificações, 0 falhas. Teste do teste: com o sinal da
+  atualização de Gray trocado, 13 falhas (antes desses casos só uma base
+  aleatória pegava). `validate_gpu.sh` com `--no-output` (dinâmica em 6
+  configurações, estática em 2) e com saída (3): OK.
+- **Hipótese** (antes de medir; GPU dinâmica, antes = etapa 4.3). Sem saída
+  (conjunto `no_output`): mushroom 0,01 mineração 1,5–2× (68 → ~40 ms), chess
+  0,35 ~1,1× (~2 itemsets por construção), accidents 0,1 ~1,1×, kosarak
+  0,00075–0,00085, retail e T10I4D100K ~1,0× (±3 %). Com saída (common e
+  low): a passada de escrita fica mais barata onde há caminhos longos:
+  mushroom 0,01 mineração 195 → ~150 ms (1,3×), mushroom 0,02–0,05 e chess
+  0,35–0,5 1,05–1,2×; o resto igual.
+- **Resultado** (`results/comparacao_212/`; GPU dinâmica, Borgelt como
+  controle: 1,00–1,01× em todos os conjuntos; 9 + 4 rodadas, todas válidas).
+  **Hipótese errada: neutro em tudo.** Sem saída (antes medido no mesmo dia
+  com o binário da 4.3): mineração 1,00× em média geométrica, mushroom 0,01
+  73 → 76 ms (ruído), chess 0,35 155,2 → 154,7, kosarak 0,00075 14,39 →
+  14,42 s. Com saída: common 1,01×, low 1,00×, large 1,00× (mineração).
+  Por quê (inferência pela média, não medida por caminho): mesmo no mushroom
+  0,01 são ~37 itemsets por árvore condicional, isto é, caminhos únicos de
+  ~5 itens (31 máscaras). Com 256 threads por bloco, cada thread faz no
+  máximo uma máscara, então não há trecho para o código de Gray economizar;
+  o custo por máscara já era pequeno perto da construção da árvore. A
+  enumeração só pesaria com caminhos de 12+ itens (milhares de máscaras por
+  bloco), que nessas bases são raros. Mantive a mudança: é neutra, tira as
+  divisões de 64 bits emuladas de `popcount_prefix`, o kernel tem 3
+  registradores a menos, e os testes de caminhos longos ficaram. O que
+  sobra do kosarak 0,00075 sem saída (GPU 14,4 s contra Borgelt 12,9 s) é o
+  custo das 459 M construções condicionais pequenas (~1,3 itemset cada).

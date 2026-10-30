@@ -370,12 +370,14 @@ __device__ bool build_conditional(const TreeView& T, int32_t y, int32_t minsup, 
 
 __device__ __forceinline__ unsigned long long popcount_prefix(unsigned long long m) {
     // Total de bits 1 nos inteiros 0 .. m-1.
+    // Divisões por potências de 2 como deslocamentos (a divisão de 64 bits é
+    // emulada e custava dezenas de instruções por bit, por itemset).
     unsigned long long s = 0;
     for (int b = 0; b < 63; ++b) {
-        unsigned long long cycle = 1ull << (b + 1), half = 1ull << b;
+        const unsigned long long half = 1ull << b;
         if (half > m) break;
-        s += (m / cycle) * half;
-        unsigned long long r = m % cycle;
+        s += (m >> (b + 1)) << b;
+        const unsigned long long r = m & ((half << 1) - 1);
         s += r > half ? r - half : 0;
     }
     return s;
@@ -421,14 +423,26 @@ __device__ void emit_single_path(const MineCtx& cx, int32_t root, const int32_t*
     const unsigned long long total = (1ull << L) - 1;
     const unsigned long long total_items = total * k + (unsigned long long)L * (1ull << (L - 1));
     if (threadIdx.x == 0) sets += total;
-    if (cx.write == 2) {  // cada thread acumula as máscaras que gera
-        uint64_t hs = 0;
-        for (int32_t j = 0; j < k; ++j) hs += item_mix(cx.ids[suffix[j]]);
-        for (unsigned long long mask = threadIdx.x + 1; mask <= total; mask += kBlock) {
-            uint64_t h = hs;
-            for (int32_t b = 0; b < L; ++b)
-                if (mask >> b & 1) h += item_mix(cx.ids[C.item[b]]);
-            sum.add_set(h, k + __popcll(mask), C.count[63 - __clzll(mask)]);
+    if (cx.write == 2) {
+        // TODO 2.12: cada thread percorre um trecho contíguo dos índices em
+        // código de Gray (g = i ^ (i >> 1)); de i - 1 para i muda só o bit
+        // ctz(i), e a soma dos item_mix muda de um item: O(1) por itemset em
+        // vez de O(L). A ordem não importa para o resumo (soma comutativa).
+        const unsigned long long chunk = (total + kBlock - 1) / kBlock;
+        const unsigned long long lo = 1 + threadIdx.x * chunk;
+        const unsigned long long hi = min(total, lo + chunk - 1);
+        if (lo > hi) return;
+        unsigned long long g = lo ^ (lo >> 1);
+        uint64_t h = 0;
+        for (int32_t j = 0; j < k; ++j) h += item_mix(cx.ids[suffix[j]]);
+        for (unsigned long long m = g; m; m &= m - 1) h += item_mix(cx.ids[C.item[__ffsll(m) - 1]]);
+        sum.add_set(h, k + __popcll(g), C.count[63 - __clzll(g)]);
+        for (unsigned long long i = lo + 1; i <= hi; ++i) {
+            const int32_t b = __ffsll(i) - 1;
+            g ^= 1ull << b;
+            const uint64_t x = item_mix(cx.ids[C.item[b]]);
+            h = g >> b & 1 ? h + x : h - x;
+            sum.add_set(h, k + __popcll(g), C.count[63 - __clzll(g)]);
         }
         return;
     }
@@ -456,8 +470,7 @@ __device__ void emit_single_path(const MineCtx& cx, int32_t root, const int32_t*
         cx.out_len[s] = len;
         cx.out_sup[s] = C.count[63 - __clzll(mask)];
         for (int32_t j = 0; j < k; ++j) cx.out_items[it++] = suffix[j];
-        for (int32_t b = 0; b < L; ++b)
-            if (mask >> b & 1) cx.out_items[it++] = C.item[b];
+        for (unsigned long long m = mask; m; m &= m - 1) cx.out_items[it++] = C.item[__ffsll(m) - 1];
     }
 }
 
