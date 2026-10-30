@@ -75,8 +75,8 @@ def main(out_path):
       "com limite de 300 s; as demais com 600 s. Versão da etapa 3 (leitura paralela direto para a GPU, texto da "
       "saída gerado na GPU): as CPUs e as baselines vêm da rodada consolidada da etapa 3; a GPU estática e a "
       "dinâmica, da rodada do TODO 2.13 (etapas 4.1–4.3 mais falha antecipada na construção condicional, "
-      "pré-construção também nas árvores dos estouros e passada única abortável; ver NOTES.md). As medidas "
-      "anteriores da GPU estão em `results/pre_213/large/` (e, antes da etapa 4, em `results/pre_e4/large/`).\n")
+      "pré-construção também nas árvores dos estouros, passada única abortável e estouros em lote; ver NOTES.md). As medidas "
+      "anteriores da GPU estão em `results/pre_lote/large/` e `results/pre_213/large/` (e, antes da etapa 4, em `results/pre_e4/large/`).\n")
 
     w("## 1. Bases\n")
     w("| Base | Tipo | Transações | Itens distintos | Tamanho médio | Arquivo |")

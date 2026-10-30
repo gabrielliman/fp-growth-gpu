@@ -4,7 +4,7 @@
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
 //              [--block-stats blocos.csv] [--task-log tarefas.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
 //              [--split-min N] [--prebuild-min N] [--prebuild-rel X] [--blocks N] [--no-output] [--out-order canonical|any]
-//              [--build-sort auto|merge|radix]
+//              [--build-sort auto|merge|radix] [--estouros lote|serie]
 // --no-output: só mineração; nenhum itemset é escrito nem copiado para o host, e
 // o resumo da saída (contagem, soma dos suportes, hash; summary.hpp) vai para o stderr.
 // --out-order any: saída na ordem da mineração, formatada na GPU (output.hpp).
@@ -164,6 +164,9 @@ int main(int argc, char** argv) try {
     mopt.prebuild_min = args.get_long("prebuild-min", mopt.prebuild_min);
     mopt.prebuild_rel = args.get_double("prebuild-rel", mopt.prebuild_rel);
     mopt.max_blocks = int(args.get_long("blocks", mopt.max_blocks));
+    const std::string estouros = args.get("estouros", "lote");
+    if (estouros != "lote" && estouros != "serie") throw std::runtime_error("--estouros deve ser lote ou serie");
+    mopt.ovf_batch = estouros == "lote";
     const bool no_output = args.has("no-output");
     mopt.no_output = no_output;
     if (args.has("out") || no_output) mopt.rank_to_id = pre.rank_to_id;

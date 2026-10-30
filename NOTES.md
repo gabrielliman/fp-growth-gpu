@@ -1513,3 +1513,71 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   o kosarak parece ser o tempo da construção, não a base: uma estimativa de
   custo mais fiel (ou medir as primeiras construções e decidir depois) fica
   para o TODO 2.3.
+
+## 2026-10-30 — TODO 2.13 (continuação): estouros em lote
+
+- **O que mudou.** Antes, cada conjunto estourado X virava, em série, uma
+  projeção sobre a base inteira, uma construção de grade e um lançamento
+  próprio, com pré-construção própria (~10 ms fixos cada; 265 no webdocs
+  0,08). Agora (`--estouros lote`, padrão; `serie` mantém o caminho antigo, e
+  a estática sempre usa ele): as árvores de todos os X de um lote são
+  construídas juntas por `prebuild_core` com conjuntos, e mineradas num só
+  lançamento, com uma tarefa `kFrame` (novo tipo: expande um filho de uma
+  árvore pronta com o sufixo da própria tarefa) por (X, filho), as de base
+  maior primeiro; o que estoura nele forma o lote seguinte. A árvore de X é
+  extraída da árvore global (`set_base_kernel`: dos nós do maior item de X,
+  sobe conferindo os outros itens e corta acima do menor; o mesmo multiconjunto
+  de caminhos ponderados da projeção sobre a base) ou, quando o maior item y
+  de X é uma raiz pré-construída, da árvore pronta de y (C_y, já comprimida),
+  com o conjunto X∖{y}. `prebuild` virou `prebuild_core(SrcTree, …, PreOut&)`:
+  aceita qualquer árvore como fonte e devolve as árvores numa estrutura
+  própria, para não sobrescrever as da 4.2 (que viram fontes).
+- **Medições no caminho** (webdocs 0,08 sem saída, mineração; mesmo hash em
+  todas): série 3,54 s → lote só com a árvore global como fonte 2,78 s (680
+  estouros em 15 lotes de 36–67 conjuntos; cada lote 90–220 ms de
+  pré-construção, quase toda na extração: P ≈ 534 M itens brutos por lote,
+  com o histograma por `atomicAdd` num vetor K × Y pequeno e disputado) →
+  histograma por bloco em memória compartilhada na extração (`pre_extract_kernel`
+  percorre trechos contíguos de nós, com poucas raízes) 1,95 s → pedaços de
+  até 2^30 itens extraídos em vez de 2^29 (menos lançamentos) 1,69 s. A
+  fonte C_y quase não entra no webdocs 0,08: os estouros que restam vêm de
+  raízes que a 4.2 não pré-construiu (teto de 2^30 na soma das bases), então
+  a fonte é a árvore global. O histograma em memória compartilhada também
+  barateia a pré-construção da 4.2: webdocs 0,08 ~220 → ~120 ms, T40I10D1M
+  0,01 218 → 193 ms, accidents 0,3 4,9 → 3,1 ms.
+- **Testes.** Nas bases da suíte as árvores dos filhos comprimem bem e cabem
+  na arena de 32 KB, então os estouros de conjuntos com vários itens não
+  apareciam (uma mutação que aceita caminhos sem X dava só 2 falhas, mesmo
+  com bases densas). Gancho de teste `MineOptions::force_ovf_depth`: toda
+  construção com sufixo desse tamanho estoura (a árvore construída é
+  descartada; escrito assim o kernel dinâmico ficou com 118 registradores,
+  contra 126 com o teste antes da construção). Variantes em lote e em série,
+  com arena de 32 KB, sem pré-construção (fonte global), com todas as raízes
+  pré-construídas (fonte C_y), duas passadas, resumo, 2 blocos, capacidade
+  16 e estouro forçado nos sufixos 2 e 3: 4506 verificações, 0 falhas. Teste
+  do teste, três mutações em `set_base_kernel`: aceitar caminhos sem X (30
+  falhas), começar a extração no nó do menor item (3), cortar um item a
+  menos (170).
+- **Hipótese da medição** (GPU estática e dinâmica nos três conjuntos, contra
+  a rodada final da 2.13): mineração dinâmica webdocs 0,08 3,5 → ~1,8 s
+  (com a saída, ~0,1 s a mais que sem), 0,1 1,55 → ~0,9 s; T40I10D1M 0,01
+  ~1,08× (pré-construção 218 → 193 ms), 0,0025–0,005 ~1,02×; accidents 0,3–0,4
+  ~1,1× (pré-construção −1,8 ms em ~16 ms); o resto igual (±2 %). Estática
+  igual (o caminho dela não muda; 120 → 122 registradores).
+- **Resultado** (GPU estática e dinâmica nos três conjuntos, Borgelt de
+  controle 0,99–1,01×; todas válidas; `results/comparacao_lote/`, contra a
+  rodada final da 2.13, agora em `results/pre_lote/`). **Confirmado, com
+  folga no webdocs:** mineração dinâmica webdocs 0,08 3,51 → 1,67 s (2,11×;
+  previsto ~1,8 s), 0,1 1,54 → 0,70 s (2,19×; previsto ~0,9 s), 0,2 90 → 44 ms
+  (2,04×; não previsto: a pré-construção da 4.2 ficou mais barata com o
+  histograma em memória compartilhada e o único estouro vai em lote);
+  T40I10D1M 0,01 1,09× (previsto 1,08×), 0,005 1,04×, 0,0025 1,02×;
+  T10I4D10M 1,03–1,08×; accidents 0,2–0,4 1,13–1,17× (previsto ~1,1×); soma do
+  large 9,8 → 6,9 s; common e low iguais (1,01×). Estática ~1 % mais lenta
+  (0,99×, 16 configurações do low acima do ruído; previsto igual: os 2
+  registradores a mais). webdocs 0,08 com `--debug` estoura o limite de RAM
+  (rc 137, em série e em lote: a comparação textual da árvore global de 64 M
+  nós); validado por `cmp` com o sequencial (1.484.485 linhas idênticas).
+  **No núcleo, o FP-Growth em GPU agora ganha do Apriori em GPU em todas as
+  bases grandes:** webdocs 0,08 1,76 contra 2,97 s (1,7×; era 0,8×), 0,1 2,3×,
+  0,2 10×; T40I10D1M 1,9–2,5×. O TODO 2.13 está resolvido.

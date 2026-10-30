@@ -42,23 +42,23 @@ Na tabela, **speedup = tempo do sequencial / tempo da versão final em GPU** (mi
 
 | Fase | Ideia final | Speedup mín. | Speedup mediano | Speedup máx. | Média geométrica |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Contagem de suporte | histograma por bloco em memória compartilhada | 1,1× | 9,2× | 47× | 7,9× |
-| Pré-processamento | scans + ordenação segmentada | 3,6× | 25× | 59× | 16× |
+| Contagem de suporte | histograma por bloco em memória compartilhada | 1,1× | 9,5× | 49× | 7,8× |
+| Pré-processamento | scans + ordenação segmentada | 3,5× | 25× | 59× | 16× |
 | Construção da FP-tree | ordenação + LCP + scan + sparse table | 0,9× | 45× | 141× | 19× |
-| Mineração | fila global dinâmica + blocos persistentes | 9,3× | 23× | 62× | 23× |
-| **Núcleo** (as 4 fases acima) | — | **12×** | **24×** | **56×** | **24×** |
-| Núcleo + transferências | — | 9,9× | 17× | 41× | 18× |
-| **Ponta a ponta** (com leitura e escrita) | — | **9,2×** | **15×** | **27×** | **16×** |
+| Mineração | fila global dinâmica + blocos persistentes | 11× | 23× | 62× | 23× |
+| **Núcleo** (as 4 fases acima) | — | **12×** | **25×** | **56×** | **25×** |
+| Núcleo + transferências | — | 9,9× | 18× | 40× | 18× |
+| **Ponta a ponta** (com leitura e escrita) | — | **9,5×** | **15×** | **27×** | **16×** |
 
-Somando as 24 configurações: o núcleo do algoritmo cai de **40,67 s para 1,72 s (24×)**, e o tempo total cai de **71,21 s para 4,21 s (17×)**.
+Somando as 24 configurações: o núcleo do algoritmo cai de **40,67 s para 1,70 s (24×)**, e o tempo total cai de **71,21 s para 4,18 s (17×)**.
 
 Leituras principais:
 
 - **Com os suportes reduzidos, todas as configurações têm trabalho de sobra.** A mineração sequencial leva de 100 ms a 6.489 ms e o tempo total sequencial de 172 ms a 17.784 ms.
 - **Construção:** ganha 37×–141× nas árvores com 100 mil nós ou mais (16 configurações) e perde (0,9×–0,9×) nas 1 configurações de chess e mushroom, cujas árvores têm até 15,7 k nós.
 - **Mineração:** a dinâmica é mais rápida que a CPU em 24 das 24 configurações. A fila dinâmica só faz diferença onde há carga grande e desigual: até 30× sobre a estática; nas configurações leves fica empatada ou um pouco atrás (em 1 delas).
-- **Custo fixo corrigido:** na primeira rodada, a preparação da mineração (reserva e zeragem de 6–9 GB de arenas e pool) ficava fora do cronômetro de qualquer etapa e custava dezenas de ms por execução. A memória deixou de ser zerada e a preparação passou a ser medida dentro da mineração: agora custa 1,0–35,2 ms (seção 11).
-- **Ponta a ponta:** 9,2×–27×. A GPU é mais rápida que o sequencial em todas as configurações.
+- **Custo fixo corrigido:** na primeira rodada, a preparação da mineração (reserva e zeragem de 6–9 GB de arenas e pool) ficava fora do cronômetro de qualquer etapa e custava dezenas de ms por execução. A memória deixou de ser zerada e a preparação passou a ser medida dentro da mineração: agora custa 0,9–26,5 ms (seção 11).
+- **Ponta a ponta:** 9,5×–27×. A GPU é mais rápida que o sequencial em todas as configurações.
 
 ---
 
@@ -186,7 +186,7 @@ O maior ganho está onde a contenção era o problema (accidents). Estes número
 
 ### 5.4 Resultado da fase dentro do pipeline
 
-Dentro do programa, a fase de contagem na GPU mede 0,040–0,151 ms, muito mais que o kernel, e o speedup da fase vai de 1,1× a 47× (média geométrica 7,9×). O custo extra é fixo (alocação do vetor e, provavelmente, carregamento preguiçoso do módulo CUDA no primeiro lançamento; **não medido isoladamente**). A fase vale menos de 1 % do tempo.
+Dentro do programa, a fase de contagem na GPU mede 0,041–0,152 ms, muito mais que o kernel, e o speedup da fase vai de 1,1× a 49× (média geométrica 7,8×). O custo extra é fixo (alocação do vetor e, provavelmente, carregamento preguiçoso do módulo CUDA no primeiro lançamento; **não medido isoladamente**). A fase vale menos de 1 % do tempo.
 
 ---
 
@@ -204,14 +204,14 @@ Tabela de ranks (suporte decrescente, id crescente), filtragem e troca de id por
 
 | Dataset | minsup | Sequencial (ms) | GPU (ms) | Speedup |
 | --- | --- | ---: | ---: | ---: |
-| chess | 0,5 / 0,35 | 0,844 / 0,734 | 0,203 / 0,205 | 4,2× / 3,6× |
-| mushroom | 0,05 / 0,01 | 1,04 / 0,979 | 0,209 / 0,205 | 5,0× / 4,8× |
-| accidents | 0,3 / 0,1 | 68,8 / 96,1 | 1,55 / 1,64 | 44× / 59× |
-| T10I4D100K | 0,0002 / 0,00003 | 8,73 / 8,63 | 0,326 / 0,305 | 27× / 28× |
-| retail | 0,0002 / 0,00003 | 8,23 / 8,78 | 0,384 / 0,364 | 21× / 24× |
-| kosarak | 0,002 / 0,00085 | 56,3 / 68,6 | 1,84 / 2,03 | 31× / 34× |
+| chess | 0,5 / 0,35 | 0,844 / 0,734 | 0,212 / 0,208 | 4,0× / 3,5× |
+| mushroom | 0,05 / 0,01 | 1,04 / 0,979 | 0,212 / 0,204 | 4,9× / 4,8× |
+| accidents | 0,3 / 0,1 | 68,8 / 96,1 | 1,55 / 1,63 | 44× / 59× |
+| T10I4D100K | 0,0002 / 0,00003 | 8,73 / 8,63 | 0,324 / 0,310 | 27× / 28× |
+| retail | 0,0002 / 0,00003 | 8,23 / 8,78 | 0,374 / 0,370 | 22× / 24× |
+| kosarak | 0,002 / 0,00085 | 56,3 / 68,6 | 1,86 / 2,04 | 30× / 34× |
 
-Faixa: 3,6×–59×. Com suporte alto sobram poucos itens frequentes e a versão sequencial fica barata, então a GPU (dominada por ~10 chamadas de biblioteca com alocação e lançamento) ganha menos ou empata. O tráfego obrigatório em kosarak é de ~0,2 ms; a GPU leva ~2,5 ms.
+Faixa: 3,5×–59×. Com suporte alto sobram poucos itens frequentes e a versão sequencial fica barata, então a GPU (dominada por ~10 chamadas de biblioteca com alocação e lançamento) ganha menos ou empata. O tráfego obrigatório em kosarak é de ~0,2 ms; a GPU leva ~2,5 ms.
 
 ---
 
@@ -222,11 +222,11 @@ Dois `cudaMemcpy` (items e offsets) a partir de memória *pageable*.
 | Dataset | Bytes | Tempo (ms) | Banda efetiva |
 | --- | ---: | ---: | ---: |
 | chess | 0,5 MB | 0,069 | 7,0 GB/s |
-| mushroom | 0,8 MB | 0,069 | 11,3 GB/s |
-| accidents | 47,4 MB | 0,377 | 125,8 GB/s |
-| T10I4D100K | 4,4 MB | 0,096 | 46,1 GB/s |
-| retail | 4,0 MB | 0,100 | 39,8 GB/s |
-| kosarak | 36,0 MB | 0,306 | 117,7 GB/s |
+| mushroom | 0,8 MB | 0,068 | 11,5 GB/s |
+| accidents | 47,4 MB | 0,385 | 122,9 GB/s |
+| T10I4D100K | 4,4 MB | 0,098 | 45,5 GB/s |
+| retail | 4,0 MB | 0,095 | 41,9 GB/s |
+| kosarak | 36,0 MB | 0,305 | 118,0 GB/s |
 
 Nos datasets pequenos o tempo é dominado pela alocação dos vetores na GPU, não pela cópia. Melhoria possível, não implementada: memória *pinned* e cópia sobreposta à contagem.
 
@@ -252,27 +252,27 @@ Mediana, ms (maior e menor suporte de cada dataset; todas as configurações no 
 
 | Dataset | minsup | Nós | Seq. | GPU | Speedup | sort | LCP | scan | nós | sparse | pais | cont. | cabeç. | % sort | Speedup sem o sort |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | 15,7 k | 1,16 | 1,29 | 0,9× | 1,06 | 0,017 | 0,015 | 0,032 | 0,027 | 0,0051 | 0,0051 | 0,130 | 82 % | 5,0× |
-| chess | 0,35 | 26,0 k | 1,69 | 1,29 | 1,3× | 1,06 | 0,017 | 0,015 | 0,033 | 0,027 | 0,0047 | 0,0051 | 0,131 | 82 % | 7,3× |
-| mushroom | 0,05 | 22,3 k | 2,43 | 1,15 | 2,1× | 0,911 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0082 | 0,0051 | 0,135 | 79 % | 10× |
-| mushroom | 0,01 | 26,6 k | 2,39 | 1,13 | 2,1× | 0,902 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0082 | 0,0051 | 0,130 | 80 % | 10× |
-| accidents | 0,3 | 528,0 k | 96,0 | 1,76 | 55× | 1,38 | 0,059 | 0,017 | 0,058 | 0,069 | 0,014 | 0,012 | 0,149 | 78 % | 253× |
-| accidents | 0,1 | 2,87 M | 399 | 2,89 | 138× | 2,09 | 0,094 | 0,018 | 0,251 | 0,073 | 0,054 | 0,045 | 0,270 | 72 % | 497× |
-| T10I4D100K | 0,0002 | 714,6 k | 53,8 | 1,15 | 47× | 0,722 | 0,015 | 0,017 | 0,077 | 0,044 | 0,017 | 0,015 | 0,243 | 63 % | 126× |
-| T10I4D100K | 0,00003 | 714,7 k | 55,0 | 1,08 | 51× | 0,672 | 0,014 | 0,016 | 0,074 | 0,041 | 0,015 | 0,013 | 0,238 | 62 % | 134× |
-| retail | 0,0002 | 625,6 k | 47,6 | 1,29 | 37× | 0,855 | 0,015 | 0,016 | 0,079 | 0,044 | 0,015 | 0,014 | 0,249 | 66 % | 110× |
-| retail | 0,00003 | 672,7 k | 52,5 | 1,22 | 43× | 0,803 | 0,015 | 0,016 | 0,079 | 0,044 | 0,015 | 0,013 | 0,240 | 66 % | 125× |
-| kosarak | 0,002 | 1,99 M | 186 | 2,66 | 70× | 1,84 | 0,024 | 0,019 | 0,240 | 0,170 | 0,058 | 0,048 | 0,245 | 69 % | 226× |
-| kosarak | 0,00085 | 3,08 M | 335 | 3,43 | 98× | 2,25 | 0,026 | 0,020 | 0,403 | 0,171 | 0,098 | 0,108 | 0,351 | 66 % | 283× |
+| chess | 0,5 | 15,7 k | 1,16 | 1,29 | 0,9× | 1,06 | 0,017 | 0,015 | 0,032 | 0,027 | 0,0051 | 0,0051 | 0,132 | 82 % | 4,9× |
+| chess | 0,35 | 26,0 k | 1,69 | 1,29 | 1,3× | 1,06 | 0,017 | 0,015 | 0,033 | 0,027 | 0,0051 | 0,0051 | 0,129 | 82 % | 7,3× |
+| mushroom | 0,05 | 22,3 k | 2,43 | 1,15 | 2,1× | 0,917 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0082 | 0,0051 | 0,129 | 80 % | 11× |
+| mushroom | 0,01 | 26,6 k | 2,39 | 1,14 | 2,1× | 0,911 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0086 | 0,0044 | 0,129 | 80 % | 10× |
+| accidents | 0,3 | 528,0 k | 96,0 | 1,76 | 55× | 1,38 | 0,060 | 0,018 | 0,058 | 0,069 | 0,014 | 0,012 | 0,148 | 79 % | 254× |
+| accidents | 0,1 | 2,87 M | 399 | 2,90 | 138× | 2,09 | 0,094 | 0,018 | 0,254 | 0,072 | 0,054 | 0,045 | 0,270 | 72 % | 494× |
+| T10I4D100K | 0,0002 | 714,6 k | 53,8 | 1,14 | 47× | 0,719 | 0,015 | 0,016 | 0,078 | 0,043 | 0,016 | 0,015 | 0,239 | 63 % | 127× |
+| T10I4D100K | 0,00003 | 714,7 k | 55,0 | 1,09 | 50× | 0,672 | 0,014 | 0,016 | 0,073 | 0,041 | 0,015 | 0,013 | 0,242 | 62 % | 132× |
+| retail | 0,0002 | 625,6 k | 47,6 | 1,28 | 37× | 0,857 | 0,015 | 0,016 | 0,079 | 0,043 | 0,015 | 0,014 | 0,247 | 67 % | 112× |
+| retail | 0,00003 | 672,7 k | 52,5 | 1,22 | 43× | 0,801 | 0,015 | 0,017 | 0,079 | 0,044 | 0,014 | 0,013 | 0,234 | 66 % | 125× |
+| kosarak | 0,002 | 1,99 M | 186 | 2,77 | 67× | 1,92 | 0,026 | 0,019 | 0,238 | 0,175 | 0,060 | 0,049 | 0,251 | 69 % | 219× |
+| kosarak | 0,00085 | 3,08 M | 335 | 3,43 | 98× | 2,25 | 0,026 | 0,020 | 0,402 | 0,171 | 0,098 | 0,108 | 0,353 | 66 % | 285× |
 
 **Leitura.**
 
-- **Árvores com 100 mil nós ou mais** (16 configurações): 37×–141× mais rápida que a inserção sequencial, crescendo com o tamanho da árvore (kosarak vai de 70× com 1,99 M nós a 98× com 3,08 M).
+- **Árvores com 100 mil nós ou mais** (16 configurações): 37×–141× mais rápida que a inserção sequencial, crescendo com o tamanho da árvore (kosarak vai de 67× com 1,99 M nós a 98× com 3,08 M).
 - **Árvores pequenas** (abaixo de 100 mil nós, 8 configurações): 0,9×–2,1×. A GPU perde em 1 delas (chess 0,5): a construção sequencial leva 1,16–1,16 ms, menos que o custo fixo da ordenação na GPU (~2–3 ms).
-- **A ordenação lexicográfica domina**: 62 %–82 % do tempo da fase. Sem ela, o resto seria 5,0×–519× mais rápido que o sequencial.
+- **A ordenação lexicográfica domina**: 62 %–82 % do tempo da fase. Sem ela, o resto seria 4,9×–516× mais rápido que o sequencial.
 - **Pais e contadores** custam no máximo 0,108 ms mesmo com 3,08 M nós.
 
-**Ganho ainda possível com uma ordenação melhor.** Com a ordenação no tempo de um radix sort de 64 bits do mesmo número de chaves (medido), a construção chegaria a até 396× sobre o sequencial (accidents 0,15), e a GPU passaria a ganhar em 1 das 1 configurações em que hoje perde.
+**Ganho ainda possível com uma ordenação melhor.** Com a ordenação no tempo de um radix sort de 64 bits do mesmo número de chaves (medido), a construção chegaria a até 395× sobre o sequencial (accidents 0,15), e a GPU passaria a ganhar em 1 das 1 configurações em que hoje perde.
 
 ---
 
@@ -290,20 +290,20 @@ Um bloco de 256 threads por item frequente resolve toda a recursão do item com 
 
 | Dataset | minsup | Itemsets | Seq. (ms) | Estática (ms) | Estática vs. seq. | Bloco mais lento / média |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | 1,27 M | 242 | 473 | **0,5×** | 5,4 |
-| chess | 0,35 | 15,11 M | 2.497 | 3.467 | **0,7×** | 4,4 |
-| mushroom | 0,05 | 3,76 M | 259 | 150 | 1,7× | 10,6 |
-| mushroom | 0,01 | 90,75 M | 6.489 | 4.755 | 1,4× | 7,9 |
-| accidents | 0,3 | 149,5 k | 149 | 99,5 | 1,5× | 3,4 |
-| accidents | 0,1 | 10,69 M | 4.990 | 5.623 | **0,9×** | 8,5 |
-| T10I4D100K | 0,0002 | 129,9 k | 191 | 6,10 | 31× | 4,9 |
-| T10I4D100K | 0,00003 | 6,17 M | 1.664 | 193 | 8,6× | 7,3 |
-| retail | 0,0002 | 67,2 k | 100 | 4,01 | 25× | 23,2 |
-| retail | 0,00003 | 20,65 M | 3.173 | 3.054 | 1,0× | 1.656,1 |
-| kosarak | 0,002 | 39,5 k | 372 | 38,5 | 9,7× | 16,7 |
-| kosarak | 0,00085 | 6,46 M | 5.744 | 5.418 | 1,1× | 221,8 |
+| chess | 0,5 | 1,27 M | 242 | 478 | **0,5×** | 5,4 |
+| chess | 0,35 | 15,11 M | 2.497 | 3.504 | **0,7×** | 4,4 |
+| mushroom | 0,05 | 3,76 M | 259 | 151 | 1,7× | 10,6 |
+| mushroom | 0,01 | 90,75 M | 6.489 | 4.806 | 1,4× | 7,9 |
+| accidents | 0,3 | 149,5 k | 149 | 101 | 1,5× | 3,4 |
+| accidents | 0,1 | 10,69 M | 4.990 | 5.684 | **0,9×** | 8,5 |
+| T10I4D100K | 0,0002 | 129,9 k | 191 | 6,14 | 31× | 4,9 |
+| T10I4D100K | 0,00003 | 6,17 M | 1.664 | 195 | 8,5× | 7,3 |
+| retail | 0,0002 | 67,2 k | 100 | 3,98 | 25× | 22,9 |
+| retail | 0,00003 | 20,65 M | 3.173 | 3.069 | 1,0× | 1.650,6 |
+| kosarak | 0,002 | 39,5 k | 372 | 41,3 | 9,0× | 16,9 |
+| kosarak | 0,00085 | 6,46 M | 5.744 | 5.471 | 1,0× | 221,1 |
 
-A estática é **mais lenta que a CPU em 5 das 24 configurações** (chess 0,5, chess 0,45, chess 0,4, chess 0,35, accidents 0,1), todas de datasets densos, onde há poucos itens (poucos blocos) e, nos suportes altos, pouquíssimo trabalho. Nos esparsos ela ganha de 1,0× a 31×, porque há centenas de itens com carga parecida; o pior caso é kosarak 0,00085, em que um único item domina o kernel (razão bloco mais lento / média de 222).
+A estática é **mais lenta que a CPU em 5 das 24 configurações** (chess 0,5, chess 0,45, chess 0,4, chess 0,35, accidents 0,1), todas de datasets densos, onde há poucos itens (poucos blocos) e, nos suportes altos, pouquíssimo trabalho. Nos esparsos ela ganha de 1,0× a 31×, porque há centenas de itens com carga parecida; o pior caso é kosarak 0,00085, em que um único item domina o kernel (razão bloco mais lento / média de 221).
 
 Distribuição do tempo por bloco (suporte intermediário):
 
@@ -326,20 +326,20 @@ Distribuição do tempo por bloco (suporte intermediário):
 
 | Dataset | minsup | Seq. (ms) | Estática (ms) | Dinâmica (ms) | Din. vs. seq. | Din. vs. est. | Mais lento / média: est. → din. | Tarefas na fila |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| chess | 0,5 | 242 | 473 | 16,5 | 15× | 29× | 5,4 → 1,02 | 19.936 |
-| chess | 0,35 | 2.497 | 3.467 | 171 | 15× | 20× | 4,4 → 1,01 | 181.896 |
-| mushroom | 0,05 | 259 | 150 | 8,79 | 30× | 17× | 10,6 → 1,10 | 13.381 |
-| mushroom | 0,01 | 6.489 | 4.755 | 159 | 41× | 30× | 7,9 → 1,12 | 134.733 |
-| accidents | 0,3 | 149 | 99,5 | 16,0 | 9,3× | 6,2× | 3,4 → 1,54 | 9.218 |
-| accidents | 0,1 | 4.990 | 5.623 | 336 | 15× | 17× | 8,5 → 1,06 | 193.420 |
-| T10I4D100K | 0,0002 | 191 | 6,10 | 5,18 | 37× | 1,2× | 4,9 → 1,33 | 1.988 |
-| T10I4D100K | 0,00003 | 1.664 | 193 | 111 | 15× | 1,7× | 7,3 → 1,05 | 14.768 |
-| retail | 0,0002 | 100 | 4,01 | 4,82 | 21× | 0,8× | 23,2 → 1,18 | 2.945 |
-| retail | 0,00003 | 3.173 | 3.054 | 110 | 29× | 28× | 1.656,1 → 1,02 | 56.219 |
-| kosarak | 0,002 | 372 | 38,5 | 14,2 | 26× | 2,7× | 16,7 → 1,50 | 3.048 |
-| kosarak | 0,00085 | 5.744 | 5.418 | 227 | 25× | 24× | 221,8 → 1,08 | 421.242 |
+| chess | 0,5 | 242 | 478 | 16,5 | 15× | 29× | 5,4 → 1,02 | 19.863 |
+| chess | 0,35 | 2.497 | 3.504 | 171 | 15× | 20× | 4,4 → 1,01 | 183.861 |
+| mushroom | 0,05 | 259 | 151 | 9,06 | 29× | 17× | 10,6 → 1,11 | 13.449 |
+| mushroom | 0,01 | 6.489 | 4.806 | 159 | 41× | 30× | 7,9 → 1,09 | 135.047 |
+| accidents | 0,3 | 149 | 101 | 14,1 | 11× | 7,2× | 3,4 → 1,54 | 9.181 |
+| accidents | 0,1 | 4.990 | 5.684 | 323 | 15× | 18× | 8,5 → 1,06 | 194.152 |
+| T10I4D100K | 0,0002 | 191 | 6,14 | 5,38 | 36× | 1,1× | 4,9 → 1,33 | 1.997 |
+| T10I4D100K | 0,00003 | 1.664 | 195 | 112 | 15× | 1,7× | 7,3 → 1,06 | 14.037 |
+| retail | 0,0002 | 100 | 3,98 | 4,82 | 21× | 0,8× | 22,9 → 1,19 | 2.958 |
+| retail | 0,00003 | 3.173 | 3.069 | 112 | 28× | 27× | 1.650,6 → 1,02 | 55.037 |
+| kosarak | 0,002 | 372 | 41,3 | 14,5 | 26× | 2,8× | 16,9 → 1,64 | 3.048 |
+| kosarak | 0,00085 | 5.744 | 5.471 | 227 | 25× | 24× | 221,1 → 1,07 | 434.809 |
 
-Resumo: a dinâmica é mais rápida que a CPU em 24 das 24 configurações (9,3×–62×, média geométrica 23×) e 0,8×–30× em relação à estática.
+Resumo: a dinâmica é mais rápida que a CPU em 24 das 24 configurações (11×–62×, média geométrica 23×) e 0,8×–30× em relação à estática.
 
 **Por regime:**
 
@@ -364,12 +364,12 @@ Mineração dinâmica em ms, suporte intermediário; o melhor em negrito:
 
 | Dataset | minsup | Estática | g = 0 | g = 16 | g = 64 | g = 256 | g = 1024 | g = 4096 | Melhor vs. estática | 64 vs. melhor |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,45 | 907 | 99,2 | 33,9 | **33,2** | 59,3 | 358 | 902 | 27× | 1,0× |
-| mushroom | 0,03 | 197 | 20,5 | **19,1** | 28,5 | 124 | 179 | 296 | 10× | 1,5× |
-| accidents | 0,2 | 549 | 144 | 140 | 140 | **137** | 138 | 156 | 4,0× | 1,0× |
-| T10I4D100K | 0,0001 | 16,2 | 12,0 | **11,2** | 11,5 | 11,7 | 11,9 | 14,6 | 1,5× | 1,0× |
-| retail | 0,0001 | 31,6 | 13,8 | 10,4 | **9,95** | 34,7 | 33,7 | 33,9 | 3,2× | 1,0× |
-| kosarak | 0,001 | 532 | 31,8 | 28,1 | **26,9** | 28,4 | 204 | 542 | 20× | 1,0× |
+| chess | 0,45 | 917 | 99,2 | 33,9 | **33,2** | 59,3 | 358 | 902 | 28× | 1,0× |
+| mushroom | 0,03 | 199 | 20,5 | **19,1** | 28,5 | 124 | 179 | 296 | 10× | 1,5× |
+| accidents | 0,2 | 556 | 144 | 140 | 140 | **137** | 138 | 156 | 4,1× | 1,0× |
+| T10I4D100K | 0,0001 | 16,6 | 12,0 | **11,2** | 11,5 | 11,7 | 11,9 | 14,6 | 1,5× | 1,0× |
+| retail | 0,0001 | 32,0 | 13,8 | 10,4 | **9,95** | 34,7 | 33,7 | 33,9 | 3,2× | 1,0× |
+| kosarak | 0,001 | 535 | 31,8 | 28,1 | **26,9** | 28,4 | 204 | 542 | 20× | 1,0× |
 
 O melhor grain fica entre 16 e 256. O padrão 64 fica a até 1,5× do melhor (mushroom 0,03; a causa não foi investigada); nos outros datasets fica a no máximo 1,0×. Grains ≥ 1024 fazem a dinâmica voltar ao tempo da estática onde há carga desigual (chess, mushroom, kosarak). (Tabela acima: experimento antigo, anterior às etapas 3 e 4.)
 
@@ -405,7 +405,7 @@ Com a passada única, 14 das 24 configurações mineram em uma passada; as outra
 ### 9.6 Limites e o que ainda falta na mineração
 
 - **Tarefa indivisível** (accidents): as primeiras árvores condicionais são construídas por um bloco só.
-- **Preparação:** mesmo dimensionada pela necessidade, ainda custa 1,0–35,2 ms por execução (estimativa, reserva de arenas e pool e liberação no fim).
+- **Preparação:** mesmo dimensionada pela necessidade, ainda custa 0,9–26,5 ms por execução (estimativa, reserva de arenas e pool e liberação no fim).
 
 ---
 
@@ -417,12 +417,12 @@ Com a passada única, 14 das 24 configurações mineram em uma passada; as outra
 
 | Dataset | minsup | Itemsets | D2H, GPU (ms) | Escrita, seq. (ms) | Escrita, GPU (ms) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| chess | 0,35 | 15,11 M | 60,7 | 2.120 | 101 |
-| mushroom | 0,01 | 90,75 M | 367 | 11.352 | 595 |
-| accidents | 0,1 | 10,69 M | 45,0 | 2.432 | 72,6 |
-| T10I4D100K | 0,00003 | 6,17 M | 13,6 | 629 | 27,5 |
-| retail | 0,00003 | 20,65 M | 105 | 5.707 | 160 |
-| kosarak | 0,00085 | 6,46 M | 36,2 | 1.408 | 60,4 |
+| chess | 0,35 | 15,11 M | 60,7 | 2.120 | 99,9 |
+| mushroom | 0,01 | 90,75 M | 367 | 11.352 | 584 |
+| accidents | 0,1 | 10,69 M | 45,1 | 2.432 | 73,4 |
+| T10I4D100K | 0,00003 | 6,17 M | 13,6 | 629 | 27,1 |
+| retail | 0,00003 | 20,65 M | 105 | 5.707 | 159 |
+| kosarak | 0,00085 | 6,46 M | 36,2 | 1.408 | 60,7 |
 
 Com os suportes reduzidos, a maior saída tem 90,75 M itemsets, e a escrita domina chess e mushroom nos menores suportes (mushroom 0,01: 11.352 de 17.784 ms no sequencial).
 
@@ -438,20 +438,20 @@ Na primeira rodada com a versão anterior apareceu um custo que o relatório ori
 
 | Dataset | minsup | Total dinâmica antes (ms) | Fora das etapas antes (ms) | Total dinâmica depois (ms) | Preparação, agora medida (ms) | Fora das etapas depois (ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | 867 | 21,0 | 33,3 | 1,65 | 0,741 |
-| chess | 0,35 | 12.227 | 58,0 | 339 | 1,64 | 3,84 |
-| mushroom | 0,05 | 2.240 | 32,0 | 51,7 | 1,05 | 3,69 |
-| mushroom | 0,01 | 81.893 | 331 | 1.136 | 1,10 | 13,1 |
-| accidents | 0,3 | 313 | 24,9 | 38,7 | 11,0 | 0,978 |
-| accidents | 0,1 | 11.882 | 93,7 | 476 | 35,2 | 3,04 |
-| T10I4D100K | 0,0002 | 101 | 24,5 | 16,3 | 1,16 | 0,939 |
-| T10I4D100K | 0,00003 | 3.479 | 37,3 | 164 | 1,24 | 3,33 |
-| retail | 0,0002 | 74,3 | 26,6 | 15,2 | 2,15 | 1,09 |
-| retail | 0,00003 | 16.602 | 108 | 389 | 3,95 | 4,57 |
-| kosarak | 0,002 | 227 | 24,3 | 39,8 | 5,95 | 1,15 |
-| kosarak | 0,00085 | 5.452 | 54,2 | 350 | 5,97 | 4,16 |
+| chess | 0,5 | 867 | 21,0 | 33,3 | 1,57 | 0,803 |
+| chess | 0,35 | 12.227 | 58,0 | 338 | 1,63 | 4,07 |
+| mushroom | 0,05 | 2.240 | 32,0 | 51,9 | 1,04 | 3,75 |
+| mushroom | 0,01 | 81.893 | 331 | 1.124 | 1,08 | 12,5 |
+| accidents | 0,3 | 313 | 24,9 | 37,4 | 9,17 | 0,992 |
+| accidents | 0,1 | 11.882 | 93,7 | 463 | 26,5 | 2,07 |
+| T10I4D100K | 0,0002 | 101 | 24,5 | 16,6 | 1,19 | 1,49 |
+| T10I4D100K | 0,00003 | 3.479 | 37,3 | 164 | 1,30 | 3,65 |
+| retail | 0,0002 | 74,3 | 26,6 | 15,5 | 2,15 | 1,18 |
+| retail | 0,00003 | 16.602 | 108 | 391 | 3,88 | 5,94 |
+| kosarak | 0,002 | 227 | 24,3 | 40,5 | 5,92 | 1,48 |
+| kosarak | 0,00085 | 5.452 | 54,2 | 351 | 6,08 | 4,64 |
 
-Antes, 21–331 ms por execução da dinâmica ficavam fora de qualquer etapa. Agora a preparação custa 1,0–35,2 ms (só a reserva e a liberação da memória) e está dentro da mineração; o que sobra fora das etapas é 0,1–13,1 ms. O tempo total da dinâmica caiu até 80.757 ms por execução (mediana 1.685 ms; nas execuções longas a diferença fica dentro do ruído), e o número de configurações em que a GPU perde ponta a ponta foi de 4 para 0.
+Antes, 21–331 ms por execução da dinâmica ficavam fora de qualquer etapa. Agora a preparação custa 0,9–26,5 ms (só a reserva e a liberação da memória) e está dentro da mineração; o que sobra fora das etapas é 0,5–12,5 ms. O tempo total da dinâmica caiu até 80.768 ms por execução (mediana 1.685 ms; nas execuções longas a diferença fica dentro do ruído), e o número de configurações em que a GPU perde ponta a ponta foi de 4 para 0.
 
 ---
 
@@ -475,63 +475,63 @@ Pré-processamento e contagem dos dois rodam na CPU (como nos artigos), e a conv
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
 | chess | 0,5 | 244 | 18,1 | 635 | 461 | FP dinâmica | 26× |
 | chess | 0,45 | 486 | 35,9 | 1.129 | 588 | FP dinâmica | 16× |
-| chess | 0,4 | 1.161 | 94,7 | 4.153 | 1.282 | FP dinâmica | 14× |
+| chess | 0,4 | 1.161 | 94,8 | 4.153 | 1.282 | FP dinâmica | 14× |
 | chess | 0,35 | 2.499 | 173 | 13.490 | 3.279 | FP dinâmica | 19× |
-| mushroom | 0,05 | 263 | 10,2 | 1.305 | 739 | FP dinâmica | 72× |
-| mushroom | 0,03 | 817 | 14,5 | 6.210 | 2.284 | FP dinâmica | 157× |
-| mushroom | 0,02 | 1.724 | 42,9 | 18.293 | 5.095 | FP dinâmica | 119× |
+| mushroom | 0,05 | 263 | 10,5 | 1.305 | 739 | FP dinâmica | 70× |
+| mushroom | 0,03 | 817 | 14,5 | 6.210 | 2.284 | FP dinâmica | 158× |
+| mushroom | 0,02 | 1.724 | 42,4 | 18.293 | 5.095 | FP dinâmica | 120× |
 | mushroom | 0,01 | 6.492 | 160 | 92.194 | 19.827 | FP dinâmica | 124× |
-| accidents | 0,3 | 318 | 19,4 | 112 | 116 | FP dinâmica | 5,8× |
-| accidents | 0,2 | 1.017 | 57,0 | 374 | 318 | FP dinâmica | 5,6× |
-| accidents | 0,15 | 2.087 | 91,3 | 1.162 | 823 | FP dinâmica | 9,0× |
-| accidents | 0,1 | 5.490 | 341 | 8.450 | 3.120 | FP dinâmica | 9,2× |
-| T10I4D100K | 0,0002 | 254 | 6,70 | 273 | 139 | FP dinâmica | 21× |
-| T10I4D100K | 0,0001 | 396 | 13,8 | 743 | 516 | FP dinâmica | 37× |
-| T10I4D100K | 0,00005 | 841 | 34,9 | 2.585 | 2.619 | FP dinâmica | 74× |
-| T10I4D100K | 0,00003 | 1.728 | 113 | 10.831 | 8.828 | FP dinâmica | 78× |
-| retail | 0,0002 | 156 | 6,55 | 1.142 | 645 | FP dinâmica | 98× |
-| retail | 0,0001 | 249 | 10,7 | 3.133 | 1.323 | FP dinâmica | 123× |
-| retail | 0,00005 | 575 | 23,8 | 7.353 | 2.486 | FP dinâmica | 104× |
-| retail | 0,00003 | 3.235 | 112 | 44.330 | 8.296 | FP dinâmica | 74× |
-| kosarak | 0,002 | 618 | 18,8 | 120 | 158 | FP dinâmica | 6,4× |
-| kosarak | 0,001 | 1.540 | 33,4 | 533 | 842 | FP dinâmica | 16× |
-| kosarak | 0,0009 | 2.331 | 55,1 | 951 | 1.499 | FP dinâmica | 17× |
-| kosarak | 0,00085 | 6.151 | 232 | 3.756 | 4.628 | FP dinâmica | 16× |
+| accidents | 0,3 | 318 | 17,5 | 112 | 116 | FP dinâmica | 6,4× |
+| accidents | 0,2 | 1.017 | 51,0 | 374 | 318 | FP dinâmica | 6,2× |
+| accidents | 0,15 | 2.087 | 86,0 | 1.162 | 823 | FP dinâmica | 9,6× |
+| accidents | 0,1 | 5.490 | 328 | 8.450 | 3.120 | FP dinâmica | 9,5× |
+| T10I4D100K | 0,0002 | 254 | 6,91 | 273 | 139 | FP dinâmica | 20× |
+| T10I4D100K | 0,0001 | 396 | 13,9 | 743 | 516 | FP dinâmica | 37× |
+| T10I4D100K | 0,00005 | 841 | 33,5 | 2.585 | 2.619 | FP dinâmica | 77× |
+| T10I4D100K | 0,00003 | 1.728 | 114 | 10.831 | 8.828 | FP dinâmica | 78× |
+| retail | 0,0002 | 156 | 6,53 | 1.142 | 645 | FP dinâmica | 99× |
+| retail | 0,0001 | 249 | 10,8 | 3.133 | 1.323 | FP dinâmica | 122× |
+| retail | 0,00005 | 575 | 24,5 | 7.353 | 2.486 | FP dinâmica | 102× |
+| retail | 0,00003 | 3.235 | 114 | 44.330 | 8.296 | FP dinâmica | 73× |
+| kosarak | 0,002 | 618 | 19,2 | 120 | 158 | FP dinâmica | 6,3× |
+| kosarak | 0,001 | 1.540 | 33,9 | 533 | 842 | FP dinâmica | 16× |
+| kosarak | 0,0009 | 2.331 | 55,0 | 951 | 1.499 | FP dinâmica | 17× |
+| kosarak | 0,00085 | 6.151 | 233 | 3.756 | 4.628 | FP dinâmica | 16× |
 
 **Tempo total, ms** (mediana):
 
 | Dataset | minsup | Sequencial | FP dinâmica | Apriori GPU | Eclat GPU | Mais rápido |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | chess | 0,5 | 386 | 33,3 | 928 | 797 | FP dinâmica |
-| chess | 0,45 | 829 | 65,8 | 1.611 | 1.119 | FP dinâmica |
-| chess | 0,4 | 1.965 | 164 | 5.386 | 2.517 | FP dinâmica |
-| chess | 0,35 | 4.623 | 339 | 16.637 | 6.081 | FP dinâmica |
-| mushroom | 0,05 | 646 | 51,7 | 1.967 | 1.396 | FP dinâmica |
-| mushroom | 0,03 | 1.872 | 119 | 8.087 | 4.087 | FP dinâmica |
+| chess | 0,45 | 829 | 65,6 | 1.611 | 1.119 | FP dinâmica |
+| chess | 0,4 | 1.965 | 165 | 5.386 | 2.517 | FP dinâmica |
+| chess | 0,35 | 4.623 | 338 | 16.637 | 6.081 | FP dinâmica |
+| mushroom | 0,05 | 646 | 51,9 | 1.967 | 1.396 | FP dinâmica |
+| mushroom | 0,03 | 1.872 | 118 | 8.087 | 4.087 | FP dinâmica |
 | mushroom | 0,02 | 4.243 | 281 | 22.827 | 9.586 | FP dinâmica |
-| mushroom | 0,01 | 17.784 | 1.136 | 112.662 | 39.249 | FP dinâmica |
-| accidents | 0,3 | 355 | 38,7 | 149 | 153 | FP dinâmica |
-| accidents | 0,2 | 1.147 | 82,4 | 495 | 453 | FP dinâmica |
-| accidents | 0,15 | 2.564 | 133 | 1.597 | 1.376 | FP dinâmica |
-| accidents | 0,1 | 7.933 | 476 | 10.288 | 5.538 | FP dinâmica |
-| T10I4D100K | 0,0002 | 274 | 16,3 | 294 | 159 | FP dinâmica |
-| T10I4D100K | 0,0001 | 425 | 28,4 | 787 | 547 | FP dinâmica |
-| T10I4D100K | 0,00005 | 1.016 | 54,6 | 2.808 | 2.805 | FP dinâmica |
+| mushroom | 0,01 | 17.784 | 1.124 | 112.662 | 39.249 | FP dinâmica |
+| accidents | 0,3 | 355 | 37,4 | 149 | 153 | FP dinâmica |
+| accidents | 0,2 | 1.147 | 75,8 | 495 | 453 | FP dinâmica |
+| accidents | 0,15 | 2.564 | 129 | 1.597 | 1.376 | FP dinâmica |
+| accidents | 0,1 | 7.933 | 463 | 10.288 | 5.538 | FP dinâmica |
+| T10I4D100K | 0,0002 | 274 | 16,6 | 294 | 159 | FP dinâmica |
+| T10I4D100K | 0,0001 | 425 | 28,1 | 787 | 547 | FP dinâmica |
+| T10I4D100K | 0,00005 | 1.016 | 53,1 | 2.808 | 2.805 | FP dinâmica |
 | T10I4D100K | 0,00003 | 2.363 | 164 | 11.698 | 9.501 | FP dinâmica |
-| retail | 0,0002 | 172 | 15,2 | 1.179 | 666 | FP dinâmica |
-| retail | 0,0001 | 274 | 23,4 | 3.195 | 1.361 | FP dinâmica |
-| retail | 0,00005 | 820 | 45,5 | 7.589 | 2.713 | FP dinâmica |
-| retail | 0,00003 | 8.975 | 389 | 48.023 | 12.593 | FP dinâmica |
-| kosarak | 0,002 | 649 | 39,8 | 154 | 193 | FP dinâmica |
-| kosarak | 0,001 | 1.669 | 63,9 | 662 | 976 | FP dinâmica |
-| kosarak | 0,0009 | 2.648 | 98,3 | 1.270 | 1.819 | FP dinâmica |
-| kosarak | 0,00085 | 7.575 | 350 | 5.118 | 6.180 | FP dinâmica |
+| retail | 0,0002 | 172 | 15,5 | 1.179 | 666 | FP dinâmica |
+| retail | 0,0001 | 274 | 23,3 | 3.195 | 1.361 | FP dinâmica |
+| retail | 0,00005 | 820 | 47,3 | 7.589 | 2.713 | FP dinâmica |
+| retail | 0,00003 | 8.975 | 391 | 48.023 | 12.593 | FP dinâmica |
+| kosarak | 0,002 | 649 | 40,5 | 154 | 193 | FP dinâmica |
+| kosarak | 0,001 | 1.669 | 64,1 | 662 | 976 | FP dinâmica |
+| kosarak | 0,0009 | 2.648 | 98,8 | 1.270 | 1.819 | FP dinâmica |
+| kosarak | 0,00085 | 7.575 | 351 | 5.118 | 6.180 | FP dinâmica |
 
 **Leitura (núcleo).**
 
 - **FP dinâmica** é a mais rápida em 24 configurações: chess 0,5, chess 0,45, chess 0,4, chess 0,35, mushroom 0,05, mushroom 0,03, mushroom 0,02, mushroom 0,01, accidents 0,3, accidents 0,2, accidents 0,15, accidents 0,1, T10I4D100K 0,0002, T10I4D100K 0,0001, T10I4D100K 0,00005, T10I4D100K 0,00003, retail 0,0002, retail 0,0001, retail 0,00005, retail 0,00003, kosarak 0,002, kosarak 0,001, kosarak 0,0009, kosarak 0,00085.
-- O FP-Growth dinâmico é mais rápido que o melhor baseline em 24 das 24 configurações (até 157×) e mais lento em 0.
-- Por dataset (FP dinâmica vs. melhor baseline, faixa nos 4 suportes): chess 14×–26×; mushroom 72×–157×; accidents 5,6×–9,2×; T10I4D100K 21×–78×; retail 74×–123×; kosarak 6,4×–17×.
+- O FP-Growth dinâmico é mais rápido que o melhor baseline em 24 das 24 configurações (até 158×) e mais lento em 0.
+- Por dataset (FP dinâmica vs. melhor baseline, faixa nos 4 suportes): chess 14×–26×; mushroom 70×–158×; accidents 6,2×–9,6×; T10I4D100K 20×–78×; retail 73×–122×; kosarak 6,3×–17×.
 
 **Leitura (tempo total).** FP dinâmica vence em 24.
 
@@ -548,36 +548,36 @@ O speedup das seções anteriores é sobre o **nosso** sequencial, que usa 1 dos
 
 | Dataset | minsup | Sequencial | Borgelt | OpenMP | GPU dinâmica | GPU vs. Sequencial | GPU vs. Borgelt | GPU vs. OpenMP |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | 386 | 41,3 | 238 | 33,3 | 12× | 1,2× | 7,1× |
-| chess | 0,45 | 829 | 82,9 | 501 | 65,8 | 13× | 1,3× | 7,6× |
-| chess | 0,4 | 1.965 | 176 | 1.105 | 164 | 12× | 1,1× | 6,7× |
-| chess | 0,35 | 4.623 | 387 | 4.065 | 339 | 14× | 1,1× | 12× |
-| mushroom | 0,05 | 646 | 75,5 | 524 | 51,7 | 12× | 1,5× | 10× |
-| mushroom | 0,03 | 1.872 | 191 | 1.321 | 119 | 16× | 1,6× | 11× |
+| chess | 0,5 | 386 | 43,3 | 238 | 33,3 | 12× | 1,3× | 7,1× |
+| chess | 0,45 | 829 | 84,3 | 501 | 65,6 | 13× | 1,3× | 7,6× |
+| chess | 0,4 | 1.965 | 174 | 1.105 | 165 | 12× | 1,1× | 6,7× |
+| chess | 0,35 | 4.623 | 385 | 4.065 | 338 | 14× | 1,1× | 12× |
+| mushroom | 0,05 | 646 | 75,4 | 524 | 51,9 | 12× | 1,5× | 10× |
+| mushroom | 0,03 | 1.872 | 188 | 1.321 | 118 | 16× | 1,6× | 11× |
 | mushroom | 0,02 | 4.243 | 416 | 3.100 | 281 | 15× | 1,5× | 11× |
-| mushroom | 0,01 | 17.784 | 1.660 | 13.603 | 1.136 | 16× | 1,5× | 12× |
-| accidents | 0,3 | 355 | 438 | 160 | 38,7 | 9,2× | 11× | 4,1× |
-| accidents | 0,2 | 1.147 | 863 | 452 | 82,4 | 14× | 10× | 5,5× |
-| accidents | 0,15 | 2.564 | 1.323 | 1.054 | 133 | 19× | 9,9× | 7,9× |
-| accidents | 0,1 | 7.933 | 2.440 | 3.643 | 476 | 17× | 5,1× | 7,7× |
-| T10I4D100K | 0,0002 | 274 | 209 | 90,9 | 16,3 | 17× | 13× | 5,6× |
-| T10I4D100K | 0,0001 | 425 | 276 | 124 | 28,4 | 15× | 9,7× | 4,4× |
-| T10I4D100K | 0,00005 | 1.016 | 410 | 315 | 54,6 | 19× | 7,5× | 5,8× |
-| T10I4D100K | 0,00003 | 2.363 | 650 | 881 | 164 | 14× | 4,0× | 5,4× |
-| retail | 0,0002 | 172 | 120 | 85,0 | 15,2 | 11× | 7,9× | 5,6× |
-| retail | 0,0001 | 274 | 164 | 105 | 23,4 | 12× | 7,0× | 4,5× |
-| retail | 0,00005 | 820 | 262 | 392 | 45,5 | 18× | 5,8× | 8,6× |
-| retail | 0,00003 | 8.975 | 814 | 6.645 | 389 | 23× | 2,1× | 17× |
-| kosarak | 0,002 | 649 | 960 | 252 | 39,8 | 16× | 24× | 6,3× |
-| kosarak | 0,001 | 1.669 | 1.596 | 567 | 63,9 | 26× | 25× | 8,9× |
-| kosarak | 0,0009 | 2.648 | 1.783 | 882 | 98,3 | 27× | 18× | 9,0× |
-| kosarak | 0,00085 | 7.575 | 2.074 | 2.929 | 350 | 22× | 5,9× | 8,4× |
+| mushroom | 0,01 | 17.784 | 1.650 | 13.603 | 1.124 | 16× | 1,5× | 12× |
+| accidents | 0,3 | 355 | 441 | 160 | 37,4 | 9,5× | 12× | 4,3× |
+| accidents | 0,2 | 1.147 | 868 | 452 | 75,8 | 15× | 11× | 6,0× |
+| accidents | 0,15 | 2.564 | 1.341 | 1.054 | 129 | 20× | 10× | 8,2× |
+| accidents | 0,1 | 7.933 | 2.471 | 3.643 | 463 | 17× | 5,3× | 7,9× |
+| T10I4D100K | 0,0002 | 274 | 208 | 90,9 | 16,6 | 17× | 13× | 5,5× |
+| T10I4D100K | 0,0001 | 425 | 278 | 124 | 28,1 | 15× | 9,9× | 4,4× |
+| T10I4D100K | 0,00005 | 1.016 | 412 | 315 | 53,1 | 19× | 7,8× | 5,9× |
+| T10I4D100K | 0,00003 | 2.363 | 649 | 881 | 164 | 14× | 4,0× | 5,4× |
+| retail | 0,0002 | 172 | 124 | 85,0 | 15,5 | 11× | 8,0× | 5,5× |
+| retail | 0,0001 | 274 | 165 | 105 | 23,3 | 12× | 7,1× | 4,5× |
+| retail | 0,00005 | 820 | 263 | 392 | 47,3 | 17× | 5,6× | 8,3× |
+| retail | 0,00003 | 8.975 | 816 | 6.645 | 391 | 23× | 2,1× | 17× |
+| kosarak | 0,002 | 649 | 968 | 252 | 40,5 | 16× | 24× | 6,2× |
+| kosarak | 0,001 | 1.669 | 1.610 | 567 | 64,1 | 26× | 25× | 8,8× |
+| kosarak | 0,0009 | 2.648 | 1.800 | 882 | 98,8 | 27× | 18× | 8,9× |
+| kosarak | 0,00085 | 7.575 | 2.102 | 2.929 | 351 | 22× | 6,0× | 8,3× |
 
 | Speedup do tempo total da GPU dinâmica sobre | mín. | mediano | máx. | média geométrica | GPU mais lenta em |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Sequencial | 9,2× | 15× | 27× | 16× | 0 de 24 |
-| Borgelt | 1,1× | 5,8× | 25× | 4,6× | 0 de 24 |
-| OpenMP | 4,1× | 7,6× | 17× | 7,5× | 0 de 24 |
+| Sequencial | 9,5× | 15× | 27× | 16× | 0 de 24 |
+| Borgelt | 1,1× | 5,8× | 25× | 4,7× | 0 de 24 |
+| OpenMP | 4,3× | 7,8× | 17× | 7,6× | 0 de 24 |
 
 A CPU mais rápida em cada configuração: Borgelt em 13; OpenMP em 11.
 
@@ -587,30 +587,30 @@ A CPU mais rápida em cada configuração: Borgelt em 13; OpenMP em 11.
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | chess | 0,5 | 244 | 95,6 | 18,1 | 2,6× | 5,3× |
 | chess | 0,45 | 486 | 157 | 35,9 | 3,1× | 4,4× |
-| chess | 0,4 | 1.161 | 292 | 94,7 | 4,0× | 3,1× |
+| chess | 0,4 | 1.161 | 292 | 94,8 | 4,0× | 3,1× |
 | chess | 0,35 | 2.499 | 1.048 | 173 | 2,4× | 6,1× |
-| mushroom | 0,05 | 263 | 131 | 10,2 | 2,0× | 13× |
+| mushroom | 0,05 | 263 | 131 | 10,5 | 2,0× | 12× |
 | mushroom | 0,03 | 817 | 302 | 14,5 | 2,7× | 21× |
-| mushroom | 0,02 | 1.724 | 637 | 42,9 | 2,7× | 15× |
+| mushroom | 0,02 | 1.724 | 637 | 42,4 | 2,7× | 15× |
 | mushroom | 0,01 | 6.492 | 2.369 | 160 | 2,7× | 15× |
-| accidents | 0,3 | 318 | 124 | 19,4 | 2,6× | 6,4× |
-| accidents | 0,2 | 1.017 | 324 | 57,0 | 3,1× | 5,7× |
-| accidents | 0,15 | 2.087 | 562 | 91,3 | 3,7× | 6,2× |
-| accidents | 0,1 | 5.490 | 1.204 | 341 | 4,6× | 3,5× |
-| T10I4D100K | 0,0002 | 254 | 72,4 | 6,70 | 3,5× | 11× |
-| T10I4D100K | 0,0001 | 396 | 86,3 | 13,8 | 4,6× | 6,2× |
-| T10I4D100K | 0,00005 | 841 | 135 | 34,9 | 6,2× | 3,9× |
-| T10I4D100K | 0,00003 | 1.728 | 250 | 113 | 6,9× | 2,2× |
-| retail | 0,0002 | 156 | 61,1 | 6,55 | 2,6× | 9,3× |
-| retail | 0,0001 | 249 | 77,2 | 10,7 | 3,2× | 7,2× |
-| retail | 0,00005 | 575 | 149 | 23,8 | 3,9× | 6,2× |
-| retail | 0,00003 | 3.235 | 890 | 112 | 3,6× | 7,9× |
-| kosarak | 0,002 | 618 | 224 | 18,8 | 2,8× | 12× |
-| kosarak | 0,001 | 1.540 | 434 | 33,4 | 3,5× | 13× |
-| kosarak | 0,0009 | 2.331 | 546 | 55,1 | 4,3× | 9,9× |
-| kosarak | 0,00085 | 6.151 | 1.485 | 232 | 4,1× | 6,4× |
+| accidents | 0,3 | 318 | 124 | 17,5 | 2,6× | 7,1× |
+| accidents | 0,2 | 1.017 | 324 | 51,0 | 3,1× | 6,4× |
+| accidents | 0,15 | 2.087 | 562 | 86,0 | 3,7× | 6,5× |
+| accidents | 0,1 | 5.490 | 1.204 | 328 | 4,6× | 3,7× |
+| T10I4D100K | 0,0002 | 254 | 72,4 | 6,91 | 3,5× | 10× |
+| T10I4D100K | 0,0001 | 396 | 86,3 | 13,9 | 4,6× | 6,2× |
+| T10I4D100K | 0,00005 | 841 | 135 | 33,5 | 6,2× | 4,0× |
+| T10I4D100K | 0,00003 | 1.728 | 250 | 114 | 6,9× | 2,2× |
+| retail | 0,0002 | 156 | 61,1 | 6,53 | 2,6× | 9,3× |
+| retail | 0,0001 | 249 | 77,2 | 10,8 | 3,2× | 7,1× |
+| retail | 0,00005 | 575 | 149 | 24,5 | 3,9× | 6,1× |
+| retail | 0,00003 | 3.235 | 890 | 114 | 3,6× | 7,8× |
+| kosarak | 0,002 | 618 | 224 | 19,2 | 2,8× | 12× |
+| kosarak | 0,001 | 1.540 | 434 | 33,9 | 3,5× | 13× |
+| kosarak | 0,0009 | 2.331 | 546 | 55,0 | 4,3× | 9,9× |
+| kosarak | 0,00085 | 6.151 | 1.485 | 233 | 4,1× | 6,4× |
 
-No núcleo, a GPU dinâmica fica 2,2×–21× em relação ao OpenMP (média geométrica 7,2×); o OpenMP sozinho fica 3,4× mais rápido que o sequencial (média geométrica).
+No núcleo, a GPU dinâmica fica 2,2×–21× em relação ao OpenMP (média geométrica 7,3×); o OpenMP sozinho fica 3,4× mais rápido que o sequencial (média geométrica).
 
 **Escalabilidade do OpenMP** (mineração, suporte intermediário, speedup sobre 1 thread; figura `fig_i_threads.png`):
 
@@ -635,42 +635,42 @@ Speedup = tempo do sequencial / tempo da versão final. Núcleo = contagem + pr�
 
 | Dataset | minsup | Contagem | Pré-proc. | Construção | Mineração | Núcleo seq. → GPU (ms) | **Núcleo** | Núcleo + transf. | Total seq. → GPU (ms) | **Total** | Amdahl |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | ---: |
-| chess | 0,5 | 1,2× | 4,2× | 0,9× | 15× | 244 → 18,1 | **14×** | 11× | 386 → 33,3 | **12×** | 2,7× |
-| chess | 0,45 | 1,3× | 4,1× | 1,2× | 14× | 486 → 35,9 | **14×** | 11× | 829 → 65,8 | **13×** | 2,5× |
-| chess | 0,4 | 1,1× | 3,9× | 1,2× | 12× | 1.161 → 94,7 | **12×** | 9,9× | 1.965 → 164 | **12×** | 2,4× |
-| chess | 0,35 | 1,2× | 3,6× | 1,3× | 15× | 2.499 → 173 | **14×** | 11× | 4.623 → 339 | **14×** | 2,2× |
-| mushroom | 0,05 | 1,8× | 5,0× | 2,1× | 30× | 263 → 10,2 | **26×** | 12× | 646 → 51,7 | **12×** | 1,7× |
-| mushroom | 0,03 | 1,8× | 4,7× | 2,1× | 62× | 817 → 14,5 | **56×** | 17× | 1.872 → 119 | **16×** | 1,8× |
-| mushroom | 0,02 | 1,8× | 4,8× | 2,1× | 41× | 1.724 → 42,9 | **40×** | 14× | 4.243 → 281 | **15×** | 1,7× |
-| mushroom | 0,01 | 1,8× | 4,8× | 2,1× | 41× | 6.492 → 160 | **41×** | 12× | 17.784 → 1.136 | **16×** | 1,6× |
-| accidents | 0,3 | 45× | 44× | 55× | 9,3× | 318 → 19,4 | **16×** | 15× | 355 → 38,7 | **9,2×** | 10× |
-| accidents | 0,2 | 47× | 52× | 99× | 13× | 1.017 → 57,0 | **18×** | 17× | 1.147 → 82,4 | **14×** | 9,2× |
-| accidents | 0,15 | 46× | 56× | 141× | 19× | 2.087 → 91,3 | **23×** | 21× | 2.564 → 133 | **19×** | 5,3× |
-| accidents | 0,1 | 46× | 59× | 138× | 15× | 5.490 → 341 | **16×** | 14× | 7.933 → 476 | **17×** | 3,2× |
-| T10I4D100K | 0,0002 | 11× | 27× | 47× | 37× | 254 → 6,70 | **38×** | 32× | 274 → 16,3 | **17×** | 14× |
-| T10I4D100K | 0,0001 | 9,2× | 26× | 47× | 27× | 396 → 13,8 | **29×** | 26× | 425 → 28,4 | **15×** | 13× |
-| T10I4D100K | 0,00005 | 11× | 27× | 47× | 23× | 841 → 34,9 | **24×** | 22× | 1.016 → 54,6 | **19×** | 5,8× |
-| T10I4D100K | 0,00003 | 11× | 28× | 51× | 15× | 1.728 → 113 | **15×** | 14× | 2.363 → 164 | **14×** | 3,7× |
-| retail | 0,0002 | 7,9× | 21× | 37× | 21× | 156 → 6,55 | **24×** | 21× | 172 → 15,2 | **11×** | 12× |
-| retail | 0,0001 | 6,8× | 21× | 39× | 21× | 249 → 10,7 | **23×** | 20× | 274 → 23,4 | **12×** | 10× |
-| retail | 0,00005 | 9,1× | 23× | 40× | 23× | 575 → 23,8 | **24×** | 20× | 820 → 45,5 | **18×** | 3,4× |
-| retail | 0,00003 | 9,1× | 24× | 43× | 29× | 3.235 → 112 | **29×** | 15× | 8.975 → 389 | **23×** | 1,6× |
-| kosarak | 0,002 | 27× | 31× | 70× | 26× | 618 → 18,8 | **33×** | 31× | 649 → 39,8 | **16×** | 23× |
-| kosarak | 0,001 | 27× | 32× | 92× | 42× | 1.540 → 33,4 | **46×** | 41× | 1.669 → 63,9 | **26×** | 14× |
-| kosarak | 0,0009 | 28× | 33× | 97× | 39× | 2.331 → 55,1 | **42×** | 37× | 2.648 → 98,3 | **27×** | 8,3× |
-| kosarak | 0,00085 | 29× | 34× | 97× | 25× | 6.151 → 232 | **26×** | 23× | 7.575 → 350 | **22×** | 5,3× |
+| chess | 0,5 | 1,1× | 4,0× | 0,9× | 15× | 244 → 18,1 | **13×** | 11× | 386 → 33,3 | **12×** | 2,7× |
+| chess | 0,45 | 1,3× | 4,1× | 1,2× | 14× | 486 → 35,9 | **14×** | 11× | 829 → 65,6 | **13×** | 2,5× |
+| chess | 0,4 | 1,1× | 3,9× | 1,2× | 12× | 1.161 → 94,8 | **12×** | 9,9× | 1.965 → 165 | **12×** | 2,4× |
+| chess | 0,35 | 1,1× | 3,5× | 1,3× | 15× | 2.499 → 173 | **14×** | 11× | 4.623 → 338 | **14×** | 2,2× |
+| mushroom | 0,05 | 1,8× | 4,9× | 2,1× | 29× | 263 → 10,5 | **25×** | 12× | 646 → 51,9 | **12×** | 1,7× |
+| mushroom | 0,03 | 1,7× | 4,8× | 2,0× | 62× | 817 → 14,5 | **56×** | 17× | 1.872 → 118 | **16×** | 1,8× |
+| mushroom | 0,02 | 1,8× | 4,8× | 2,1× | 42× | 1.724 → 42,4 | **41×** | 14× | 4.243 → 281 | **15×** | 1,7× |
+| mushroom | 0,01 | 1,8× | 4,8× | 2,1× | 41× | 6.492 → 160 | **41×** | 12× | 17.784 → 1.124 | **16×** | 1,6× |
+| accidents | 0,3 | 45× | 44× | 55× | 11× | 318 → 17,5 | **18×** | 17× | 355 → 37,4 | **9,5×** | 10× |
+| accidents | 0,2 | 49× | 52× | 99× | 15× | 1.017 → 51,0 | **20×** | 19× | 1.147 → 75,8 | **15×** | 9,2× |
+| accidents | 0,15 | 46× | 56× | 141× | 20× | 2.087 → 86,0 | **24×** | 22× | 2.564 → 129 | **20×** | 5,3× |
+| accidents | 0,1 | 46× | 59× | 137× | 15× | 5.490 → 328 | **17×** | 15× | 7.933 → 463 | **17×** | 3,2× |
+| T10I4D100K | 0,0002 | 11× | 27× | 46× | 36× | 254 → 6,91 | **37×** | 31× | 274 → 16,6 | **17×** | 14× |
+| T10I4D100K | 0,0001 | 11× | 27× | 48× | 27× | 396 → 13,9 | **28×** | 25× | 425 → 28,1 | **15×** | 13× |
+| T10I4D100K | 0,00005 | 10× | 27× | 46× | 24× | 841 → 33,5 | **25×** | 22× | 1.016 → 53,1 | **19×** | 5,8× |
+| T10I4D100K | 0,00003 | 11× | 28× | 51× | 15× | 1.728 → 114 | **15×** | 14× | 2.363 → 164 | **14×** | 3,7× |
+| retail | 0,0002 | 8,1× | 22× | 37× | 21× | 156 → 6,53 | **24×** | 21× | 172 → 15,5 | **11×** | 12× |
+| retail | 0,0001 | 7,3× | 22× | 39× | 21× | 249 → 10,8 | **23×** | 20× | 274 → 23,3 | **12×** | 10× |
+| retail | 0,00005 | 8,8× | 22× | 41× | 23× | 575 → 24,5 | **23×** | 19× | 820 → 47,3 | **17×** | 3,4× |
+| retail | 0,00003 | 8,9× | 24× | 43× | 28× | 3.235 → 114 | **28×** | 15× | 8.975 → 391 | **23×** | 1,6× |
+| kosarak | 0,002 | 27× | 30× | 70× | 26× | 618 → 19,2 | **32×** | 30× | 649 → 40,5 | **16×** | 23× |
+| kosarak | 0,001 | 28× | 32× | 92× | 41× | 1.540 → 33,9 | **45×** | 40× | 1.669 → 64,1 | **26×** | 14× |
+| kosarak | 0,0009 | 27× | 33× | 97× | 39× | 2.331 → 55,0 | **42×** | 37× | 2.648 → 98,8 | **27×** | 8,3× |
+| kosarak | 0,00085 | 28× | 34× | 97× | 25× | 6.151 → 233 | **26×** | 23× | 7.575 → 351 | **22×** | 5,3× |
 
 ### 14.2 Agregado
 
 | Medida | Mín. | Mediana | Máx. | Média geométrica |
 | --- | ---: | ---: | ---: | ---: |
-| Contagem | 1,1× | 9,2× | 47× | 7,9× |
-| Pré-processamento | 3,6× | 25× | 59× | 16× |
+| Contagem | 1,1× | 9,5× | 49× | 7,8× |
+| Pré-processamento | 3,5× | 25× | 59× | 16× |
 | Construção | 0,9× | 45× | 141× | 19× |
-| Mineração | 9,3× | 23× | 62× | 23× |
-| **Núcleo** | 12× | 24× | 56× | 24× |
-| Núcleo + transferências | 9,9× | 17× | 41× | 18× |
-| **Total ponta a ponta** | 9,2× | 15× | 27× | 16× |
+| Mineração | 11× | 23× | 62× | 23× |
+| **Núcleo** | 12× | 25× | 56× | 25× |
+| Núcleo + transferências | 9,9× | 18× | 40× | 18× |
+| **Total ponta a ponta** | 9,5× | 15× | 27× | 16× |
 | Teto de Amdahl (núcleo = 0) | 1,6× | 4,5× | 23× | — |
 
 ### 14.3 Fração do teto de Amdahl alcançada
@@ -679,54 +679,54 @@ Teto com a E/S do sequencial: `T_seq / (T_leitura + T_escrita)` do sequencial (o
 
 | Dataset | minsup | **Total** | Teto (E/S seq.) | Fração | Teto (E/S GPU) | Fração |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | **12×** | 2,7× | 426 % | 27× | 44 % |
-| chess | 0,45 | **13×** | 2,5× | 511 % | 28× | 44 % |
-| chess | 0,4 | **12×** | 2,4× | 490 % | 30× | 40 % |
-| chess | 0,35 | **14×** | 2,2× | 625 % | 28× | 48 % |
-| mushroom | 0,05 | **12×** | 1,7× | 742 % | 17× | 73 % |
-| mushroom | 0,03 | **16×** | 1,8× | 891 % | 19× | 85 % |
+| chess | 0,5 | **12×** | 2,7× | 426 % | 27× | 43 % |
+| chess | 0,45 | **13×** | 2,5× | 513 % | 28× | 44 % |
+| chess | 0,4 | **12×** | 2,4× | 488 % | 30× | 40 % |
+| chess | 0,35 | **14×** | 2,2× | 627 % | 29× | 48 % |
+| mushroom | 0,05 | **12×** | 1,7× | 740 % | 17× | 73 % |
+| mushroom | 0,03 | **16×** | 1,8× | 893 % | 19× | 85 % |
 | mushroom | 0,02 | **15×** | 1,7× | 891 % | 18× | 82 % |
-| mushroom | 0,01 | **16×** | 1,6× | 999 % | 18× | 85 % |
-| accidents | 0,3 | **9,2×** | 10× | 90 % | 19× | 47 % |
-| accidents | 0,2 | **14×** | 9,2× | 152 % | 46× | 31 % |
-| accidents | 0,15 | **19×** | 5,3× | 361 % | 62× | 31 % |
-| accidents | 0,1 | **17×** | 3,2× | 515 % | 60× | 28 % |
-| T10I4D100K | 0,0002 | **17×** | 14× | 118 % | 32× | 53 % |
-| T10I4D100K | 0,0001 | **15×** | 13× | 112 % | 30× | 49 % |
-| T10I4D100K | 0,00005 | **19×** | 5,8× | 319 % | 52× | 36 % |
-| T10I4D100K | 0,00003 | **14×** | 3,7× | 387 % | 49× | 29 % |
-| retail | 0,0002 | **11×** | 12× | 95 % | 23× | 50 % |
-| retail | 0,0001 | **12×** | 10× | 112 % | 24× | 49 % |
-| retail | 0,00005 | **18×** | 3,4× | 533 % | 41× | 44 % |
-| retail | 0,00003 | **23×** | 1,6× | 1471 % | 33× | 70 % |
-| kosarak | 0,002 | **16×** | 23× | 71 % | 33× | 50 % |
-| kosarak | 0,001 | **26×** | 14× | 189 % | 57× | 45 % |
-| kosarak | 0,0009 | **27×** | 8,3× | 323 % | 64× | 42 % |
-| kosarak | 0,00085 | **22×** | 5,3× | 408 % | 67× | 33 % |
+| mushroom | 0,01 | **16×** | 1,6× | 1010 % | 19× | 85 % |
+| accidents | 0,3 | **9,5×** | 10× | 93 % | 19× | 51 % |
+| accidents | 0,2 | **15×** | 9,2× | 165 % | 48× | 32 % |
+| accidents | 0,15 | **20×** | 5,3× | 374 % | 62× | 32 % |
+| accidents | 0,1 | **17×** | 3,2× | 529 % | 60× | 29 % |
+| T10I4D100K | 0,0002 | **17×** | 14× | 116 % | 34× | 49 % |
+| T10I4D100K | 0,0001 | **15×** | 13× | 113 % | 32× | 48 % |
+| T10I4D100K | 0,00005 | **19×** | 5,8× | 328 % | 56× | 34 % |
+| T10I4D100K | 0,00003 | **14×** | 3,7× | 387 % | 50× | 29 % |
+| retail | 0,0002 | **11×** | 12× | 93 % | 22× | 50 % |
+| retail | 0,0001 | **12×** | 10× | 113 % | 25× | 47 % |
+| retail | 0,00005 | **17×** | 3,4× | 513 % | 40× | 43 % |
+| retail | 0,00003 | **23×** | 1,6× | 1463 % | 33× | 69 % |
+| kosarak | 0,002 | **16×** | 23× | 70 % | 33× | 49 % |
+| kosarak | 0,001 | **26×** | 14× | 189 % | 58× | 45 % |
+| kosarak | 0,0009 | **27×** | 8,3× | 321 % | 63× | 42 % |
+| kosarak | 0,00085 | **22×** | 5,3× | 407 % | 66× | 32 % |
 
-Fração do teto com a E/S do sequencial: mediana 398 % (mín. 71 %, máx. 1471 %; 21 de 24 acima de 100 %). Com a E/S da GPU: mediana 46 % (mín. 28 %, máx. 85 %).
+Fração do teto com a E/S do sequencial: mediana 397 % (mín. 70 %, máx. 1463 %; 21 de 24 acima de 100 %). Com a E/S da GPU: mediana 46 % (mín. 29 %, máx. 85 %).
 
 Soma das 24 configurações:
 
 | Versão | Núcleo (s) | Total (s) |
 | --- | ---: | ---: |
 | Sequencial | 40,672 | 71,207 |
-| GPU estática | 30,684 | 33,156 |
-| **GPU dinâmica (final)** | 1,718 | 4,209 |
+| GPU estática | 30,976 | 33,455 |
+| **GPU dinâmica (final)** | 1,696 | 4,176 |
 | Speedup final | **24×** | **17×** |
 
-Do total somado da GPU dinâmica, 0,06 s (2 %) ficam fora das etapas medidas.
+Do total somado da GPU dinâmica, 0,07 s (2 %) ficam fora das etapas medidas.
 
 ### 14.4 Onde o tempo está na versão final (suporte intermediário)
 
 | Dataset | Leitura | H2D | Núcleo (GPU) | D2H | Escrita | Fora das etapas | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess 0,45 | 1 % | 0 % | 55 % | 14 % | 29 % | 1 % | 65,8 ms |
-| mushroom 0,03 | 1 % | 0 % | 12 % | 29 % | 55 % | 3 % | 119 ms |
-| accidents 0,2 | 18 % | 0 % | 69 % | 4 % | 9 % | 0 % | 82,4 ms |
-| T10I4D100K 0,0001 | 23 % | 0 % | 49 % | 5 % | 20 % | 2 % | 28,4 ms |
-| retail 0,0001 | 30 % | 0 % | 46 % | 8 % | 11 % | 5 % | 23,4 ms |
-| kosarak 0,001 | 27 % | 1 % | 52 % | 6 % | 12 % | 2 % | 63,9 ms |
+| chess 0,45 | 1 % | 0 % | 55 % | 14 % | 29 % | 1 % | 65,6 ms |
+| mushroom 0,03 | 1 % | 0 % | 12 % | 29 % | 55 % | 3 % | 118 ms |
+| accidents 0,2 | 18 % | 0 % | 67 % | 4 % | 10 % | 1 % | 75,8 ms |
+| T10I4D100K 0,0001 | 22 % | 0 % | 50 % | 6 % | 20 % | 3 % | 28,1 ms |
+| retail 0,0001 | 27 % | 0 % | 47 % | 8 % | 11 % | 7 % | 23,3 ms |
+| kosarak 0,001 | 27 % | 0 % | 53 % | 6 % | 12 % | 2 % | 64,1 ms |
 
 O resto do tempo, fora do núcleo do algoritmo, é leitura e escrita na CPU e transferências.
 
@@ -738,7 +738,7 @@ Em ordem de impacto esperado no tempo total, **com os suportes reduzidos**:
 
 | # | Melhoria | Fase | Ganho esperado |
 | --- | --- | --- | --- |
-| 1 | Reduzir o que resta da preparação da mineração (estimativa, reservas, liberação) | mineração | hoje 1,0–35,2 ms por execução, a maior parte nas configurações pequenas |
+| 1 | Reduzir o que resta da preparação da mineração (estimativa, reservas, liberação) | mineração | hoje 0,9–26,5 ms por execução, a maior parte nas configurações pequenas |
 | 2 | Dividir entre blocos a construção das árvores condicionais gigantes (accidents) | mineração | balanceamento de accidents está muito abaixo dos outros datasets |
 | 3 | Parsing na GPU (o paralelo na CPU já foi feito) | leitura | leitura continua a maior fase restante em kosarak e accidents |
 | 4 | Ordenação lexicográfica por radix híbrido | construção | a ordenação ainda domina a construção nas árvores médias e grandes |
@@ -751,13 +751,13 @@ Em ordem de impacto esperado no tempo total, **com os suportes reduzidos**:
 
 | Medida (média geométrica, dinâmica sobre o sequencial) | Suportes reduzidos | Suportes padrão |
 | --- | ---: | ---: |
-| Contagem de suporte | 7,9× | 7,7× |
+| Contagem de suporte | 7,8× | 7,7× |
 | Pré-processamento | 16× | 13× |
-| Construção da FP-tree | 19× | 8,9× |
-| Mineração | 23× | 7,1× |
-| Núcleo | 24× | 12× |
-| Ponta a ponta | 16× | 5,7× |
-| Configurações em que a mineração dinâmica perde da CPU | 0 | 4 |
+| Construção da FP-tree | 19× | 8,8× |
+| Mineração | 23× | 7,2× |
+| Núcleo | 25× | 12× |
+| Ponta a ponta | 16× | 5,6× |
+| Configurações em que a mineração dinâmica perde da CPU | 0 | 3 |
 | Configurações em que a GPU perde ponta a ponta | 0 | 2 |
 
 A diferença entre os dois relatórios é o tamanho do problema. Com suportes reduzidos, quase todas as configurações têm trabalho de sobra e a GPU vence em praticamente tudo. Com os suportes padrão, várias configurações são pequenas demais: a GPU ainda vence nos esparsos e onde há muitos itemsets, mas perde onde o problema inteiro leva poucos milissegundos, por causa de custos fixos (lançamentos, alocações, duas passadas). Um deles, a preparação da mineração, ficava fora das etapas medidas até a correção da seção 11; a correção vale para os dois conjuntos.
@@ -820,30 +820,30 @@ ms (% do total).
 
 | Dataset | minsup | Nós | Seq. | GPU | Speedup | sort | LCP | scan | nós | sparse | pais | cont. | cabeç. | % sort | Speedup sem o sort |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | 15,7 k | 1,16 | 1,29 | 0,9× | 1,06 | 0,017 | 0,015 | 0,032 | 0,027 | 0,0051 | 0,0051 | 0,130 | 82 % | 5,0× |
-| chess | 0,45 | 18,6 k | 1,58 | 1,29 | 1,2× | 1,06 | 0,016 | 0,015 | 0,032 | 0,027 | 0,0050 | 0,0051 | 0,129 | 82 % | 6,9× |
-| chess | 0,4 | 20,0 k | 1,60 | 1,30 | 1,2× | 1,06 | 0,017 | 0,015 | 0,033 | 0,027 | 0,0051 | 0,0051 | 0,132 | 82 % | 6,8× |
-| chess | 0,35 | 26,0 k | 1,69 | 1,29 | 1,3× | 1,06 | 0,017 | 0,015 | 0,033 | 0,027 | 0,0047 | 0,0051 | 0,131 | 82 % | 7,3× |
-| mushroom | 0,05 | 22,3 k | 2,43 | 1,15 | 2,1× | 0,911 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0082 | 0,0051 | 0,135 | 79 % | 10× |
-| mushroom | 0,03 | 25,3 k | 2,42 | 1,14 | 2,1× | 0,907 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0084 | 0,0049 | 0,132 | 80 % | 11× |
-| mushroom | 0,02 | 26,1 k | 2,38 | 1,14 | 2,1× | 0,907 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0083 | 0,0051 | 0,130 | 80 % | 10× |
-| mushroom | 0,01 | 26,6 k | 2,39 | 1,13 | 2,1× | 0,902 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0082 | 0,0051 | 0,130 | 80 % | 10× |
-| accidents | 0,3 | 528,0 k | 96,0 | 1,76 | 55× | 1,38 | 0,059 | 0,017 | 0,058 | 0,069 | 0,014 | 0,012 | 0,149 | 78 % | 253× |
-| accidents | 0,2 | 1,59 M | 227 | 2,28 | 100× | 1,74 | 0,078 | 0,018 | 0,129 | 0,070 | 0,032 | 0,027 | 0,189 | 76 % | 418× |
-| accidents | 0,15 | 2,27 M | 347 | 2,46 | 141× | 1,79 | 0,087 | 0,018 | 0,188 | 0,070 | 0,044 | 0,036 | 0,224 | 73 % | 519× |
-| accidents | 0,1 | 2,87 M | 399 | 2,89 | 138× | 2,09 | 0,094 | 0,018 | 0,251 | 0,073 | 0,054 | 0,045 | 0,270 | 72 % | 497× |
-| T10I4D100K | 0,0002 | 714,6 k | 53,8 | 1,15 | 47× | 0,722 | 0,015 | 0,017 | 0,077 | 0,044 | 0,017 | 0,015 | 0,243 | 63 % | 126× |
-| T10I4D100K | 0,0001 | 714,7 k | 54,5 | 1,17 | 46× | 0,723 | 0,015 | 0,017 | 0,078 | 0,044 | 0,016 | 0,015 | 0,259 | 62 % | 121× |
-| T10I4D100K | 0,00005 | 714,7 k | 53,6 | 1,17 | 46× | 0,723 | 0,015 | 0,017 | 0,077 | 0,043 | 0,016 | 0,015 | 0,261 | 62 % | 119× |
-| T10I4D100K | 0,00003 | 714,7 k | 55,0 | 1,08 | 51× | 0,672 | 0,014 | 0,016 | 0,074 | 0,041 | 0,015 | 0,013 | 0,238 | 62 % | 134× |
-| retail | 0,0002 | 625,6 k | 47,6 | 1,29 | 37× | 0,855 | 0,015 | 0,016 | 0,079 | 0,044 | 0,015 | 0,014 | 0,249 | 66 % | 110× |
-| retail | 0,0001 | 653,2 k | 50,1 | 1,29 | 39× | 0,860 | 0,015 | 0,016 | 0,084 | 0,046 | 0,015 | 0,014 | 0,247 | 67 % | 116× |
-| retail | 0,00005 | 666,2 k | 49,3 | 1,23 | 40× | 0,800 | 0,015 | 0,017 | 0,081 | 0,044 | 0,015 | 0,013 | 0,240 | 65 % | 116× |
-| retail | 0,00003 | 672,7 k | 52,5 | 1,22 | 43× | 0,803 | 0,015 | 0,016 | 0,079 | 0,044 | 0,015 | 0,013 | 0,240 | 66 % | 125× |
-| kosarak | 0,002 | 1,99 M | 186 | 2,66 | 70× | 1,84 | 0,024 | 0,019 | 0,240 | 0,170 | 0,058 | 0,048 | 0,245 | 69 % | 226× |
-| kosarak | 0,001 | 2,90 M | 311 | 3,38 | 92× | 2,20 | 0,025 | 0,018 | 0,409 | 0,172 | 0,092 | 0,098 | 0,350 | 65 % | 264× |
-| kosarak | 0,0009 | 3,02 M | 325 | 3,35 | 97× | 2,20 | 0,026 | 0,020 | 0,383 | 0,172 | 0,097 | 0,104 | 0,356 | 66 % | 282× |
-| kosarak | 0,00085 | 3,08 M | 335 | 3,43 | 98× | 2,25 | 0,026 | 0,020 | 0,403 | 0,171 | 0,098 | 0,108 | 0,351 | 66 % | 283× |
+| chess | 0,5 | 15,7 k | 1,16 | 1,29 | 0,9× | 1,06 | 0,017 | 0,015 | 0,032 | 0,027 | 0,0051 | 0,0051 | 0,132 | 82 % | 4,9× |
+| chess | 0,45 | 18,6 k | 1,58 | 1,29 | 1,2× | 1,06 | 0,017 | 0,015 | 0,032 | 0,027 | 0,0050 | 0,0051 | 0,129 | 82 % | 6,8× |
+| chess | 0,4 | 20,0 k | 1,60 | 1,28 | 1,2× | 1,05 | 0,016 | 0,015 | 0,032 | 0,027 | 0,0047 | 0,0049 | 0,129 | 82 % | 6,9× |
+| chess | 0,35 | 26,0 k | 1,69 | 1,29 | 1,3× | 1,06 | 0,017 | 0,015 | 0,033 | 0,027 | 0,0051 | 0,0051 | 0,129 | 82 % | 7,3× |
+| mushroom | 0,05 | 22,3 k | 2,43 | 1,15 | 2,1× | 0,917 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0082 | 0,0051 | 0,129 | 80 % | 11× |
+| mushroom | 0,03 | 25,3 k | 2,42 | 1,15 | 2,1× | 0,916 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0085 | 0,0051 | 0,129 | 80 % | 11× |
+| mushroom | 0,02 | 26,1 k | 2,38 | 1,13 | 2,1× | 0,903 | 0,015 | 0,015 | 0,029 | 0,030 | 0,0083 | 0,0051 | 0,129 | 80 % | 10× |
+| mushroom | 0,01 | 26,6 k | 2,39 | 1,14 | 2,1× | 0,911 | 0,015 | 0,015 | 0,029 | 0,029 | 0,0086 | 0,0044 | 0,129 | 80 % | 10× |
+| accidents | 0,3 | 528,0 k | 96,0 | 1,76 | 55× | 1,38 | 0,060 | 0,018 | 0,058 | 0,069 | 0,014 | 0,012 | 0,148 | 79 % | 254× |
+| accidents | 0,2 | 1,59 M | 227 | 2,27 | 100× | 1,73 | 0,077 | 0,018 | 0,127 | 0,071 | 0,032 | 0,027 | 0,189 | 76 % | 420× |
+| accidents | 0,15 | 2,27 M | 347 | 2,46 | 141× | 1,79 | 0,088 | 0,017 | 0,188 | 0,070 | 0,044 | 0,037 | 0,227 | 73 % | 516× |
+| accidents | 0,1 | 2,87 M | 399 | 2,90 | 138× | 2,09 | 0,094 | 0,018 | 0,254 | 0,072 | 0,054 | 0,045 | 0,270 | 72 % | 494× |
+| T10I4D100K | 0,0002 | 714,6 k | 53,8 | 1,14 | 47× | 0,719 | 0,015 | 0,016 | 0,078 | 0,043 | 0,016 | 0,015 | 0,239 | 63 % | 127× |
+| T10I4D100K | 0,0001 | 714,7 k | 54,5 | 1,15 | 47× | 0,716 | 0,015 | 0,017 | 0,077 | 0,043 | 0,016 | 0,015 | 0,247 | 62 % | 126× |
+| T10I4D100K | 0,00005 | 714,7 k | 53,6 | 1,14 | 47× | 0,714 | 0,015 | 0,016 | 0,080 | 0,043 | 0,017 | 0,015 | 0,240 | 62 % | 125× |
+| T10I4D100K | 0,00003 | 714,7 k | 55,0 | 1,09 | 50× | 0,672 | 0,014 | 0,016 | 0,073 | 0,041 | 0,015 | 0,013 | 0,242 | 62 % | 132× |
+| retail | 0,0002 | 625,6 k | 47,6 | 1,28 | 37× | 0,857 | 0,015 | 0,016 | 0,079 | 0,043 | 0,015 | 0,014 | 0,247 | 67 % | 112× |
+| retail | 0,0001 | 653,2 k | 50,1 | 1,29 | 39× | 0,859 | 0,015 | 0,017 | 0,083 | 0,046 | 0,016 | 0,014 | 0,240 | 67 % | 116× |
+| retail | 0,00005 | 666,2 k | 49,3 | 1,21 | 41× | 0,794 | 0,014 | 0,016 | 0,079 | 0,044 | 0,014 | 0,013 | 0,232 | 66 % | 120× |
+| retail | 0,00003 | 672,7 k | 52,5 | 1,22 | 43× | 0,801 | 0,015 | 0,017 | 0,079 | 0,044 | 0,014 | 0,013 | 0,234 | 66 % | 125× |
+| kosarak | 0,002 | 1,99 M | 186 | 2,77 | 67× | 1,92 | 0,026 | 0,019 | 0,238 | 0,175 | 0,060 | 0,049 | 0,251 | 69 % | 219× |
+| kosarak | 0,001 | 2,90 M | 311 | 3,39 | 92× | 2,22 | 0,025 | 0,019 | 0,424 | 0,172 | 0,093 | 0,098 | 0,349 | 66 % | 266× |
+| kosarak | 0,0009 | 3,02 M | 325 | 3,44 | 95× | 2,22 | 0,026 | 0,019 | 0,442 | 0,172 | 0,097 | 0,104 | 0,355 | 65 % | 266× |
+| kosarak | 0,00085 | 3,08 M | 335 | 3,43 | 98× | 2,25 | 0,026 | 0,020 | 0,402 | 0,171 | 0,098 | 0,108 | 0,353 | 66 % | 285× |
 
 ## Apêndice C — Mineração (todas as configurações)
 
@@ -851,27 +851,27 @@ ms; "Passadas" = passadas de mineração (1 = passada única; 2 = retentativa co
 
 | Dataset | minsup | Itemsets | Seq. | Estática | Est. vs. seq. | Dinâmica | Din. vs. seq. | Din. vs. est. | Passadas est. | Passadas din. | Mais lento / média est. | Mais lento / média din. | Na fila |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,5 | 1,27 M | 242 | 473 | 0,5× | 16,5 | 15× | 29× | 1 | 1 | 5,4 | 1,02 | 19.936 |
-| chess | 0,45 | 2,83 M | 483 | 907 | 0,5× | 34,4 | 14× | 26× | 1 | 1 | 5,2 | 1,02 | 39.823 |
-| chess | 0,4 | 6,44 M | 1.159 | 1.802 | 0,6× | 93,1 | 12× | 19× | 2 | 2 | 4,1 | 1,01 | 105.089 |
-| chess | 0,35 | 15,11 M | 2.497 | 3.467 | 0,7× | 171 | 15× | 20× | 2 | 2 | 4,4 | 1,01 | 181.896 |
-| mushroom | 0,05 | 3,76 M | 259 | 150 | 1,7× | 8,79 | 30× | 17× | 2 | 2 | 10,6 | 1,10 | 13.381 |
-| mushroom | 0,03 | 9,99 M | 814 | 197 | 4,1× | 13,1 | 62× | 15× | 2 | 2 | 8,1 | 1,05 | 17.654 |
-| mushroom | 0,02 | 22,56 M | 1.720 | 782 | 2,2× | 41,6 | 41× | 19× | 2 | 2 | 10,8 | 1,05 | 61.893 |
-| mushroom | 0,01 | 90,75 M | 6.489 | 4.755 | 1,4× | 159 | 41× | 30× | 2 (lotes) | 2 (lotes) | 7,9 | 1,12 | 134.733 |
-| accidents | 0,3 | 149,5 k | 149 | 99,5 | 1,5× | 16,0 | 9,3× | 6,2× | 1 | 1 | 3,4 | 1,54 | 9.218 |
-| accidents | 0,2 | 889,9 k | 703 | 549 | 1,3× | 53,0 | 13× | 10× | 1 | 1 | 5,7 | 1,71 | 30.830 |
-| accidents | 0,15 | 2,68 M | 1.645 | 1.103 | 1,5× | 87,1 | 19× | 13× | 1 | 1 | 5,3 | 1,11 | 68.231 |
-| accidents | 0,1 | 10,69 M | 4.990 | 5.623 | 0,9× | 336 | 15× | 17× | 2 | 2 | 8,5 | 1,06 | 193.420 |
-| T10I4D100K | 0,0002 | 129,9 k | 191 | 6,10 | 31× | 5,18 | 37× | 1,2× | 1 | 1 | 4,9 | 1,33 | 1.988 |
-| T10I4D100K | 0,0001 | 411,4 k | 332 | 16,2 | 20× | 12,3 | 27× | 1,3× | 1 | 1 | 6,4 | 1,41 | 5.581 |
-| T10I4D100K | 0,00005 | 1,92 M | 778 | 54,9 | 14× | 33,3 | 23× | 1,6× | 1 | 1 | 6,3 | 1,17 | 9.587 |
-| T10I4D100K | 0,00003 | 6,17 M | 1.664 | 193 | 8,6× | 111 | 15× | 1,7× | 2 | 2 | 7,3 | 1,05 | 14.768 |
-| retail | 0,0002 | 67,2 k | 100 | 4,01 | 25× | 4,82 | 21× | 0,8× | 1 | 1 | 23,2 | 1,18 | 2.945 |
-| retail | 0,0001 | 240,9 k | 190 | 31,6 | 6,0× | 8,99 | 21× | 3,5× | 1 | 1 | 210,1 | 1,13 | 3.537 |
-| retail | 0,00005 | 1,51 M | 517 | 413 | 1,3× | 22,2 | 23× | 19× | 1 | 1 | 1.017,2 | 1,01 | 11.744 |
-| retail | 0,00003 | 20,65 M | 3.173 | 3.054 | 1,0× | 110 | 29× | 28× | 2 | 2 | 1.656,1 | 1,02 | 56.219 |
-| kosarak | 0,002 | 39,5 k | 372 | 38,5 | 9,7× | 14,2 | 26× | 2,7× | 1 | 1 | 16,7 | 1,50 | 3.048 |
-| kosarak | 0,001 | 759,4 k | 1.160 | 532 | 2,2× | 27,9 | 42× | 19× | 1 | 1 | 135,7 | 1,06 | 37.126 |
-| kosarak | 0,0009 | 1,79 M | 1.934 | 954 | 2,0× | 49,6 | 39× | 19× | 1 | 1 | 138,4 | 1,05 | 89.741 |
-| kosarak | 0,00085 | 6,46 M | 5.744 | 5.418 | 1,1× | 227 | 25× | 24× | 2 | 2 | 221,8 | 1,08 | 421.242 |
+| chess | 0,5 | 1,27 M | 242 | 478 | 0,5× | 16,5 | 15× | 29× | 1 | 1 | 5,4 | 1,02 | 19.863 |
+| chess | 0,45 | 2,83 M | 483 | 917 | 0,5× | 34,3 | 14× | 27× | 1 | 1 | 5,1 | 1,02 | 37.229 |
+| chess | 0,4 | 6,44 M | 1.159 | 1.810 | 0,6× | 93,2 | 12× | 19× | 2 | 2 | 4,0 | 1,01 | 102.755 |
+| chess | 0,35 | 15,11 M | 2.497 | 3.504 | 0,7× | 171 | 15× | 20× | 2 | 2 | 4,4 | 1,01 | 183.861 |
+| mushroom | 0,05 | 3,76 M | 259 | 151 | 1,7× | 9,06 | 29× | 17× | 2 | 2 | 10,6 | 1,11 | 13.449 |
+| mushroom | 0,03 | 9,99 M | 814 | 199 | 4,1× | 13,1 | 62× | 15× | 2 | 2 | 8,1 | 1,06 | 18.114 |
+| mushroom | 0,02 | 22,56 M | 1.720 | 789 | 2,2× | 41,1 | 42× | 19× | 2 | 2 | 10,8 | 1,04 | 60.154 |
+| mushroom | 0,01 | 90,75 M | 6.489 | 4.806 | 1,4× | 159 | 41× | 30× | 2 (lotes) | 2 (lotes) | 7,9 | 1,09 | 135.047 |
+| accidents | 0,3 | 149,5 k | 149 | 101 | 1,5× | 14,1 | 11× | 7,2× | 1 | 1 | 3,4 | 1,54 | 9.181 |
+| accidents | 0,2 | 889,9 k | 703 | 556 | 1,3× | 47,1 | 15× | 12× | 1 | 1 | 5,7 | 1,68 | 30.261 |
+| accidents | 0,15 | 2,68 M | 1.645 | 1.116 | 1,5× | 81,8 | 20× | 14× | 1 | 1 | 5,3 | 1,15 | 68.701 |
+| accidents | 0,1 | 10,69 M | 4.990 | 5.684 | 0,9× | 323 | 15× | 18× | 2 | 2 | 8,5 | 1,06 | 194.152 |
+| T10I4D100K | 0,0002 | 129,9 k | 191 | 6,14 | 31× | 5,38 | 36× | 1,1× | 1 | 1 | 4,9 | 1,33 | 1.997 |
+| T10I4D100K | 0,0001 | 411,4 k | 332 | 16,6 | 20× | 12,4 | 27× | 1,3× | 1 | 1 | 6,5 | 1,40 | 5.789 |
+| T10I4D100K | 0,00005 | 1,92 M | 778 | 55,6 | 14× | 32,0 | 24× | 1,7× | 1 | 1 | 6,3 | 1,11 | 9.533 |
+| T10I4D100K | 0,00003 | 6,17 M | 1.664 | 195 | 8,5× | 112 | 15× | 1,7× | 2 | 2 | 7,3 | 1,06 | 14.037 |
+| retail | 0,0002 | 67,2 k | 100 | 3,98 | 25× | 4,82 | 21× | 0,8× | 1 | 1 | 22,9 | 1,19 | 2.958 |
+| retail | 0,0001 | 240,9 k | 190 | 32,0 | 5,9× | 9,11 | 21× | 3,5× | 1 | 1 | 211,7 | 1,11 | 3.550 |
+| retail | 0,00005 | 1,51 M | 517 | 417 | 1,2× | 22,8 | 23× | 18× | 1 | 1 | 1.018,4 | 1,02 | 11.828 |
+| retail | 0,00003 | 20,65 M | 3.173 | 3.069 | 1,0× | 112 | 28× | 27× | 2 | 2 | 1.650,6 | 1,02 | 55.037 |
+| kosarak | 0,002 | 39,5 k | 372 | 41,3 | 9,0× | 14,5 | 26× | 2,8× | 1 | 1 | 16,9 | 1,64 | 3.048 |
+| kosarak | 0,001 | 759,4 k | 1.160 | 535 | 2,2× | 28,3 | 41× | 19× | 1 | 1 | 135,7 | 1,07 | 36.448 |
+| kosarak | 0,0009 | 1,79 M | 1.934 | 961 | 2,0× | 49,5 | 39× | 19× | 1 | 1 | 138,0 | 1,05 | 91.113 |
+| kosarak | 0,00085 | 6,46 M | 5.744 | 5.471 | 1,0× | 227 | 25× | 24× | 2 | 2 | 221,1 | 1,07 | 434.809 |

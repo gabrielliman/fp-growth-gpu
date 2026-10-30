@@ -260,6 +260,13 @@ struct MineOptions {
     int64_t prebuild_min = 60000;
     double prebuild_rel = 1.0;
     int max_blocks = 0;               // limita os blocos (arenas) da mineração; 0 = máximo residente
+    // Dinâmica (TODO 2.13): estouros tratados em lote (árvores de todos os conjuntos
+    // estourados de um lançamento construídas juntas a partir da árvore global e
+    // mineradas num lançamento só); false = um job por estouro, em série.
+    bool ovf_batch = true;
+    // Só para testes: toda construção condicional com sufixo deste tamanho estoura
+    // (força estouros de conjuntos com vários itens, em vários níveis); 0 = nunca.
+    int force_ovf_depth = 0;
     std::string block_stats_path;     // CSV com instrumentação por bloco
     std::string task_log_path;        // CSV com cada árvore condicional construída (--task-log)
     // Se não vazio (rank -> id original), a saída é ordenada na GPU pela chave

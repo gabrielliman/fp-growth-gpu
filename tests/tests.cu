@@ -73,6 +73,7 @@ OutputSummary summary_of_lines(const std::vector<std::string>& lines);
 // TODO 2.13: raízes pré-construídas nas árvores projetadas dos estouros, somadas
 // sobre as bases (variante de arena de 32 KB com todas as raízes pré-construídas).
 int64_t g_prebuilt_jobs = 0;
+int64_t g_batch_sets = 0;  // conjuntos estourados tratados em lote, somados sobre as bases
 
 void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool with_mining) {
     SeqResult s = run_seq(db, minsup);
@@ -170,6 +171,42 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                 ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
                 expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": grain auto" + names[variant]);
             }
+            // TODO 2.13: estouros em lote (árvores dos conjuntos estourados
+            // construídas juntas, a partir da árvore global ou da árvore
+            // pré-construída da raiz, e mineradas num lançamento só) e em série,
+            // com arena de 32 KB (estouros em vários níveis), sem pré-construção
+            // (fonte = árvore global) e com todas as raízes pré-construídas
+            // (fonte = árvore da raiz), em vários modos de saída.
+            for (int lote = 0; lote < 2; ++lote)
+                for (int variant = 0; variant < 9; ++variant) {
+                    static const char* names[] = {"sem pre-construcao", "todas pre-construidas", "duas passadas",
+                                                  "resumo", "2 blocos", "capacidade 16",
+                                                  "estouro forcado no sufixo 2", "estouro forcado no sufixo 3",
+                                                  "estouro forcado no sufixo 2, sem pre-construcao"};
+                    gpu::MineOptions mo;
+                    mo.mode = gpu::MineMode::Dynamic;
+                    mo.ovf_batch = lote;
+                    mo.arena_bytes = size_t(32) << 10;
+                    mo.prebuild_min = variant == 0 ? 0 : 1;
+                    mo.prebuild_rel = 0;
+                    if (variant == 2) mo.two_pass = true;
+                    if (variant == 3) {
+                        mo.no_output = true;
+                        mo.rank_to_id = pre.rank_to_id;
+                    }
+                    if (variant == 4) mo.max_blocks = 2;
+                    if (variant == 5) mo.out_cap_sets = 16;
+                    if (variant == 6 || variant == 8) mo.force_ovf_depth = 2;
+                    if (variant == 7) mo.force_ovf_depth = 3;
+                    if (variant == 8) mo.prebuild_min = 0;
+                    gpu::MineStats ms;
+                    ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                    const std::string tag =
+                        label + ": estouros " + (lote ? "em lote" : "em serie") + " (" + names[variant] + ")";
+                    if (variant == 3) expect(ms.summary == summary_of_lines(s.sets), tag);
+                    else expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
+                    if (lote) g_batch_sets += ms.n_prebuilt_jobs;
+                }
             // TODO 2.13: passada única com capacidade inicial de 16 itemsets: as
             // tentativas que estouram são abortadas e repetidas com 8x a
             // capacidade (estática e dinâmica, também com arena de 32 KB).
@@ -516,6 +553,12 @@ int main(int argc, char** argv) {
             check_summary("caminho unico L=" + std::to_string(L) + " resumo", db, 2);
             check_gpu("caminho unico L=" + std::to_string(L), db, 2, true);
         }
+        // TODO 2.13: bases densas, com estouros em vários níveis na arena de
+        // 32 KB (conjuntos estourados de vários itens, das duas fontes do lote).
+        for (int it = 0; it < 3; ++it) {
+            Csr db = random_db(rng, 1500 + 500 * it, 28, 24, 1.0);
+            check_gpu("densa " + std::to_string(it), db, minsup_count(0.12, db.n_transactions()), true);
+        }
         // Sensibilidade: um suporte a mais, um item trocado ou um itemset a menos
         // mudam o resumo; a ordem das linhas e dos itens não muda.
         const std::vector<std::string> base = {"1 2 (5)", "1 (7)", "2 3 4 (3)"};
@@ -695,6 +738,7 @@ int main(int argc, char** argv) {
         check_any_order("sem itens frequentes", none, 2);
         check_summary("sem itens frequentes resumo", none, 2);
         expect(g_prebuilt_jobs > 0, "pre-construcao nas arvores dos estouros exercitada");
+        expect(g_batch_sets > 0, "estouros em lote exercitados");
     }
 
     std::printf("%d verificacoes, %d falhas\n", g_checks, g_failures);
