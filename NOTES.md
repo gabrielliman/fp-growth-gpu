@@ -1653,3 +1653,129 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   kosarak 0,005 continua mais lento que sem pré-construção (7,3 contra ~6,4
   ms) e o T10I4D10M 0,001 também (142 contra ~123): o TODO 2.3 (a, b) segue
   aberto, agora com o custo fixo menor.
+
+## 2026-11-07 — TODO 2.3 (a, b): escolha das raízes pelo tempo e pela base filtrada amostrada
+
+- **Coleta** (`--task-log` agora grava também `<arquivo>.raizes.csv`: nós, base,
+  necessidade estimada, suporte e escolha de cada raiz da árvore global; 29
+  configurações dos três conjuntos, construções de primeiro nível sem
+  pré-construção, mineração sem saída com e sem pré-construção, mediana de 5;
+  `results/tmp/coleta/`, não versionado). Os dois casos ruins vêm de critérios
+  diferentes: no kosarak 0,005 as 115 raízes são escolhidas só pela parte por
+  bloco (soma / blocos = 42 mil), no T10I4D10M 0,001 as 429 só pelo critério de
+  arena (nenhuma pela parte por bloco); accidents e webdocs passam pelos dois.
+  kosarak 0,005 sem pré-construção: kernel inteiro de 2,6 ms, a maior raiz leva
+  2,5 ms num bloco (é o caminho crítico), mas a pré-construção das 115 custa
+  2,8 ms e só tira 1,2 ms do kernel e 0,9 ms da reserva das arenas. A maior raiz
+  do accidents 0,6 leva quase o mesmo (2,4 ms), mas são 3 raízes (ΣP = 0,38 M,
+  1,4 ms de pré-construção) contra 115 (ΣP = 9,8 M): o que decide é o custo do
+  conjunto, não o tempo de cada raiz.
+- **Modelo do tempo de cada raiz pelo cabeçalho (descartado).** Regressão de
+  log t contra log base, log nós e log rank nas raízes com t > 50 µs: erro rms
+  1,06 em log (~3×); dentro de cada configuração o espalhamento é ~0,3, mas a
+  escala muda com a base: 12 ns por item da base (chess 0,6) a 107 ns
+  (T10I4D10M), porque o tempo depende da parte filtrada e da ordenação, não só
+  da base. Também descartada a estimativa da fração filtrada por independência
+  (s_x · s_y / N ≥ minsup): acerta no accidents, erra onde os itens são
+  correlacionados (webdocs: prevê 0,06, as raízes estouram com ~1; T10I4D10M
+  0,001: prevê 0, real 0,28).
+- **Regra nova** (`pick_prebuild`, candidatas com base ≥ 60 mil como antes):
+  1. *Tempo* (`time_pick`): das candidatas em ordem de base, o prefixo que
+     minimiza pré-construção (1,3 ms + 0,2 ns por item da base) + caminho
+     crítico (a maior base que fica num bloco × 20 ns, ou a parte por bloco do
+     que fica no kernel) + reserva das arenas (1 ms por GB, só sem raízes
+     forçadas). As constantes vêm da coleta; 20 ns é o lado baixo das raízes
+     grandes. Simulado offline: as escolhas do kosarak e do accidents não
+     mudam de 13 a 40 ns nem com a reserva de 0 a 1 ms/GB.
+  2. *Arena*: das candidatas que estourariam pela estimativa antiga
+     (`build_need`, que supõe P2 = P) e que o tempo não escolheu, a base
+     filtrada P2 é estimada por **amostragem** (~16 mil itens da base por
+     raiz, sistemática no cabeçalho; histograma ponderado e estimadores de
+     razão; `sample_p2`, dois kernels; erro mediano 3–6 % contra a P2 real). São
+     escolhidas as de caminho filtrado médio longo (P2 / nós ≥ `prebuild_lmin`
+     = 4) e as que estourariam mesmo com a árvore quase vazia
+     (`short_need`: P + 2 P2 + (12 + lv) m + 4 y inteiros, o mesmo limite da
+     falha antecipada). As outras voltam ao modelo de tempo.
+- **Por que o comprimento do caminho filtrado.** Primeira versão (B, sem ele;
+  só a necessidade com P2 amostrada e 9 P2): kosarak 0,005 7,5 → 6,4 ms,
+  T10I4D10M 0,001 141 → 130, webdocs 0,2 44 → 29, mas T40I10D1M 0,0025
+  1.203 → 1.258 ms (484 raízes em vez de 601) e T10I4D10M 0,0002 306 → 319. As
+  117 raízes do T40I10D1M 0,0025 que B deixou de fora cabem na arena, mas têm
+  árvore condicional densa (N/P2 ~0,71) e subárvores de até 1,09 s de
+  construções: a regra antiga acertava ali pelo motivo errado. As candidatas
+  que cabem e não ganham têm árvores quase vazias (N/P2 ~0,004 no T10I4D10M
+  0,001 e T40I10D1M 0,01). Tentei P2 / P ≥ fmin: nenhum limiar serve (o
+  T10I4D10M 0,001 pede fmin ≥ 0,4, o T40I10D1M 0,005 ≤ 0,2). O comprimento médio
+  do caminho filtrado separa: L2 = P2 / nós de 1,5–3,4 (p10–p90) no T10I4D10M
+  0,001 e mediana 2,4 no T40I10D1M 0,01, contra 3,6–5,8 no T10I4D10M 0,0002,
+  4,4–10,8 no T40I10D1M 0,005, 6,3–8,4 no T10I4D10M 0,0001 e 11,5–17,2 no
+  T40I10D1M 0,0025 (caminhos curtos se repetem e a árvore condicional fica
+  pequena). Varredura de lmin 3/4/5: 4 é o meio da faixa plana.
+- **Dois ajustes medidos no caminho.** (1) O termo da reserva das arenas
+  acrescentava 3 raízes pequenas no accidents 0,1 (235 → 252 ms): com raízes
+  forçadas a arena é dimensionada pelas construções dentro das árvores prontas,
+  e a economia não existe; o termo só conta sem raízes forçadas. (2) A
+  amostragem custa ~0,3 ms fixos (accidents 0,3: 13,9 → 14,3 ms com as mesmas
+  14 raízes); o modelo de tempo roda antes com todas as candidatas, e só as
+  candidatas pela arena que ele não escolheu são amostradas (no accidents,
+  nenhuma).
+- **Primeira rodada oficial e amostra em itens.** A primeira rodada (amostra de
+  ~1024 caminhos por raiz; `results/tmp/g23_v1024/`, não versionada) confirmou
+  os ganhos (webdocs 0,2 1,50×, kosarak 0,005 1,15×, T10I4D10M 0,001 1,12× na
+  mineração), mas acusou duas perdas acima de 2× o IQR: T40I10D1M 0,005 0,99×
+  (+4,8 ms) e T10I4D10M 0,0002 0,99× (+4,1 ms). Medido com um marcador
+  temporário: a amostragem custava 1,6 ms no T40I10D1M (601 raízes × 1024
+  caminhos de ~35 itens) e 0,8 ms no T10I4D10M. E 1024 caminhos de ~5 itens
+  (T10I4D10M) são poucos para os itens perto do limiar: a raiz 90 do 0,0002
+  teve P2 estimada em 175 mil contra 512 mil reais (L2 1,7 contra 5,0), e
+  ficava de fora. Erro mediano por tamanho da amostra (contra a P2 real, 8
+  configurações): 4 mil itens 1–13 %, 16 mil 0,3–6 %, 64 mil 0,1–4 % (mas ~3 ms
+  no T40I10D1M). Ficou 16 mil itens por raiz (`kAmostraItens`): a raiz 90 sai
+  exata, a amostragem do T40I10D1M custa ~0,8 ms, e o T40I10D1M 0,005 volta a
+  empatar com a regra antiga (635,5 contra 638,9 ms, dentro do ruído).
+- **Resíduo conhecido: T10I4D10M 0,0002 0,98×** contra a regra antiga
+  (306 → 313 ms; sem pré-construção, 314–316). Ficam de fora 3 raízes com L2
+  real 2,9–3,7 (a estimativa acerta) e subárvores de ~35 ms num bloco, que
+  viram o caminho crítico quando as outras 426 são pré-construídas. O modelo de
+  tempo não as separa: há outras 334 raízes que cabem na arena com bases do
+  mesmo tamanho (~530 mil itens) e árvores quase vazias, e pré-construir as
+  337 (ΣP ~99 M, ~20 ms) não compensa. O que as distingue é o tamanho da
+  árvore condicional (N/P2 ~0,18 contra ~0,004), que não se estima antes da
+  construção. lmin 3 pegaria 2 das 3, mas nas varreduras o ganho ficou no
+  ruído e custou raízes no T10I4D10M 0,001 (136 em vez de 12).
+- **Testes.** Suíte: (a) com passo 1 a amostragem é exata: P2 amostrada ==
+  P2 calculada no host pela árvore baixada, em todas as raízes candidatas
+  (arena de 32 KB, `prebuild_rel` ínfimo para o modelo de tempo não escolher
+  nenhuma); (b) a saída não depende da escolha: lmin 0, lmin enorme, passo 7,
+  2 blocos, duas passadas, resumo; com lmin 0 toda raiz amostrada é
+  escolhida. 5308 verificações, 0 falhas. Teste do teste: `>` no lugar de
+  `>=` no filtro da amostragem (4 falhas), histograma sem peso (5), critério
+  do caminho longo invertido (8).
+- **Hipótese da medição** (GPU dinâmica nos três conjuntos, Borgelt de
+  controle, contra a rodada atual; a estática não muda): pelas varreduras
+  intercaladas (`results/tmp/varre_v3.csv`), mineração da dinâmica kosarak
+  0,005 ~1,11× (7,1 → ~6,4 ms), T10I4D10M 0,001 ~1,11× (141 → ~127), webdocs
+  0,2 ~1,5× (44 → ~29), T40I10D1M 0,01 ~1,02×; T10I4D10M 0,0001–0,0002,
+  T40I10D1M 0,0025–0,005, webdocs 0,08–0,1, accidents e kosarak 0,01 iguais
+  (±3 %); chess, mushroom, retail, T10I4D100K e o resto do kosarak iguais
+  (nenhuma candidata ≥ 60 mil, ou nenhuma escolhida antes e depois). Critério
+  de aceite: nenhuma configuração mais lenta que sem pré-construção (nas
+  varreduras: kosarak 0,005 6,43 contra 6,25 ms e T10I4D10M 0,001 127 contra
+  125, abaixo de 2× o IQR) e accidents, webdocs e T40I10D1M sem perda.
+- **Resultado** (GPU dinâmica nos três conjuntos, Borgelt de controle 0,99× no
+  common e no low; 585 execuções, todas válidas; `results/comparacao_23/`,
+  anteriores em `results/pre_23/`). **Confirmado:** mineração webdocs 0,2
+  43,8 → 29,1 ms (1,50×; previsto ~1,5×; núcleo 1,21×), kosarak 0,005
+  7,28 → 6,37 ms (1,14×; previsto ~1,11×; 0 raízes em vez de 115), T10I4D10M
+  0,001 142,1 → 129,0 ms (1,10×; previsto ~1,11×; 16 raízes em vez de 429),
+  T40I10D1M 0,01 271,4 → 263,0 ms (1,03×; previsto ~1,02×); common e low
+  1,00–1,01× na mineração, nenhuma perda. Abaixo da hipótese: T10I4D10M 0,0002
+  0,98× (307,4 → 313,5 ms; o resíduo descrito acima; sem pré-construção
+  314–316) e T40I10D1M 0,005 0,99× (633,8 → 638,1 ms; na verificação
+  intercalada com o binário antigo, 635,5 contra 638,9, dentro do ruído; o
+  Borgelt mostra ~1 % de deriva entre as rodadas). kosarak_x2 0,002 0,94× na
+  mineração (0,9 ms) sem raiz escolhida antes ou depois: deriva. Critério de
+  aceite: nenhuma configuração mais lenta que sem pré-construção (kosarak
+  0,005 6,4 contra 6,3–6,4; T10I4D10M 0,001 127–129 contra 124–125, dentro de
+  2× o IQR nas varreduras intercaladas) e accidents, webdocs e T40I10D1M sem
+  perda além do ruído. O TODO 2.3 (a, b) está resolvido; resta o (c).

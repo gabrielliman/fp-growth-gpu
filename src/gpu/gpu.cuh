@@ -249,16 +249,31 @@ struct MineOptions {
     // construções gigantes já rodam em paralelo, cada uma num bloco.
     int64_t split_min = 0;
     // Dinâmica (etapa 4.2): itens raiz com base (soma das profundidades dos seus
-    // nós na árvore global) >= prebuild_min e, além disso, maior que
-    // prebuild_rel x (soma das bases das raízes / blocos) ou com construção
-    // estimada maior que a maior arena possível têm a árvore condicional de
+    // nós na árvore global) >= prebuild_min podem ter a árvore condicional de
     // primeiro nível construída antes do kernel, todas juntas, pela grade
-    // inteira, e entram na fila como tarefas prontas (uma por filho).
-    // prebuild_min = 0 desliga; prebuild_rel = 0 pega todas >= prebuild_min.
+    // inteira, e entram na fila como tarefas prontas (uma por filho). Entre
+    // elas (TODO 2.3), são escolhidas as que estourariam a maior arena possível,
+    // pela base filtrada estimada por amostragem, e o prefixo (em ordem de base)
+    // das outras que minimiza o tempo estimado: custo da pré-construção + caminho
+    // crítico (a maior construção que fica num bloco só) + reserva das arenas.
+    // prebuild_min = 0 desliga; prebuild_rel = 0 pega todas >= prebuild_min
+    // (testes); prebuild_rel > 0 multiplica o custo por item da construção num
+    // bloco no modelo (1 = padrão).
     // Padrões medidos na etapa 4.2 (NOTES): abaixo de ~60 mil a pré-construção
     // (~1 ms fixo) custa mais do que tira do caminho crítico (chess).
     int64_t prebuild_min = 60000;
     double prebuild_rel = 1.0;
+    // Passo da amostragem dos nós de cada raiz na estimativa da base filtrada
+    // (TODO 2.3); 0 = automático (~16 mil itens da base por raiz). 1 = todos os nós:
+    // a estimativa é exata (testes).
+    int prebuild_amostra = 0;
+    // Candidata pela arena que cabe pela base filtrada amostrada continua
+    // pré-construída se o caminho filtrado médio (P2 / nós da raiz) tem pelo
+    // menos prebuild_lmin itens: caminhos longos dão árvore condicional e
+    // subárvore grandes (T40I10D1M 0,0025: ~14 itens, N/P2 ~0,7, subárvores de
+    // até 1 s), caminhos curtos se repetem e a árvore fica quase vazia
+    // (T10I4D10M 0,001: ~2,3 itens, N/P2 ~0,004; NOTES, 2026-11-07).
+    double prebuild_lmin = 4.0;
     int max_blocks = 0;               // limita os blocos (arenas) da mineração; 0 = máximo residente
     // Dinâmica (TODO 2.13): estouros tratados em lote (árvores de todos os conjuntos
     // estourados de um lançamento construídas juntas a partir da árvore global e
@@ -295,6 +310,9 @@ struct MineStats {
     int64_t n_ovf_batches = 0;        // lançamentos de estouros em lote
     int64_t n_ovf_serial = 0;         // conjuntos estourados que não couberam em lote (em série)
     double prebuild_ms = 0;           // tempo da pré-construção (dentro de mineracao_preparacao)
+    // TODO 2.3: base filtrada estimada por amostragem de cada item raiz da
+    // árvore global (-1 = não estimada: a raiz não era candidata pela arena).
+    std::vector<int64_t> p2_amostra;
     int64_t n_tasks = 0;
     int64_t n_enqueued = 0;
     int n_blocks = 0;

@@ -1147,6 +1147,52 @@ __global__ void gather_roots_kernel(const int32_t* hdr_nodes, const int64_t* fir
     }
 }
 
+// TODO 2.3: base filtrada (P2) das raízes candidatas estimada por amostragem
+// sistemática dos nós do cabeçalho: a amostra j da raiz k é o nó
+// first[k] + j * stride[k], j < ns[k] (so = offsets das amostras). Passada 1:
+// histograma ponderado dos itens dos caminhos amostrados (hist[k * Y + x]),
+// soma dos pesos (sw) e das profundidades (sd) da amostra. Passada 2: itens dos
+// caminhos amostrados com contagem estimada (sup_y * hist / sw) >= minsup (sf).
+// Com stride 1 (todos os nós), sup_y = sw e a estimativa P * sf / sd é exata.
+__device__ __forceinline__ int32_t sample_root(const int64_t* so, int32_t K, int64_t j) {
+    int32_t lo = 0, hi = K - 1;  // última raiz com so[k] <= j
+    while (lo < hi) {
+        const int32_t mid = (lo + hi + 1) / 2;
+        if (so[mid] <= j) lo = mid;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+__global__ void sample_hist_kernel(const int32_t* hdr_nodes, const int64_t* first, const int64_t* stride,
+                                   const int64_t* so, int32_t K, int64_t n, const int32_t* item,
+                                   const int32_t* count, const int32_t* parent, const int32_t* depth, int32_t Y,
+                                   int32_t* hist, unsigned long long* sw, unsigned long long* sd) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < n; j += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t k = sample_root(so, K, j);
+        const int32_t v = hdr_nodes[first[k] + (j - so[k]) * stride[k]], w = count[v];
+        atomicAdd(&sw[k], (unsigned long long)w);
+        atomicAdd(&sd[k], (unsigned long long)depth[v]);
+        for (int32_t u = parent[v]; u != -1; u = parent[u]) atomicAdd(&hist[int64_t(k) * Y + item[u]], w);
+    }
+}
+
+__global__ void sample_filt_kernel(const int32_t* hdr_nodes, const int64_t* first, const int64_t* stride,
+                                   const int64_t* so, int32_t K, int64_t n, const int32_t* item,
+                                   const int32_t* parent, int32_t Y, const int32_t* hist,
+                                   const unsigned long long* sw, const int64_t* supy, int32_t minsup,
+                                   unsigned long long* sf) {
+    for (int64_t j = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; j < n; j += int64_t(gridDim.x) * blockDim.x) {
+        const int32_t k = sample_root(so, K, j);
+        const int32_t v = hdr_nodes[first[k] + (j - so[k]) * stride[k]];
+        const unsigned long long lim = (unsigned long long)minsup * sw[k];
+        unsigned long long c = 0;
+        for (int32_t u = parent[v]; u != -1; u = parent[u])
+            c += (unsigned long long)hist[int64_t(k) * Y + item[u]] * (unsigned long long)supy[k] >= lim;
+        if (c) atomicAdd(&sf[k], c);
+    }
+}
+
 // Cada bloco percorre um trecho contíguo de nós (seg crescente: poucas raízes
 // por trecho) e, se o histograma dessas raízes couber, acumula em memória
 // compartilhada antes de somar no global: com um histograma pequeno (Y itens
@@ -1538,19 +1584,23 @@ public:
         // pela maior construção dentro das árvores pré-construídas.
         stack_bytes_ = stack_bytes;
         if (dynamic_ && opt.prebuild_min > 0 && opt.split_min == 0 && n_items > 0) {
-            const std::vector<int32_t> ys = pick_prebuild(n_items);
+            const std::vector<int32_t> ys = pick_prebuild(tree, n_items);
+            stats_.p2_amostra = p2_;
             if (!ys.empty()) {
                 GpuTimer tp;
                 std::vector<size_t> needs;
                 prebuild(tree, ys, needs);
                 stats_.prebuild_ms = tp.ms();
                 stats_.n_prebuilt = int64_t(ys.size());
+                root_pre_.assign(n_items, 0);
+                for (int32_t y : ys) root_pre_[y] = 1;
                 task_need = size_t(64) << 10;
                 for (int32_t y = 0; y < n_items; ++y)
                     if (!pre_has_[y]) task_need = std::max(task_need, root_need_[y]);
                 for (size_t nd : needs) task_need = std::max(task_need, nd);
             }
         }
+        if (!opt.task_log_path.empty()) write_root_stats(tree);
         // A pilha soma-se à área de trabalho (2x a maior construção condicional
         // de primeiro nível), sem passar do limite acima.
         if (!opt.arena_bytes) arena_bytes_ = std::min(arena_bytes_, (stack_bytes + 2 * task_need + 255) & ~size_t(255));
@@ -1580,25 +1630,187 @@ public:
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
     }
 
-    // Etapa 4.2: raízes a pré-construir, pelas bases e necessidades de
-    // estimate_needs. Gigante: base >= prebuild_min e maior que a parte média de
-    // um bloco (sozinha num bloco, seria o caminho crítico), ou cuja construção
-    // não cabe na arena (estouraria e seria refeita no host).
-    std::vector<int32_t> pick_prebuild(int32_t n_items) const {
-        int64_t total_base = 0;
-        for (int32_t y = 0; y < n_items; ++y) total_base += root_base_[y];
-        const double share = opt_.prebuild_rel * double(total_base) / n_slots_;
+    // Etapa 4.2 e TODO 2.3: raízes a pré-construir. Candidatas: base >=
+    // prebuild_min. (1) Tempo (time_pick): o prefixo em ordem de base que
+    // minimiza o tempo estimado (pré-construção + caminho crítico + reserva das
+    // arenas). (2) Arena: das que não caberiam na maior arena possível pela
+    // estimativa conservadora (build_need supõe P2 = P) e que o tempo não
+    // escolheu, a base filtrada P2 é estimada por amostragem; são escolhidas as
+    // de caminho filtrado médio longo (P2 / nós >= prebuild_lmin: árvore e
+    // subárvore grandes) e as que estourariam mesmo com a árvore quase vazia.
+    // As outras voltam ao modelo de tempo. A regra antiga (base >= soma das
+    // bases / blocos, ou build_need > arena) pré-construía 115 raízes no kosarak
+    // 0,005 (de ~2,5 ms cada, para um kernel de 2,6 ms) e 429 no T10I4D10M 0,001
+    // (nenhuma estourava; árvores condicionais com ~0,4 % de P2 em nós; NOTES,
+    // 2026-11-07).
+    std::vector<int32_t> pick_prebuild(const DeviceTree& tree, int32_t n_items) {
+        std::vector<char> pick(n_items, 0);
+        p2_.clear();
+        if (opt_.prebuild_rel <= 0) {
+            for (int32_t y = 0; y < n_items; ++y) pick[y] = root_base_[y] >= opt_.prebuild_min;
+        } else {
+            std::vector<int32_t> big, arena_cand, cand;
+            for (int32_t y = 0; y < n_items; ++y)
+                if (root_base_[y] >= opt_.prebuild_min) big.push_back(y);
+            // O modelo de tempo com todas as candidatas primeiro: as que ele já
+            // escolhe não precisam da amostragem (~0,3 ms fixos; accidents 0,3).
+            std::vector<char> by_time(n_items, 0);
+            time_pick(big, by_time);
+            for (int32_t y : big) {
+                if (root_need_[y] + stack_bytes_ <= arena_bytes_) cand.push_back(y);
+                else if (by_time[y]) pick[y] = 1;
+                else arena_cand.push_back(y);
+            }
+            if (!arena_cand.empty()) {
+                sample_p2(tree, arena_cand);
+                for (int32_t y : arena_cand) {
+                    const size_t m = size_t(root_off_[y + 1] - root_off_[y]);
+                    // Caminho filtrado médio longo: árvore condicional e subárvore
+                    // grandes (pré-construída mesmo se couber). Curto: a árvore fica
+                    // quase vazia, e só estoura se nem o limite com N = 0 couber.
+                    if (double(p2_[y]) >= opt_.prebuild_lmin * double(m) ||
+                        short_need(m, size_t(root_base_[y]), size_t(p2_[y]), y) + stack_bytes_ > arena_bytes_)
+                        pick[y] = 1;
+                    else
+                        cand.push_back(y);
+                }
+            }
+            time_pick(cand, pick);
+        }
+        // Teto da soma das bases (índices de 32 bits na construção conjunta).
         std::vector<int32_t> ys;
         int64_t sum = 0;
         for (int32_t y = n_items - 1; y >= 0; --y)
-            if (root_base_[y] >= opt_.prebuild_min &&
-                (double(root_base_[y]) >= share || root_need_[y] + stack_bytes_ > arena_bytes_) &&
-                sum + root_base_[y] < (int64_t(1) << 30)) {
+            if (pick[y] && sum + root_base_[y] < (int64_t(1) << 30)) {
                 ys.push_back(y);
                 sum += root_base_[y];
             }
         std::reverse(ys.begin(), ys.end());
         return ys;
+    }
+
+    // TODO 2.3: marca em pick o prefixo de cand (em ordem de base decrescente)
+    // de menor tempo estimado, com as raízes já marcadas em pick como forçadas:
+    // pré-construção (fixo + por item) + caminho crítico (a maior construção que
+    // fica num bloco, ou a parte média por bloco do que fica no kernel) + reserva
+    // das arenas.
+    void time_pick(std::vector<int32_t> cand, std::vector<char>& pick) const {
+        const int32_t n_items = int32_t(pick.size());
+        std::sort(cand.begin(), cand.end(), [&](int32_t a, int32_t b) {
+            return root_base_[a] != root_base_[b] ? root_base_[a] > root_base_[b] : a > b;
+        });
+        const size_t K = cand.size();
+        std::vector<char> in_cand(n_items, 0);
+        for (int32_t y : cand) in_cand[y] = 1;
+        // Fora de cand e não escolhidas: maior base e maior necessidade.
+        int64_t total = 0, forced = 0, out_base = 0;
+        size_t out_need = 0;
+        for (int32_t y = 0; y < n_items; ++y) {
+            total += root_base_[y];
+            if (pick[y]) {
+                forced += root_base_[y];
+            } else if (!in_cand[y]) {
+                out_base = std::max(out_base, root_base_[y]);
+                out_need = std::max(out_need, root_need_[y]);
+            }
+        }
+        std::vector<size_t> suf_need(K + 1, out_need);  // maior necessidade de cand[k..] e de fora
+        for (size_t k = K; k-- > 0;) suf_need[k] = std::max(suf_need[k + 1], root_need_[cand[k]]);
+        const double cblk = kPreBlkNs * opt_.prebuild_rel * 1e-6;  // ms por item da base, num bloco
+        size_t best_k = 0;
+        double best = 0, sum = double(forced);
+        for (size_t k = 0; k <= K; ++k) {
+            const int64_t rest = std::max<int64_t>(out_base, k < K ? root_base_[cand[k]] : 0);
+            const double crit = std::max(cblk * double(rest), cblk * (double(total) - sum) / n_slots_);
+            // A reserva das arenas só encolhe se nenhuma raiz é forçada (senão a
+            // arena é dimensionada pelas construções dentro das árvores prontas;
+            // accidents 0,1: 3 raízes a mais por esse termo, 235 -> 252 ms).
+            const double arena = forced > 0 ? 0
+                               : double(std::min(arena_bytes_, stack_bytes_ + 2 * suf_need[k])) * n_slots_ /
+                                     double(size_t(1) << 30) * kPreArenaMsPorGB;
+            const double pre = forced > 0 || k > 0 ? kPreFixMs + kPreGridNs * 1e-6 * sum : 0;
+            const double cost = pre + crit + arena;
+            if (k == 0 || cost < best) {
+                best = cost;
+                best_k = k;
+            }
+            if (k < K) sum += double(root_base_[cand[k]]);
+        }
+        for (size_t k = 0; k < best_k; ++k) pick[cand[k]] = 1;
+    }
+
+    // Constantes do modelo de custo (TODO 2.3), das construções de primeiro
+    // nível medidas com --task-log em 29 configurações (NOTES, 2026-11-07).
+    // Construção num bloco: 13–107 ns por item da base nas raízes grandes
+    // (usamos o lado baixo: subestimar o ganho evita pré-construir à toa; as
+    // escolhas não mudam de 13 a 40 ns); pré-construção pela grade: ~1,3 ms
+    // fixos + ~0,2 ns por item; reserva das arenas: ~1 ms por GB.
+    static constexpr double kPreBlkNs = 20.0, kPreGridNs = 0.2, kPreFixMs = 1.3, kPreArenaMsPorGB = 1.0;
+
+    // TODO 2.3: base filtrada (P2) estimada por amostragem das raízes ys, em
+    // p2_[y]. Os nós de cada raiz são amostrados com passo fixo (~kAmostraItens
+    // itens da base por raiz, ou passo opt_.prebuild_amostra), a frequência de
+    // cada item na base é estimada pela razão de pesos na amostra e a base
+    // filtrada é P * (itens frequentes na amostra) / (itens na amostra). A
+    // amostra é dimensionada em itens, não em caminhos: com ~1024 caminhos de ~5
+    // itens (T10I4D10M) os itens perto do limiar ficavam com poucas ocorrências
+    // (P2 de uma raiz estimada em 34 % da real); com 16 mil itens o erro mediano
+    // fica em 3–6 % e a amostragem custa ~0,8 ms nas 601 raízes do T40I10D1M.
+    static constexpr int64_t kAmostraItens = 16384;
+    void sample_p2(const DeviceTree& t, const std::vector<int32_t>& ys) {
+        const int32_t Y = t.n_items;
+        p2_.assign(Y, -1);
+        std::vector<int32_t> sup(Y);
+        thrust::copy(t.item_support.begin(), t.item_support.end(), sup.begin());
+        auto grid = [](int64_t n) { return int(std::max<int64_t>(1, std::min<int64_t>((n + 255) / 256, 1 << 16))); };
+        // Lotes de raízes com histograma (K x Y) de até 2^24 inteiros.
+        const size_t per = std::max<size_t>(1, (size_t(1) << 24) / size_t(std::max(Y, 1)));
+        for (size_t b0 = 0; b0 < ys.size(); b0 += per) {
+            const int32_t K = int32_t(std::min(per, ys.size() - b0));
+            std::vector<int64_t> first(K), stride(K), so(K + 1, 0), supy(K);
+            for (int32_t k = 0; k < K; ++k) {
+                const int32_t y = ys[b0 + k];
+                const int64_t m = root_off_[y + 1] - root_off_[y];
+                const int64_t st =
+                    opt_.prebuild_amostra > 0 ? int64_t(opt_.prebuild_amostra) : std::max<int64_t>(1, root_base_[y] / kAmostraItens);
+                first[k] = root_off_[y];
+                stride[k] = st;
+                so[k + 1] = so[k] + (m + st - 1) / st;
+                supy[k] = sup[y];
+            }
+            const int64_t n = so[K];
+            dvec<int64_t> dfirst(first.begin(), first.end()), dstride(stride.begin(), stride.end()),
+                dso(so.begin(), so.end()), dsupy(supy.begin(), supy.end());
+            dvec<int32_t> hist(int64_t(K) * Y, 0);
+            dvec<unsigned long long> sw(K, 0), sd(K, 0), sf(K, 0);
+            if (n) {
+                sample_hist_kernel<<<grid(n), 256>>>(raw(t.header_nodes), raw(dfirst), raw(dstride), raw(dso), K, n,
+                                                     raw(t.item), raw(t.count), raw(t.parent), raw(t.depth), Y,
+                                                     raw(hist), raw(sw), raw(sd));
+                CUDA_CHECK_KERNEL();
+                sample_filt_kernel<<<grid(n), 256>>>(raw(t.header_nodes), raw(dfirst), raw(dstride), raw(dso), K, n,
+                                                     raw(t.item), raw(t.parent), Y, raw(hist), raw(sw), raw(dsupy),
+                                                     minsup_, raw(sf));
+                CUDA_CHECK_KERNEL();
+            }
+            std::vector<unsigned long long> hd(K), hf(K);
+            thrust::copy(sd.begin(), sd.end(), hd.begin());
+            thrust::copy(sf.begin(), sf.end(), hf.begin());
+            for (int32_t k = 0; k < K; ++k) {
+                const int32_t y = ys[b0 + k];
+                p2_[y] =
+                    hd[k] ? int64_t(std::llround(double(root_base_[y]) * double(hf[k]) / double(hd[k]))) : 0;
+            }
+        }
+    }
+
+    // Memória de build_conditional com a base filtrada p2 conhecida e árvore
+    // condicional quase vazia (N ~ 0, como no teste de falha antecipada): buffer
+    // da extração (P), caminhos filtrados e cópia ordenada (2 P2), vetores por
+    // caminho (n2 <= m) e cabeçalho (ver build_conditional).
+    static size_t short_need(size_t m, size_t p, size_t p2, int32_t y) {
+        const size_t lv = size_t(sparse_levels(int32_t(std::min<size_t>(std::max<size_t>(m, 1), INT32_MAX))));
+        return 4 * (p + 2 * p2 + (12 + lv) * m + 4 * size_t(y)) + 64 * 16;
     }
 
     // Memória (bytes) de build_conditional com m nós do item na árvore e base de
@@ -1941,7 +2153,7 @@ public:
                     GpuTimer tp;
                     size_t tn = 0, ts = 0;
                     estimate_needs(tree, tn, ts);
-                    const std::vector<int32_t> ys = pick_prebuild(tree.n_items);
+                    const std::vector<int32_t> ys = pick_prebuild(tree, tree.n_items);
                     if (!ys.empty()) {
                         std::vector<size_t> needs;
                         prebuild(tree, ys, needs);
@@ -2301,6 +2513,23 @@ private:
         if (tlog_n_[0] > cx.tlog_cap) task_log_lost_ += tlog_n_[0] - cx.tlog_cap;
     }
 
+    // --task-log: grandezas do cabeçalho de cada item raiz da árvore global
+    // (TODO 2.3: modelo do tempo das construções de primeiro nível).
+    void write_root_stats(const DeviceTree& t) const {
+        std::vector<int32_t> sup(t.item_support.size());
+        thrust::copy(t.item_support.begin(), t.item_support.end(), sup.begin());
+        const std::string rp = opt_.task_log_path + ".raizes.csv";
+        FILE* g = std::fopen(rp.c_str(), "w");
+        if (!g) throw std::runtime_error("não foi possível abrir " + rp);
+        std::fprintf(g, "raiz,nos,base,necessidade,preconstruida,arena_max,blocos,suporte,transacoes,minsup,p2_amostra\n");
+        for (size_t y = 0; y < root_base_.size(); ++y)
+            std::fprintf(g, "%zu,%d,%lld,%zu,%d,%zu,%d,%d,%d,%d,%lld\n", y, root_off_[y + 1] - root_off_[y], (long long)root_base_[y],
+                         root_need_[y], y < root_pre_.size() ? int(root_pre_[y]) : 0, arena_bytes_ - stack_bytes_,
+                         n_slots_, y < sup.size() ? sup[y] : 0, pre_db_.n(), minsup_,
+                         (long long)(y < p2_.size() ? p2_[y] : -1));
+        std::fclose(g);
+    }
+
     void write_task_log() {
         FILE* f = std::fopen(opt_.task_log_path.c_str(), "w");
         if (!f) throw std::runtime_error("não foi possível abrir " + opt_.task_log_path);
@@ -2608,6 +2837,8 @@ private:
     std::vector<int64_t> root_base_;
     std::vector<int32_t> root_off_;    // cabeçalho da árvore global no host
     std::vector<size_t> root_need_;    // memória da construção de primeiro nível de cada item
+    std::vector<int64_t> p2_;          // base filtrada estimada por amostragem (sample_p2), -1 = não estimada
+    std::vector<char> root_pre_;       // raízes pré-construídas pela etapa 4.2 (para o --task-log)
     // Etapa 4.2: árvores pré-construídas, por item raiz da árvore global.
     dvec<int32_t> pre_data_;
     std::vector<TreeView> pre_view_;

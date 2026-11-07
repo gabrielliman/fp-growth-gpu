@@ -73,6 +73,8 @@ OutputSummary summary_of_lines(const std::vector<std::string>& lines);
 // TODO 2.13: raízes pré-construídas nas árvores projetadas dos estouros, somadas
 // sobre as bases (variante de arena de 32 KB com todas as raízes pré-construídas).
 int64_t g_prebuilt_jobs = 0;
+int64_t g_p2_sampled = 0;  // raízes com a base filtrada amostrada (TODO 2.3), somadas sobre as bases
+int64_t g_p2_long = 0;     // execuções com raízes escolhidas pelo caminho filtrado longo (lmin 0)
 int64_t g_batch_sets = 0;  // conjuntos estourados tratados em lote, somados sobre as bases
 int64_t g_batch_split = 0;  // lançamentos em lote com memória de 64 KB além dos de 1 KB (divisões)
 int64_t g_batch_serial = 0;  // conjuntos de volta em série (memória de 1 KB)
@@ -266,6 +268,71 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     expect(ms.summary == summary_of_lines(s.sets), tag);
                 } else {
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
+                }
+            }
+            // TODO 2.3: escolha das raízes pelo modelo de tempo e pela base
+            // filtrada amostrada. (a) Com passo 1 a amostragem é exata: P2 de
+            // cada raiz candidata pela arena == a calculada no host pela árvore
+            // (prebuild_rel ínfimo: o modelo de tempo não escolhe nenhuma, todas
+            // as candidatas são amostradas). (b) A saída não depende da escolha:
+            // arena de 32 KB (todas candidatas pela arena), com lmin 0 (todas as
+            // amostradas escolhidas), lmin enorme (só as que estourariam),
+            // amostragem com passo 7, 2 blocos, duas passadas e resumo.
+            {
+                std::vector<int32_t> it, ct, pa;
+                gpu::download_tree(tree, it, ct, pa);
+                const int32_t Y = pre.n_frequent;
+                std::vector<int64_t> exact(Y, 0);
+                std::vector<int64_t> c(Y);
+                for (int32_t y = 0; y < Y; ++y) {
+                    std::fill(c.begin(), c.end(), 0);
+                    for (size_t v = 0; v < it.size(); ++v)
+                        if (it[v] == y)
+                            for (int32_t u = pa[v]; u != -1; u = pa[u]) c[it[u]] += ct[v];
+                    for (size_t v = 0; v < it.size(); ++v)
+                        if (it[v] == y)
+                            for (int32_t u = pa[v]; u != -1; u = pa[u]) exact[y] += c[it[u]] >= minsup;
+                }
+                for (int variant = 0; variant < 8; ++variant) {
+                    static const char* names[] = {"amostra exata",   "lmin 0",          "lmin enorme",
+                                                  "amostra passo 7", "padrao, 2 blocos", "duas passadas",
+                                                  "resumo",          "amostra exata, lmin 0"};
+                    gpu::MineOptions mo;
+                    mo.mode = gpu::MineMode::Dynamic;
+                    mo.arena_bytes = size_t(32) << 10;
+                    mo.prebuild_min = 1;
+                    if (variant == 0 || variant == 7) {
+                        mo.prebuild_amostra = 1;
+                        mo.prebuild_rel = 1e-9;
+                    }
+                    if (variant == 1 || variant == 7) mo.prebuild_lmin = 0;
+                    if (variant == 2) mo.prebuild_lmin = 1e9;
+                    if (variant == 3) mo.prebuild_amostra = 7;
+                    if (variant == 4) mo.max_blocks = 2;
+                    if (variant == 5) mo.two_pass = true;
+                    if (variant == 6) {
+                        mo.no_output = true;
+                        mo.rank_to_id = pre.rank_to_id;
+                    }
+                    gpu::MineStats ms;
+                    ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                    const std::string tag = label + ": escolha das raizes (" + names[variant] + ")";
+                    if (variant == 6) expect(ms.summary == summary_of_lines(s.sets), tag);
+                    else expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
+                    int64_t sampled = 0;
+                    for (int64_t v : ms.p2_amostra) sampled += v >= 0;
+                    if (variant == 0) {
+                        g_p2_sampled += sampled;
+                        bool same = true;
+                        for (int32_t y = 0; y < int32_t(ms.p2_amostra.size()); ++y)
+                            if (ms.p2_amostra[y] >= 0 && ms.p2_amostra[y] != exact[y]) same = false;
+                        expect(same, tag + " (P2 amostrada == exata)");
+                    }
+                    // lmin 0: toda raiz amostrada é escolhida.
+                    if (variant == 7) {
+                        expect(ms.n_prebuilt >= sampled, tag + " (amostradas escolhidas)");
+                        if (sampled) ++g_p2_long;
+                    }
                 }
             }
         }
@@ -747,6 +814,8 @@ int main(int argc, char** argv) {
         check_any_order("sem itens frequentes", none, 2);
         check_summary("sem itens frequentes resumo", none, 2);
         expect(g_prebuilt_jobs > 0, "pre-construcao nas arvores dos estouros exercitada");
+        expect(g_p2_sampled > 0, "base filtrada amostrada exercitada");
+        expect(g_p2_long > 0, "raizes escolhidas pelo caminho filtrado longo exercitadas");
         expect(g_batch_sets > 0, "estouros em lote exercitados");
         expect(g_batch_split > 0, "lotes divididos por memoria exercitados");
         expect(g_batch_serial > 0, "volta ao caminho em serie exercitada");
