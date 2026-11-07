@@ -482,17 +482,19 @@ void check_any_order(const std::string& label, const Csr& db, int32_t minsup) {
     for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
         for (size_t arena : {size_t(0), size_t(32) << 10}) {  // 32 KB força estouros (projeção)
             for (int64_t split : {int64_t(0), int64_t(1)}) {  // split_min 1: raízes emitidas no host (CSR)
-              for (bool any : {true, false}) {
+              for (int variant = 0; variant < 3; ++variant) {  // qualquer ordem; canônica (kernel pequeno; caminho geral)
+                const bool any = variant == 0;
                 if (split && mode == gpu::MineMode::Static) continue;
                 gpu::MineOptions mo;
                 mo.mode = mode;
                 mo.out_text = any;
+                if (variant == 2) mo.small_sort_lines = 0;  // TODO 2.9: força o caminho geral da ordenação
                 mo.rank_to_id = pre.rank_to_id;
                 mo.arena_bytes = arena;
                 mo.split_min = split;
                 gpu::MineStats ms;
                 ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
-                const std::string tag = label + (any ? ": qualquer ordem" : ": canonica na GPU") +
+                const std::string tag = label + (any ? ": qualquer ordem" : variant == 1 ? ": canonica na GPU" : ": canonica na GPU (caminho geral)") +
                                         (mode == gpu::MineMode::Static ? " static" : " dynamic") +
                                         (arena ? " (arena 32 KB)" : "") + (split ? " (split_min 1)" : "");
                 expect(sets.n_all() == s.sets.size() && to_canonical_lines_all(sets, pre.rank_to_id) == s.sets, tag);

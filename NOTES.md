@@ -1951,3 +1951,36 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   Nenhuma perda na mineração. No total do common, retail 0,01 0,79× e
   accidents 0,6 0,97× vêm da leitura (retail 5,1 → 7,5 ms; a oscilação da
   leitura com a carga está no TODO 2.10), não da mineração.
+
+## 2026-11-07 — TODO 2.9: ordenação canônica das saídas pequenas num bloco só
+
+- **Diagnóstico** (rodadas instaladas): `transferencia_d2h_ordenacao` custa
+  ~0,3 ms fixos até ~2 mil linhas, 0,55–0,75 ms até ~13 mil e ~1 ms a 30–50
+  mil. A ordenação no host, sugerida no TODO, não compensa: um `std::sort` por
+  comparação de linhas já levaria ~0,3 ms com 2 mil linhas (~22 mil
+  comparações). O custo fixo vem das ~15 chamadas do Thrust/CUB do caminho geral
+  (sequência, rodadas do radix por chave de 16 bytes, scan, gather).
+- **Mudança.** Até 4.096 linhas (`MineOptions::small_sort_lines`, que nos
+  testes força também o caminho geral), um kernel de um bloco de 1.024
+  threads ordena os índices (bitônica em memória compartilhada, comparando as
+  linhas byte a byte com zeros depois do fim, a mesma ordem de `TextKey`),
+  calcula as posições e copia as linhas: um lançamento.
+- **Testes.** "canônica na GPU" com o kernel pequeno e com o caminho geral
+  (arquivo idêntico ao sequencial): 6168 verificações, 0 falhas. Teste do
+  teste: comparação invertida no kernel pequeno → 70 falhas.
+- **Medido no caminho** (intercalado, com saída, mediana de 7;
+  `results/tmp/varre_ord.csv`): ordenação 0,30 → 0,06–0,09 ms até ~600
+  linhas, 0,56 → 0,14 com ~1 mil, 0,56–0,64 → 0,38–0,47 com 2–3 mil; acima de
+  4.096 linhas igual; 91 saídas idênticas por `cmp`.
+- **Hipótese da rodada** (common e low, Borgelt, dinâmica e estática, contra a
+  rodada instalada): `transferencia_d2h_ordenacao` 2–5× menor nas 11
+  configurações com até 4.096 linhas, total 0,1–0,4 ms menor nelas (dentro do
+  ruído da leitura na maioria); o resto igual.
+- **Resultado** (common e low, Borgelt, dinâmica e estática; Borgelt 1,00× nos
+  dois; 720 execuções, todas válidas; `results/comparacao_o29/`, anteriores em
+  `results/pre_o29/`). **Confirmado:** `transferencia_d2h_ordenacao` 1,51× na
+  dinâmica e 1,50× na estática em média geométrica no common (até 4,8×; 10–11
+  configurações melhores, nenhuma pior); no low (saídas grandes) igual; total da
+  dinâmica 1,02× no common. Piores no total, sem relação com a mudança: estática
+  low accidents 0,1 e chess 0,35–0,5 (0,2–0,5 % em execuções de 0,5–5,8 s, com
+  saídas acima de 4.096 linhas; deriva contra a rodada de horas antes).

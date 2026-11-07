@@ -294,6 +294,10 @@ struct MineOptions {
     // arena (64 KB). Só para testes: com 0, a arena fica no limite calculado
     // (bounded_need), e uma subestimação vira estouro (TODO 2.3 c).
     size_t need_floor = size_t(64) << 10;
+    // TODO 2.9: saídas canônicas com até tantas linhas (no máximo 4096) são
+    // ordenadas por um kernel de um bloco só, no lugar do caminho geral. Só
+    // para testes: 0 força o caminho geral.
+    int64_t small_sort_lines = 4096;
     std::string block_stats_path;     // CSV com instrumentação por bloco
     std::string task_log_path;        // CSV com cada árvore condicional construída (--task-log)
     // Se não vazio (rank -> id original), a saída é ordenada na GPU pela chave

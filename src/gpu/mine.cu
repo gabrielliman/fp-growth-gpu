@@ -1070,6 +1070,63 @@ struct TextKey {
     }
 };
 
+// TODO 2.9: saída canônica pequena ordenada por um bloco só. A ordem é a de
+// TextKey/refine_sort: bytes da linha (com o '\n'), zeros depois do fim. Com
+// poucas linhas, as ~15 chamadas do Thrust/CUB do caminho geral (sequência,
+// rodadas do radix, scan, gather) custavam ~0,3–0,7 ms fixos.
+constexpr int kSmallSortMax = 4096;
+
+__device__ __forceinline__ bool line_less(const char* t, const int64_t* off, int32_t a, int32_t b) {
+    if (a < 0 || b < 0) return b < 0 && a >= 0;  // sentinelas (-1) no fim
+    int64_t pa = off[a], pb = off[b];
+    const int64_t ea = off[a + 1], eb = off[b + 1];
+    while (true) {
+        const int ca = pa < ea ? uint8_t(t[pa]) : 0, cb = pb < eb ? uint8_t(t[pb]) : 0;
+        if (ca != cb) return ca < cb;
+        if (pa >= ea && pb >= eb) return a < b;
+        ++pa;
+        ++pb;
+    }
+}
+
+__global__ void __launch_bounds__(1024) small_text_sort_kernel(const char* text, const int64_t* off, int32_t n,
+                                                               char* dst) {
+    __shared__ int32_t idx[kSmallSortMax];
+    __shared__ int32_t pos[kSmallSortMax];  // texto < 2^31 bytes (finish_text)
+    int32_t P = 1;
+    while (P < n) P <<= 1;
+    for (int32_t i = threadIdx.x; i < P; i += blockDim.x) idx[i] = i < n ? i : -1;
+    __syncthreads();
+    // Bitônica (P potência de 2, sentinelas no fim).
+    for (int32_t k = 2; k <= P; k <<= 1)
+        for (int32_t j = k >> 1; j > 0; j >>= 1) {
+            for (int32_t i = threadIdx.x; i < P; i += blockDim.x) {
+                const int32_t l = i ^ j;
+                if (l > i) {
+                    const int32_t a = idx[i], b = idx[l];
+                    const bool up = (i & k) == 0;
+                    if (up ? line_less(text, off, b, a) : line_less(text, off, a, b)) {
+                        idx[i] = b;
+                        idx[l] = a;
+                    }
+                }
+            }
+            __syncthreads();
+        }
+    if (threadIdx.x == 0) {
+        int32_t acc = 0;
+        for (int32_t i = 0; i < n; ++i) {
+            pos[i] = acc;
+            acc += int32_t(off[idx[i] + 1] - off[idx[i]]);
+        }
+    }
+    __syncthreads();
+    for (int32_t i = threadIdx.x; i < n; i += blockDim.x) {
+        const int64_t b = off[idx[i]], e = off[idx[i] + 1];
+        for (int64_t k = b; k < e; ++k) dst[pos[i] + k - b] = text[k];
+    }
+}
+
 // Copia a linha idx[i] para dst[noff[i] ..]. Uma thread por linha.
 __global__ void gather_lines_kernel(const char* text, const int64_t* off, const int32_t* idx, int64_t n,
                                     const int64_t* noff, char* dst) {
@@ -1519,7 +1576,7 @@ struct GpuText final : DeviceText {
 // Junta os pedaços e, na saída canônica (sort), ordena todas as linhas pela
 // ordem de bytes com refine_sort (rodadas de 16 bytes, segment_sort.cuh); o
 // texto pronto fica na GPU, em out.device_text.
-void finish_text(TextChunks& ch, ItemsetList& out, bool sort) {
+void finish_text(TextChunks& ch, ItemsetList& out, bool sort, int64_t small_lines) {
     int64_t n = 0, bytes = 0;
     for (size_t c = 0; c < ch.text.size(); ++c) {
         n += int64_t(ch.off[c].size()) - 1;
@@ -1552,6 +1609,13 @@ void finish_text(TextChunks& ch, ItemsetList& out, bool sort) {
         return;
     }
 
+    if (n <= std::min<int64_t>(small_lines, kSmallSortMax) && bytes < INT32_MAX) {
+        result->data.resize(bytes);
+        small_text_sort_kernel<<<1, 1024>>>(raw(text), raw(off), int32_t(n), raw(result->data));
+        CUDA_CHECK_KERNEL();
+        out.device_text = std::move(result);
+        return;
+    }
     dvec<int32_t> idx(n);
     thrust::sequence(exec(), idx.begin(), idx.end());
     refine_sort(idx, n, TextKey{raw(text), raw(off)}, true, int(bytes / 16 + 2));
@@ -2961,7 +3025,7 @@ ItemsetList mine(DeviceTree& tree, int32_t minsup, const MineOptions& opt, const
         // na escrita, em pedaços sobrepostos ao fwrite (GpuText::write).
         GpuTimer ts;
         const bool sort = !opt.out_text;
-        finish_text(chunks, out, sort);
+        finish_text(chunks, out, sort, opt.small_sort_lines);
         const float ms = ts.ms();
         times.add(sort ? "transferencia_d2h_ordenacao" : "transferencia_d2h_juncao", ms);
         times.add("transferencia_d2h", ms);
