@@ -92,6 +92,24 @@ Medidas e justificativas em `reports/relatorio_fases_suporte_padrao.md`
 | 2.13 | mineração | ~~por que o Apriori minera mais rápido no webdocs~~ **resolvido**: o custo estava nos estouros, não nas árvores largas do kernel principal (webdocs 0,08: lançamento principal 140 ms; 678 estouros em série, cada um com projeção, construção e lançamento próprios, ~10,6 s, com construções que falhavam depois de 60–200 ms). Feito: falha antecipada na construção condicional, pré-construção nas árvores dos estouros, passada única abortável com capacidade crescente e estouros em lote (`--estouros lote`: árvores de todos os conjuntos estourados construídas juntas a partir da árvore global ou da árvore pré-construída da raiz, mineradas num lançamento só; histograma em memória compartilhada na extração). Mineração dinâmica webdocs 0,08 11,0 → 1,78 s, 0,1 3,3 → 0,70 s (lotes limitados pela memória disponível; um conjunto que não cabe volta ao caminho em série); no núcleo, o FP-Growth em GPU ganha do Apriori em GPU em todas as bases grandes (webdocs 0,08 1,6×, 0,1 2,3×; T40I10D1M 1,9–2,5×). ~~Pré-construção do T40I10D1M 0,01~~ **feito** (2026-11-07: atômicos dos kernels de nós e de cabeçalho agregados no warp, e a árvore conjunta sem o cabeçalho que ninguém usa: pré-construção 153 → ~120 ms; mineração T40I10D1M 1,09–1,15×, T10I4D10M 0,0001–0,0002 1,13–1,14×, webdocs 0,08 1,12×). Resta na pré-construção: a construção conjunta (~55 ms) e a extração (~33 ms) do T40I10D1M 0,01 | — |
 | 2.12 | mineração | ~~caminhos únicos por código de Gray~~ **feito, neutro** (resumo em código de Gray, O(1) por itemset; escrita pelos bits ligados e `popcount_prefix` sem divisão de 64 bits): 1,00× em todos os conjuntos, inclusive sem saída. Os caminhos únicos dessas bases são curtos (~5 itens no mushroom 0,01): uma máscara por thread. O kosarak 0,00075 sem saída já tinha caído de 48,8 para 14,4 s (Borgelt 12,9 s) com as etapas 3 e 4; o que resta são 459 M construções condicionais pequenas (~1,3 itemset cada): caminho seria construir árvores pequenas mais barato (ex.: projeção direta em memória compartilhada abaixo de um tamanho) | — |
 
+### 2.14 Pendências de ganho marginal (avaliadas em 2026-11-07)
+
+**Todos os itens abaixo têm ganho marginal**: poucos milissegundos, ou poucos
+por cento em uma ou duas configurações. Com a saída idêntica ao sequencial em
+todas as execuções, o estresse 560/560 e o FP-Growth em GPU à frente do Apriori
+em GPU em todas as bases grandes, o trabalho já está consolidado; estes itens só
+valem se o artigo precisar de um número específico. Ordem: do maior ao menor
+retorno esperado.
+
+| Item | Onde | Ganho esperado (marginal) | Por que não foi feito |
+| --- | --- | --- | --- |
+| Primeira tentativa da passada única jogada fora (saídas de 4–32 M itemsets) | T40I10D1M 0,0025 (434 ms), kosarak 0,00085 e réplicas (66 ms), accidents 0,1 (85 ms), chess 0,4, T10I4D100K 0,00003, mushroom 0,05: 28–38 % da mineração | 1,4–1,6× na mineração em ~12 configurações médias; nulo nas outras | começar com 32 M itemsets resolve, mas a reserva de ~1,5 GB custa ~2,9 ms em toda execução (total do common 0,81×) e tira memória dos lotes de estouros do webdocs (0,87–0,91×): descartado (NOTES, 2026-11-07). Falta um buffer que cresça sem reservar tudo antes (memória virtual mapeada sob demanda) ou uma tentativa abortada que se possa retomar |
+| Ordenação canônica das saídas enormes (resto do 1.4) | kosarak 0,0008 (53 M itemsets), fora dos conjuntos principais; mushroom 0,01 (~300 ms de 1,1 s) | ordenação ~39 → ~25 s no kosarak 0,0008; 1 configuração dos conjuntos principais | exige ordenar linhas inteiras na GPU (comparador sobre os ids); o maior esforço da lista |
+| Construção conjunta e extração da pré-construção | T40I10D1M 0,01: ~55 e ~33 ms de ~120 ms | ~5–10 % da mineração em 3–4 configurações do large | o que sobrou é ordenação e subida de ponteiros, já perto da banda |
+| Arena do accidents 0,1–0,2 (resto do 2.3 c) | ~9 GB; a varredura mostra 8–16 MB por bloco como o melhor | poucos por cento em 2 configurações | precisa de um limite mais justo dentro das árvores prontas, bem mais complexo que o atual |
+| Resíduo do T10I4D10M 0,0002 na escolha das raízes | 3 raízes de subárvore média | ~2 % (306 contra 313 ms) em 1 configuração | o que separa essas raízes (tamanho da árvore condicional) só se conhece depois de construí-la |
+| Resto da preparação (2.1) | bases pequenas | ~1–3 ms por execução, menos que a oscilação da leitura (2.10) | some no ruído do total |
+
 ## 3. Melhorias de método
 
 - ~~**[exp] Baseline multi-thread na CPU**~~ **feito** (etapa 1): `fpg_omp`

@@ -1984,3 +1984,57 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   dinâmica 1,02× no common. Piores no total, sem relação com a mudança: estática
   low accidents 0,1 e chess 0,35–0,5 (0,2–0,5 % em execuções de 0,5–5,8 s, com
   saídas acima de 4.096 linhas; deriva contra a rodada de horas antes).
+
+## 2026-11-07 — Estresse final e capacidade inicial da passada única
+
+- **Estresse da dinâmica** (`scripts/stress_dynamic.sh` na GPU x4, binário do
+  commit da83194, depois de todas as mudanças de `mine.cu` desta sessão): 7
+  configurações × 4 grains × 20 repetições, **560/560** saídas idênticas ao
+  sequencial, nenhum timeout (`results/stress_dynamic.txt`).
+- **Diagnóstico** (rodadas instaladas): em todas as configurações com saída de
+  3,7 a 10 M itemsets, a primeira tentativa da passada única (4 M itemsets / 24
+  M itens) abortava com ~2/3 do trabalho feito e era jogada fora: 28–38 % da
+  mineração (T40I10D1M 0,0025 434 de 1.497 ms, accidents 0,1 85 ms, kosarak
+  0,00085 e réplicas 66 ms, T10I4D100K 0,00003 42 ms, chess 0,4 27 ms; mushroom
+  0,05 3,6 de 9,3 ms, este pelos itens: 3,75 M itemsets de ~10 itens contra 24 M).
+- **Varreduras** (binário descartável com a capacidade por variável de ambiente,
+  com saída, mediana de 5; `results/tmp/varre_cap*.csv`). O custo da reserva
+  maior, que a TODO 2.13 media em ~3,4 ms para o orçamento inteiro, não se
+  repetiu: 16 M/160 M e 32 M/256 M custam 0,0–0,4 ms nas saídas pequenas, abaixo de
+  2× o IQR. 8 M/80 M e 16 M/160 M só mudam o problema de lugar (accidents 0,1
+  com 10,7 M e mushroom 0,03 pioram com 8 M; mushroom 0,02 0,70× e retail
+  0,00003 0,63× com 16 M, que abortam com ~75 % feito). 32 M/256 M (o orçamento
+  de itens) cobre todas as saídas dos conjuntos, menos mushroom 0,01 (90 M, duas
+  passadas de qualquer jeito): T40I10D1M 0,0025 1,41×, accidents 0,1 1,36×,
+  chess 0,35 1,15×, mushroom 0,02 1,10×, retail 0,00003 1,09×, mushroom 0,01
+  1,01×; pequenas 0,94–1,02× (no ruído).
+- **Mudança.** Capacidade inicial 32 M itemsets / 256 M itens (~1,5 GB, dentro do
+  que as retentativas já reservavam).
+- **Hipótese da rodada** (GPU estática e dinâmica nos três conjuntos, Borgelt de
+  controle, contra a rodada instalada): mineração da dinâmica T40I10D1M 0,0025
+  ~1,4×, kosarak 0,00085 e réplicas ~1,4×, accidents 0,1 ~1,35×, chess 0,4
+  ~1,35×, T10I4D100K 0,00003 ~1,5×, mushroom 0,05 ~1,6×, chess 0,35 ~1,15×,
+  mushroom 0,02–0,03 ~1,1–1,2×, retail 0,00003 ~1,1×; na estática, ganhos da
+  mesma ordem nessas configurações (o caminho da saída é o mesmo); o resto igual
+  (±0,4 ms).
+- **Resultado: hipótese refutada no que importa, mudança descartada** (GPU
+  estática e dinâmica nos três conjuntos; 930 execuções, todas válidas;
+  Borgelt 0,98–0,99×; comparação em `results/tmp/descartados/comparacao_cap/`,
+  não versionada; o fonte voltou ao do commit da83194). Os ganhos na
+  mineração se confirmaram (dinâmica T40I10D1M 0,0025 1,41×, kosarak 0,00085 e
+  réplicas 1,39–1,42×, accidents 0,1 1,38×, chess 0,4 1,41×, T10I4D100K 0,00003
+  1,63×, mushroom 0,05 1,57–1,62×; estática 1,05–1,28×), mas: (1) **o total**
+  da dinâmica no common caiu para 0,81× em média geométrica (20 configurações
+  piores): +2,8–2,9 ms em toda execução, fora de qualquer subetapa (retail
+  0,01: 9,8 → 12,6 ms; chess 0,8: 4,8 → 7,7). A reserva de ~1,5 GB acontece
+  antes do lançamento e não entra em `mineracao`, e as varreduras só olharam a
+  mineração: o erro foi meu, devia ter comparado o total (~2 ms por GB, como a
+  TODO 2.13 tinha medido). (2) webdocs 0,08 e 0,1 0,91× e 0,87× na mineração:
+  com 1,5 GB a menos livres, os lotes de estouros (limitados pela memória
+  disponível) se dividem mais (passada única do 0,1 216 → 298 ms). Não há
+  previsor barato do tamanho da saída antes da mineração (nós da árvore,
+  pré-construção e tempo das etapas anteriores não separam chess 0,4, com 20
+  mil nós e 6,4 M itemsets, de chess 0,8). Fica no TODO 2.14 (ganho marginal
+  no conjunto: grande em ~12 configurações médias, nulo nas outras): buffers de
+  saída que crescem sem reservar tudo de antemão (memória virtual mapeada sob
+  demanda) ou tentativa abortada que se possa retomar.
