@@ -1313,40 +1313,82 @@ __global__ void pre_nodes_kernel(const int32_t* gitem, const int32_t* gcount, co
                                  const int32_t* gdepth, int32_t N, const PreLayout* lay, int32_t nk, int32_t K,
                                  int32_t Y, int32_t* data, int32_t* hcount, unsigned long long* depth_sum,
                                  int32_t* depth_max) {
-    for (int64_t v = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; v < N; v += int64_t(gridDim.x) * blockDim.x) {
-        if (gdepth[v] == 0) continue;  // marcador
-        int32_t lo = 0, hi = nk - 1;  // última árvore com base < v
-        while (lo < hi) {
-            const int32_t mid = (lo + hi + 1) / 2;
-            if (lay[mid].base < v) lo = mid;
-            else hi = mid - 1;
+    // Item 4: todas as threads do warp iteram juntas (para a redução no warp).
+    // A profundidade máxima de cada árvore era um atomicMax por nó no mesmo
+    // endereço (~100 mil nós por árvore no T40I10D1M); os nós de uma árvore são
+    // contíguos, então quase todo warp é de uma árvore só e faz um atômico.
+    const int64_t stride = int64_t(gridDim.x) * blockDim.x;
+    for (int64_t b = blockIdx.x * int64_t(blockDim.x); b < N; b += stride) {
+        const int64_t v = b + threadIdx.x;
+        const bool ok = v < N && gdepth[v] != 0;  // marcadores ficam de fora
+        int32_t lo = -1, d = -1;
+        if (ok) {
+            lo = 0;
+            int32_t hi = nk - 1;  // última árvore com base < v
+            while (lo < hi) {
+                const int32_t mid = (lo + hi + 1) / 2;
+                if (lay[mid].base < v) lo = mid;
+                else hi = mid - 1;
+            }
+            const PreLayout& L = lay[lo];
+            const int32_t l = int32_t(v) - L.base - 1, it = gitem[v] - K;
+            d = gdepth[v] - 1;
+            data[L.item + l] = it;
+            data[L.count + l] = gcount[v];
+            data[L.parent + l] = gparent[v] == L.base ? -1 : gparent[v] - L.base - 1;
+            data[L.depth + l] = d;
         }
-        const PreLayout& L = lay[lo];
-        const int32_t l = int32_t(v) - L.base - 1, it = gitem[v] - K;
-        data[L.item + l] = it;
-        data[L.count + l] = gcount[v];
-        data[L.parent + l] = gparent[v] == L.base ? -1 : gparent[v] - L.base - 1;
-        data[L.depth + l] = gdepth[v] - 1;
-        atomicAdd(&hcount[int64_t(lo) * Y + it], 1);
-        atomicAdd(&depth_sum[int64_t(lo) * Y + it], (unsigned long long)(gdepth[v] - 1));
-        atomicMax(&depth_max[lo], gdepth[v] - 1);
+        {
+            // Histograma por (árvore, item) agregado entre as threads do warp com a
+            // mesma chave (um atômico por chave distinta no warp).
+            const int64_t key = ok ? int64_t(lo) * Y + (gitem[v] - K) : -1;
+            const unsigned peers = __match_any_sync(0xffffffffu, (unsigned long long)key);
+            const unsigned sd = __reduce_add_sync(peers, unsigned(ok ? d : 0));
+            if (ok && (threadIdx.x & 31) == unsigned(__ffs(peers) - 1)) {
+                atomicAdd(&hcount[key], __popc(peers));
+                atomicAdd(&depth_sum[key], (unsigned long long)sd);
+            }
+        }
+        // Árvore do warp: a da primeira thread válida.
+        const unsigned vm = __ballot_sync(0xffffffffu, ok);
+        const int32_t tq = vm ? __shfl_sync(0xffffffffu, lo, __ffs(vm) - 1) : -1;
+        if (__all_sync(0xffffffffu, !ok || lo == tq)) {
+            const int32_t m = __reduce_max_sync(0xffffffffu, d);
+            if ((threadIdx.x & 31) == 0 && vm) atomicMax(&depth_max[tq], m);
+        } else if (ok) {
+            atomicMax(&depth_max[lo], d);
+        }
     }
 }
 
-// Posiciona cada nó no cabeçalho da sua árvore (cursor = início do item).
+// Posiciona cada nó no cabeçalho da sua árvore (cursor = início do item). Item
+// 4: um atômico por (árvore, item) distinto no warp; cada thread fica com a
+// posição base mais o seu posto entre as de mesma chave (a ordem dentro de um
+// cabeçalho é livre).
 __global__ void pre_header_kernel(const int32_t* gitem, const int32_t* gdepth, int32_t N, const PreLayout* lay,
                                   int32_t nk, int32_t K, int32_t Y, int32_t* data, int32_t* cursor) {
-    for (int64_t v = blockIdx.x * int64_t(blockDim.x) + threadIdx.x; v < N; v += int64_t(gridDim.x) * blockDim.x) {
-        if (gdepth[v] == 0) continue;
-        int32_t lo = 0, hi = nk - 1;
-        while (lo < hi) {
-            const int32_t mid = (lo + hi + 1) / 2;
-            if (lay[mid].base < v) lo = mid;
-            else hi = mid - 1;
+    const int64_t stride = int64_t(gridDim.x) * blockDim.x;
+    const unsigned lane = threadIdx.x & 31;
+    for (int64_t b = blockIdx.x * int64_t(blockDim.x); b < N; b += stride) {
+        const int64_t v = b + threadIdx.x;
+        const bool ok = v < N && gdepth[v] != 0;
+        int32_t lo = 0;
+        int64_t key = -1;
+        if (ok) {
+            int32_t hi = nk - 1;
+            while (lo < hi) {
+                const int32_t mid = (lo + hi + 1) / 2;
+                if (lay[mid].base < v) lo = mid;
+                else hi = mid - 1;
+            }
+            key = int64_t(lo) * Y + gitem[v] - K;
         }
-        const PreLayout& L = lay[lo];
-        const int32_t pos = atomicAdd(&cursor[int64_t(lo) * Y + gitem[v] - K], 1);
-        data[L.hdr_nodes + pos] = int32_t(v) - L.base - 1;
+        const unsigned peers = __match_any_sync(0xffffffffu, (unsigned long long)key);
+        const unsigned leader = __ffs(peers) - 1;
+        int32_t pos = 0;
+        if (ok && lane == leader) pos = atomicAdd(&cursor[key], __popc(peers));
+        pos = __shfl_sync(0xffffffffu, pos, leader);
+        if (ok) data[lay[lo].hdr_nodes + pos + __popc(peers & ((1u << lane) - 1))] = int32_t(v) - lay[lo].base - 1;
     }
 }
 
@@ -1971,7 +2013,9 @@ public:
             buf.clear();
             buf.shrink_to_fit();
             StageTimes dummy("", "", 0);
-            G = build_tree(db, w, K + Y, BuildOptions{}, dummy);
+            BuildOptions bo;
+            bo.header = false;  // os cabeçalhos são montados por árvore (pre_header_kernel)
+            G = build_tree(db, w, K + Y, bo, dummy);
         }
         // Marcadores (nós de profundidade 0), em ordem de id = ordem de k.
         dvec<int32_t> mk(K);

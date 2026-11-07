@@ -269,7 +269,7 @@ DeviceTree build_tree(DeviceCsr& db, const dvec<int32_t>& weights, int32_t n_ite
     stage("construcao_contadores", t);
 
     // 3.8 Tabela de cabeçalho.
-    {
+    if (opt.header) {
         dvec<int32_t> keys = tree.item;
         tree.header_nodes.resize(N);
         thrust::sequence(exec(), tree.header_nodes.begin(), tree.header_nodes.end());

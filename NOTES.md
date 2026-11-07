@@ -1907,3 +1907,47 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   0,95× (0,66 ms; igual na intercalada), 0,01 0,98×, chess 0,6 0,98× (0,09
   ms), T10I4D10M 0,0001 0,99×; estática retail 0,005 0,81× (0,16 ms numa
   mineração de 0,7 ms).
+
+## 2026-11-07 — Item 4: pré-construção do T40I10D1M 0,01 mais barata
+
+- **Fases medidas** (marcos temporários com sincronização em `prebuild_core`,
+  sem saída; 315 raízes com a regra da 2.3): cópia dos nós 2,0 ms, extração
+  33,0, filtro 8,9, escrita dos caminhos 8,2, construção conjunta 67,6 (22 M
+  caminhos, 191 M itens, 70 M nós), marcadores e cópias 2,3, `pre_nodes_kernel`
+  25,1, separação no host 2,0, `pre_header_kernel` 6,4; total 153 ms.
+- **Mudanças.** (1) `pre_nodes_kernel`: a profundidade máxima de cada árvore
+  era um `atomicMax` por nó no mesmo endereço (os ~200 mil nós de cada árvore);
+  como os nós de uma árvore são contíguos, quase todo warp é de uma árvore só e
+  faz uma redução no warp e um atômico (25 → 8 ms); o histograma por (árvore,
+  item) é agregado no warp entre as threads de mesma chave (`__match_any_sync`
+  + `__reduce_add_sync`; 8 → 4,5 ms). (2) `pre_header_kernel`: um atômico por
+  chave distinta no warp, e cada thread fica com a posição base mais o seu posto
+  entre as de mesma chave (6,4 → 3,6 ms). (3) `BuildOptions::header`: a
+  construção conjunta não monta o cabeçalho nem o suporte por item da árvore G
+  (não usados: os cabeçalhos são montados por árvore separada); o
+  `stable_sort_by_key` de 70 M nós custava ~12 ms (67,6 → 55 ms). Total da
+  pré-construção 153 → ~120 ms, mesmo resumo da saída.
+- **Testes.** Suíte 5880 verificações, 0 falhas (a pré-construção de todas as
+  raízes e os estouros em lote passam pelos dois kernels). Teste do teste:
+  histograma agregado somando 1 em vez do número de threads da chave → 438
+  falhas.
+- **Hipótese da medição** (GPU dinâmica nos três conjuntos, Borgelt de
+  controle, contra a rodada dos itens 3): mineração T40I10D1M 0,01 ~1,13×
+  (263 → ~232 ms), 0,005 e 0,0025 ~1,04–1,06× (pré-construção de 317 e 448 ms,
+  com mais raízes e árvores maiores), T10I4D10M 0,0001–0,0002 ~1,05×, webdocs
+  0,08–0,1 ~1,02–1,04× (as árvores dos estouros em lote passam pelo mesmo
+  caminho), accidents ~1,0–1,05× (pré-construção de 1,4–17 ms); o resto igual.
+- **Resultado** (GPU dinâmica nos três conjuntos, Borgelt 1,00× no common e
+  1,01× no low; 585 execuções, todas válidas; `results/comparacao_i4/`,
+  anteriores em `results/pre_i4/`). **Confirmado, com folga fora do T40I10D1M
+  0,01:** mineração T40I10D1M 0,01 263 → 234 ms (1,12×; previsto ~1,13×),
+  0,005 1,15× e 0,0025 1,09× (previsto ~1,04–1,06×), T10I4D10M 0,0001 1,14× e
+  0,0002 1,13× (previsto ~1,05×), webdocs 0,08 1,77 → 1,58 s (1,12×) e 0,1
+  1,08× (previsto ~1,02–1,04×), accidents 0,1 1,08×, 0,4–0,6 1,02×; soma da
+  mineração no large 6,97 → 6,38 s. A previsão subestimou porque escalei os
+  ganhos medidos no T40I10D1M 0,01 pela pré-construção, mas os dois kernels e
+  o cabeçalho evitado crescem com os nós da árvore conjunta, que é
+  proporcionalmente maior nas bases com mais raízes e nos lotes de estouros.
+  Nenhuma perda na mineração. No total do common, retail 0,01 0,79× e
+  accidents 0,6 0,97× vêm da leitura (retail 5,1 → 7,5 ms; a oscilação da
+  leitura com a carga está no TODO 2.10), não da mineração.

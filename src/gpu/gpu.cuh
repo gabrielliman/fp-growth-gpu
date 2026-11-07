@@ -202,6 +202,11 @@ enum class BuildSort { Auto, Merge, Radix };
 struct BuildOptions {
     BuildSort sort = BuildSort::Auto;
     bool cross_check = false;   // 3.7: confere contadores com reduce_by_key
+    // 3.8: monta a tabela de cabeçalho e o suporte por item. A pré-construção
+    // (Miner::prebuild_core) não usa os da árvore conjunta: monta um cabeçalho
+    // por árvore separada (item 4: o stable_sort de dezenas de milhões de nós
+    // custava ~20 ms no T40I10D1M 0,01).
+    bool header = true;
 };
 
 struct BuildStats {
