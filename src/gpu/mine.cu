@@ -675,7 +675,10 @@ __device__ void log_build(const MineCtx& cx, unsigned long long t_build, int32_t
 
 // Expande o item y da árvore T (sufixo com depth itens já em suffix): emite
 // suffix ∪ {y}, constrói a árvore condicional e decide o destino dela.
-// Devolve true se um quadro novo foi empilhado.
+// Devolve true se um quadro novo foi empilhado. kHooks: versão com os ganchos de
+// teste (force_ovf), lançada só quando eles estão ligados: a comparação no
+// caminho quente deixava a estática ~1 % mais lenta (NOTES, 2026-11-07).
+template <bool kHooks>
 __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t depth, int32_t root, int32_t* suffix,
                        Frame* frames, int32_t& n_frames, Arena& ar, int32_t* smem_hist, bool dynamic, BlockWork& bw,
                        Shared& sh) {
@@ -689,7 +692,7 @@ __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t 
     ++bw.tasks;
     const unsigned long long t_build = cx.tlog ? global_ns() : 0;
     bool built = build_conditional(T, y, cx.minsup, ar, C, smem_hist, cx.hist_cap, sh);
-    if (cx.force_ovf == depth + 1 && built) {  // testes: estouro forçado (a árvore é descartada)
+    if (kHooks && cx.force_ovf == depth + 1 && built) {  // testes: estouro forçado (a árvore é descartada)
         ar.bottom = mark;
         built = false;
     }
@@ -756,6 +759,7 @@ __device__ void start_prebuilt(const MineCtx& cx, const Task& task, int32_t* suf
 }
 
 // Esvazia a pilha de quadros (busca em profundidade local).
+template <bool kHooks>
 __device__ void run_stack(const MineCtx& cx, int32_t root, int32_t* suffix, Frame* frames, int32_t n_frames,
                           Arena& ar, int32_t* smem_hist, bool dynamic, BlockWork& bw, Shared& sh) {
     int32_t iter = 0;
@@ -774,16 +778,16 @@ __device__ void run_stack(const MineCtx& cx, int32_t root, int32_t* suffix, Fram
         // TODO 2.13: saída estourada numa tentativa abortável: para também no
         // meio da tarefa (uma subárvore inteira num bloco só, com os outros
         // blocos já parados, serializava o resto: chess 0,35 2,9 s). A leitura
-        // global fica a cada 8 quadros: a cada quadro, a latência dela deixava
-        // a estática 2–3 % mais lenta.
-        const bool check = cx.abort_ovf && (++iter & 7) == 0;
+        // global fica a cada 64 quadros: a cada quadro, a latência dela deixava
+        // a estática 2–3 % mais lenta, e a cada 8 ainda ~1 % (NOTES, 2026-11-07).
+        const bool check = cx.abort_ovf && (++iter & 63) == 0;
         if (threadIdx.x == 0) {
             F.next = next + 1;
             if (check) sh.i0 = *(volatile int*)cx.out_overflow;
         }
         __syncthreads();
         if (check && sh.i0) return;
-        expand(cx, t, t.fitems[next], depth, root, suffix, frames, n_frames, ar, smem_hist, dynamic, bw, sh);
+        expand<kHooks>(cx, t, t.fitems[next], depth, root, suffix, frames, n_frames, ar, smem_hist, dynamic, bw, sh);
     }
 }
 
@@ -800,6 +804,7 @@ __device__ Arena open_arena(const MineCtx& cx, int slot, Frame*& frames, int32_t
 // ---------------------------------------------------------------------------
 // Fase 4: um bloco por item da árvore raiz.
 
+template <bool kHooks>
 __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
     extern __shared__ int32_t smem_hist[];
     __shared__ Shared sh;
@@ -823,9 +828,9 @@ __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
     BlockWork bw;
     int32_t n_frames = 0;
     if (!skip) {
-        expand(cx, cx.root, cx.root.fitems[root], cx.prefix_len, root, suffix, frames, n_frames, ar, smem_hist, false,
+        expand<kHooks>(cx, cx.root, cx.root.fitems[root], cx.prefix_len, root, suffix, frames, n_frames, ar, smem_hist, false,
                bw, sh);
-        run_stack(cx, root, suffix, frames, n_frames, ar, smem_hist, false, bw, sh);
+        run_stack<kHooks>(cx, root, suffix, frames, n_frames, ar, smem_hist, false, bw, sh);
     }
     bw.flush(cx);
 
@@ -846,6 +851,7 @@ __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
 // ---------------------------------------------------------------------------
 // Fase 5: blocos persistentes consumindo a fila global.
 
+template <bool kHooks>
 __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
     extern __shared__ int32_t smem_hist[];
     __shared__ Shared sh;
@@ -879,7 +885,7 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
         ar.bottom = base_bottom;
         int32_t n_frames = 0;
         if (task.kind == kRootItem) {
-            expand(cx, cx.root, cx.root.fitems[task.root], cx.prefix_len, task.root, suffix, frames, n_frames, ar,
+            expand<kHooks>(cx, cx.root, cx.root.fitems[task.root], cx.prefix_len, task.root, suffix, frames, n_frames, ar,
                    smem_hist, true, bw, sh);
         } else if (task.kind == kPrebuilt) {
             start_prebuilt(cx, task, suffix, frames, n_frames, ar, bw, sh);
@@ -892,7 +898,7 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
             n_frames = 1;
             __syncthreads();
         }
-        run_stack(cx, task.root, suffix, frames, n_frames, ar, smem_hist, true, bw, sh);
+        run_stack<kHooks>(cx, task.root, suffix, frames, n_frames, ar, smem_hist, true, bw, sh);
         busy += clock64() - tb;
         __syncthreads();
         if (threadIdx.x == 0) {
@@ -1548,7 +1554,7 @@ public:
         // Memória compartilhada dinâmica: histograma condicional e limite de
         // ocupação (2 blocos por SM), para que cada arena seja grande.
         smem_bytes_ = 40 * 1024;
-        auto kern = dynamic_ ? mine_dynamic_kernel : mine_static_kernel;
+        auto kern = dynamic_ ? mine_dynamic_kernel<false> : mine_static_kernel<false>;
         int per_sm = 0;
         CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, kern, kBlock, smem_bytes_));
         n_slots_ = std::max(1, per_sm) * sms;
@@ -2502,8 +2508,13 @@ private:
         }
         if (cx.tlog) tlog_n_[0] = 0;
         GpuTimer t;
-        if (dynamic_) mine_dynamic_kernel<<<n_slots_, kBlock, smem_bytes_>>>(cx);
-        else mine_static_kernel<<<n, kBlock, smem_bytes_>>>(cx);
+        if (cx.force_ovf) {  // ganchos de teste
+            if (dynamic_) mine_dynamic_kernel<true><<<n_slots_, kBlock, smem_bytes_>>>(cx);
+            else mine_static_kernel<true><<<n, kBlock, smem_bytes_>>>(cx);
+        } else {
+            if (dynamic_) mine_dynamic_kernel<false><<<n_slots_, kBlock, smem_bytes_>>>(cx);
+            else mine_static_kernel<false><<<n, kBlock, smem_bytes_>>>(cx);
+        }
         CUDA_CHECK_KERNEL();
         float ms = t.ms();
         if (cx.tlog) save_task_log(cx);
@@ -2616,8 +2627,14 @@ private:
                 unsigned long long ns = 0, ni = 0;
                 if (run_pass(cx, 0, n_roots, cs, ci, label, out, overflow, times, ns, ni)) return;
                 if (cs >= budget_sets && ci >= budget_items) break;
+                // A tentativa abortada dá o comprimento médio dos itemsets (ni / ns):
+                // a capacidade de itens acompanha a de itemsets. Sem isso, com
+                // itemsets longos a segunda tentativa estourava pelos itens já perto
+                // do fim (mushroom 0,02: 22,6 M itemsets de ~10 itens contra 192 M
+                // itens de capacidade) e só a terceira passava.
+                const double len = ns ? double(ni) / double(ns) : 0.0;
                 cs = std::min(budget_sets, 8 * cs);
-                ci = std::min(budget_items, 8 * ci);
+                ci = std::min(budget_items, std::max(8 * ci, (unsigned long long)(1.25 * len * double(cs))));
                 label = "mineracao_passada_retentativa";
             }
             cx.abort_ovf = 0;

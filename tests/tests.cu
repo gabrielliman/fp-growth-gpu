@@ -73,6 +73,7 @@ OutputSummary summary_of_lines(const std::vector<std::string>& lines);
 // TODO 2.13: raízes pré-construídas nas árvores projetadas dos estouros, somadas
 // sobre as bases (variante de arena de 32 KB com todas as raízes pré-construídas).
 int64_t g_prebuilt_jobs = 0;
+int64_t g_forced_ovf = 0, g_forced_ovf_static = 0;  // estouros do gancho force_ovf_depth (arena automática)
 int64_t g_p2_sampled = 0;  // raízes com a base filtrada amostrada (TODO 2.3), somadas sobre as bases
 int64_t g_p2_long = 0;     // execuções com raízes escolhidas pelo caminho filtrado longo (lmin 0)
 int64_t g_batch_sets = 0;  // conjuntos estourados tratados em lote, somados sobre as bases
@@ -291,6 +292,23 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
                     expect(ms.n_overflow_tasks == 0, tag + " (sem estouros)");
                 }
+            // O gancho force_ovf_depth funciona (os kernels com ganchos de teste são
+            // outra instância do template, lançada só com ele ligado): com a arena
+            // automática não há estouros naturais (acima), então os estouros vêm do
+            // gancho. Só nas bases com algum sufixo de 2 itens com árvore não vazia.
+            for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic}) {
+                gpu::MineOptions mo;
+                mo.mode = mode;
+                mo.need_floor = 0;
+                mo.force_ovf_depth = 2;
+                gpu::MineStats ms;
+                ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                const std::string tag = label + ": estouro forcado na arena automatica" +
+                                        (mode == gpu::MineMode::Static ? " static" : " dynamic");
+                expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
+                if (mode == gpu::MineMode::Dynamic) g_forced_ovf += ms.n_overflow_tasks;
+                else g_forced_ovf_static += ms.n_overflow_tasks;
+            }
             // TODO 2.3: escolha das raízes pelo modelo de tempo e pela base
             // filtrada amostrada. (a) Com passo 1 a amostragem é exata: P2 de
             // cada raiz candidata pela arena == a calculada no host pela árvore
@@ -835,6 +853,8 @@ int main(int argc, char** argv) {
         check_any_order("sem itens frequentes", none, 2);
         check_summary("sem itens frequentes resumo", none, 2);
         expect(g_prebuilt_jobs > 0, "pre-construcao nas arvores dos estouros exercitada");
+        expect(g_forced_ovf > 0, "gancho de estouro forcado exercitado (dinamica)");
+        expect(g_forced_ovf_static > 0, "gancho de estouro forcado exercitado (estatica)");
         expect(g_p2_sampled > 0, "base filtrada amostrada exercitada");
         expect(g_p2_long > 0, "raizes escolhidas pelo caminho filtrado longo exercitadas");
         expect(g_batch_sets > 0, "estouros em lote exercitados");

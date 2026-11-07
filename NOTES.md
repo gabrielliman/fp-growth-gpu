@@ -1840,3 +1840,70 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   Resta no TODO 2.3 (c): accidents 0,1–0,2 com 8,7–9,2 GB (construções dentro
   das árvores prontas com N_b grande; a varredura mostrou 8–16 MB por bloco
   como o melhor ali, contra o teto de ~23 MB).
+
+## 2026-11-07 — Retentativa da passada única dimensionada pela tentativa abortada
+
+- **Diagnóstico.** mushroom 0,02 (dinâmica, low) em 0,95× desde o TODO 2.13: a
+  passada única começa com 4 M itemsets / 24 M itens e cresce 8× a cada
+  tentativa abortada. Com 22,6 M itemsets de ~10 itens (~225 M itens), a
+  segunda tentativa (32 M / 192 M) estoura pelos **itens**, já perto do fim, e
+  só a terceira (orçamento de 256 M itens) passa: `mineracao_passada_retentativa`
+  39 ms para duas tentativas, contra ~21 ms de uma mineração inteira.
+- **Mudança.** Os contadores da tentativa abortada continuam somando depois de o
+  buffer encher, então ni / ns é o comprimento médio dos itemsets; a capacidade
+  de itens da tentativa seguinte passa a ser max(8× a anterior, 1,25 × ns_cap ×
+  ni / ns), sem passar do orçamento.
+- **Hipótese** (intercalada, com saída, A = commit anterior): mushroom 0,02
+  mineração ~41,6 → ~23 ms (~1,8×; uma tentativa a menos, a que abortava perto
+  do fim); mushroom 0,03 e 0,05, chess e o resto iguais (a segunda tentativa já
+  passava, ou a saída passa do orçamento e vai para duas passadas, como mushroom
+  0,01).
+- **Medido** (intercalado, com saída, mediana de 7; `results/tmp/varre_saida.csv`):
+  **confirmado**, mushroom 0,02 mineração 45,1 → 24,6 ms (1,83×; previsto
+  ~1,8×), uma tentativa a menos; mushroom 0,01–0,05, chess 0,35–0,45,
+  accidents 0,1, retail e T10I4D100K 0,00003 iguais; as 70 saídas idênticas
+  por `cmp` à do binário anterior.
+
+## 2026-11-07 — Estática ~2 % mais lenta desde a 2.13: checagens no caminho quente
+
+- **Diagnóstico.** A causa provável anotada era o número de registradores (113 →
+  122), mas com 256 threads e 2 blocos por SM (limite pela memória
+  compartilhada de 40 KB) 122 registradores ainda cabem: a ocupação não muda.
+  Binários descartáveis (estática, sem saída, mediana de 5; `results/tmp/varre_hack*.csv`):
+  sem a checagem de aborto da saída (a cada 8 quadros) e sem o gancho de teste
+  `force_ovf` em `expand`, a estática fica 1,9–2,7 % mais rápida (chess 0,5–0,6,
+  kosarak 0,002, mushroom 0,05 acima de 2× o IQR); cada um dos dois responde
+  por ~1–1,5 %.
+- **Mudança.** (1) `expand`, `run_stack` e os dois kernels viram templates em
+  `kHooks`; a instância com os ganchos de teste só é lançada com
+  `force_ovf_depth` ligado. (2) A checagem de aborto passa a cada 64 quadros
+  (só importa numa tentativa que estoura; 64 quadros ainda são microssegundos).
+  Registradores dos kernels de produção: estática 122 → 120, dinâmica 118 →
+  120 (com ganchos: 122 e 118), sem pilha.
+- **Medido** (intercalado, sem saída, mediana de 5; `results/tmp/varre_m2_*.csv`):
+  estática 1,2–2,3 % mais rápida (chess 0,5–0,6 e mushroom 0,05 acima de 2× o
+  IQR; ~2/3 do ganho do binário sem nenhuma checagem); dinâmica neutra
+  (0,96–1,03×, nada acima do ruído; os 2 registradores a mais não pesam).
+- **Testes.** A mutação "nunca lançar a instância com ganchos" passava na
+  suíte: os testes de `force_ovf_depth` só conferiam a saída (que continua
+  certa sem os estouros forçados) e os contadores globais também recebiam
+  estouros naturais da arena de 32 KB. Novo: com a arena automática (sem
+  estouros naturais) e `force_ovf_depth = 2`, saída igual e estouros > 0, na
+  estática e na dinâmica. 5880 verificações, 0 falhas; a mutação agora dá 2
+  falhas.
+- **Hipótese da rodada** (itens 3a e 3b juntos; GPU estática e dinâmica nos três
+  conjuntos, Borgelt de controle, contra a rodada da etapa 2.3 c): mineração da
+  dinâmica mushroom 0,02 ~1,8× (low), o resto igual (±2 %); estática ~1,01–1,02×
+  em média geométrica, com chess, mushroom e kosarak 1,01–1,03×.
+- **Resultado da rodada** (itens 3a e 3b; GPU estática e dinâmica nos três
+  conjuntos, Borgelt 1,01× no common e 0,99× no low; 930 execuções, todas
+  válidas; `results/comparacao_m3/`, anteriores em `results/pre_m3/`).
+  **Confirmado:** mushroom 0,02 mineração da dinâmica 41,6 → 23,4 ms (1,78×;
+  previsto ~1,8×) e, não previsto, da estática 789 → 522 ms (1,51×: a estática
+  também usa a passada única, e a terceira tentativa dela era uma mineração
+  inteira); estática 1,01–1,02× em 33 configurações dos três conjuntos (média
+  geométrica da mineração 1,00× common, 1,03× low, 1,01× large; previsto
+  ~1,01–1,02×). Piores acima de 2× o IQR, pequenos: dinâmica mushroom 0,03
+  0,95× (0,66 ms; igual na intercalada), 0,01 0,98×, chess 0,6 0,98× (0,09
+  ms), T10I4D10M 0,0001 0,99×; estática retail 0,005 0,81× (0,16 ms numa
+  mineração de 0,7 ms).
