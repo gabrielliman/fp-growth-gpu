@@ -285,6 +285,10 @@ struct MineOptions {
     // Só para testes: teto da memória que os estouros em lote consideram disponível
     // (força a divisão dos lotes e a volta ao caminho em série); 0 = sem teto.
     size_t batch_mem = 0;
+    // Piso da necessidade de memória de uma construção no dimensionamento da
+    // arena (64 KB). Só para testes: com 0, a arena fica no limite calculado
+    // (bounded_need), e uma subestimação vira estouro (TODO 2.3 c).
+    size_t need_floor = size_t(64) << 10;
     std::string block_stats_path;     // CSV com instrumentação por bloco
     std::string task_log_path;        // CSV com cada árvore condicional construída (--task-log)
     // Se não vazio (rank -> id original), a saída é ordenada na GPU pela chave

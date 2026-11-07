@@ -1779,3 +1779,64 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   0,005 6,4 contra 6,3–6,4; T10I4D10M 0,001 127–129 contra 124–125, dentro de
   2× o IQR nas varreduras intercaladas) e accidents, webdocs e T40I10D1M sem
   perda além do ruído. O TODO 2.3 (a, b) está resolvido; resta o (c).
+
+## 2026-11-07 — TODO 2.3 (c): arena pelo limite de nós da árvore condicional
+
+- **Diagnóstico** (varredura de `--arena-kb`, mineração sem saída, mediana de
+  5; `results/tmp/varre_arena.csv`). A arena automática do accidents 0,3 é de
+  ~22 MB por bloco (5,7 GB; a preparação leva 9 de 14 ms, a reserva custa
+  ~1 ms por GB), mas 4 MB bastam sem nenhum estouro (14,3 → 10,4 ms); 0,4: 2 MB
+  (8,3 → 7,2), 0,6: 1 MB (3,9 → 3,0), 0,2: 8 MB com 1 estouro (50,6 → 39,8). A
+  estimativa é ~4× conservadora porque `build_need` supõe N ≤ P2 ≤ P (árvore
+  condicional com um nó por item da base), e no accidents N / P2 fica em
+  ~0,001–0,01. Encolher por um fator fixo não serve: no T10I4D10M 0,0001 (N /
+  P2 ~0,5) a estimativa é quase justa, e com 4 MB vêm 200 estouros (435 → 639
+  ms).
+- **Limite novo** (`bounded_need`): pela contagem das reservas de
+  `build_conditional`, a memória é P + 2 P2 + 3 m + (9 + lv) n2 + 6 N + 4 y
+  inteiros; com P2 ≤ P, n2 ≤ m e **N ≤ min(P, N_b)**, onde N_b é o número de nós
+  da árvore de origem com item menor que y (cada nó da árvore condicional
+  filtrada vem de um ancestral distinto de um nó de y, e os ancestrais têm
+  itens menores). É um limite superior: não cria estouros. N_b sai de graça:
+  nas árvores pré-construídas, da soma prefixada do histograma de nós por item
+  que a pré-construção já calcula; na árvore global, do próprio cabeçalho
+  (`header_offsets[y]`, agrupado por item crescente). A escolha das raízes
+  (critério de arena da etapa anterior) continua com a estimativa antiga; só
+  o dimensionamento da arena usa o limite novo (`root_need_arena_`), na
+  dinâmica e na estática.
+- **Medido no caminho** (intercalado contra o commit anterior, mediana de 5;
+  `results/tmp/varre_c2_*.csv`). Dinâmica: accidents 0,3 13,9 → 11,5 ms
+  (1,20×; 5,7 → 3,3 GB), 0,4 1,14× (2,2 → 1,4 GB), 0,6 1,14× (1,2 → 0,7 GB),
+  mushroom 0,1 1,05×, webdocs 0,2 1,04×, chess 1,01–1,03×; accidents 0,1–0,2,
+  kosarak, retail, T10I4D100K, T10I4D10M e T40I10D1M iguais (a arena ali é o
+  teto, ou N_b ~ P). Estática: accidents 0,4 1,07×, 0,3 1,01×, o resto igual.
+  Nenhum estouro novo. O accidents 0,2 continua com 8,7 GB: as construções
+  dentro das árvores prontas dele têm N_b grande.
+- **Testes.** Novo: arena automática, estática e dinâmica, sem e com todas as
+  raízes pré-construídas: saída igual e **nenhum estouro** (uma subestimação
+  só aparece como estouro, porque a saída continua certa). Gancho de teste
+  `MineOptions::need_floor` (piso de 64 KB da necessidade; 0 nos testes): sem
+  ele, nas bases pequenas da suíte o piso escondia as necessidades dentro das
+  árvores prontas. 5764 verificações, 0 falhas. Teste do teste: limite
+  contado em bytes em vez de inteiros (15 falhas: estouros na estática, na
+  dinâmica e nas bases de muitos itens); N_b = 0 e necessidade / 4 só nas
+  árvores prontas (1 falha, na variante com todas pré-construídas).
+- **Hipótese da medição** (GPU estática e dinâmica nos três conjuntos, Borgelt
+  de controle, contra a rodada da etapa anterior): mineração da dinâmica
+  accidents 0,3 ~1,2×, 0,4 e 0,6 ~1,1×, mushroom e chess ~1,0–1,05×, webdocs
+  0,2 ~1,04×; estática accidents 0,4 ~1,07×; o resto igual (±2 %). No total, o
+  ganho é a mesma diferença absoluta (2,3 ms no accidents 0,3, ~0,5 ms no 0,6).
+- **Resultado** (GPU estática e dinâmica nos três conjuntos, Borgelt de
+  controle 1,00× no common e no low; 930 execuções, todas válidas;
+  `results/comparacao_23c/`, anteriores em `results/pre_23c/`). **Confirmado:**
+  mineração da dinâmica accidents 0,3 1,12× no common (13,98 → 12,49 ms;
+  previsto ~1,2×) e 1,15× no low, 0,4 1,12×, 0,6 1,16× (previsto ~1,1×),
+  mushroom 0,1 1,10×, chess 0,6 1,08×, webdocs 0,2 1,04× (previsto ~1,04×);
+  média geométrica 1,03× no common, 1,01× no low e no large. Estática:
+  accidents 0,4 1,04× (previsto ~1,07×), 0,6 1,05×, 0,3 1,01×; o resto 1,00×.
+  Piores acima de 2× o IQR, todos sem mudança de arena (deriva): dinâmica
+  kosarak 0,01 0,97× (0,13 ms), estática T40I10D1M 0,01 e kosarak_x8 0,00085
+  0,99× (a "antes" da estática é a rodada dos estouros em lote, de dias atrás).
+  Resta no TODO 2.3 (c): accidents 0,1–0,2 com 8,7–9,2 GB (construções dentro
+  das árvores prontas com N_b grande; a varredura mostrou 8–16 MB por bloco
+  como o melhor ali, contra o teto de ~23 MB).

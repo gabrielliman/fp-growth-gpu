@@ -1594,9 +1594,9 @@ public:
                 stats_.n_prebuilt = int64_t(ys.size());
                 root_pre_.assign(n_items, 0);
                 for (int32_t y : ys) root_pre_[y] = 1;
-                task_need = size_t(64) << 10;
+                task_need = opt_.need_floor;
                 for (int32_t y = 0; y < n_items; ++y)
-                    if (!pre_has_[y]) task_need = std::max(task_need, root_need_[y]);
+                    if (!pre_has_[y]) task_need = std::max(task_need, root_need_arena_[y]);
                 for (size_t nd : needs) task_need = std::max(task_need, nd);
             }
         }
@@ -1818,6 +1818,17 @@ public:
     static size_t build_need(size_t m, size_t p, int32_t y) {
         const size_t lv = size_t(sparse_levels(int32_t(std::min<size_t>(std::max<size_t>(m, 1), INT32_MAX))));
         return 4 * (9 * p + (13 + lv) * m + 5 * size_t(y)) + 64 * 16;
+    }
+
+    // TODO 2.3 (c): memória de build_conditional com m nós do item, base de p
+    // itens e no máximo nb nós na árvore condicional. Pela contagem das reservas
+    // de build_conditional: P + 2 P2 + 3 m + (9 + lv) n2 + 6 N + 4 y inteiros,
+    // com P2 <= P, n2 <= m e N <= min(P2, nb). build_need é o caso nb = P (N <=
+    // P2 <= P), ~4x conservador no accidents, onde a árvore condicional tem
+    // N / P2 ~0,001–0,01 (NOTES, 2026-11-07).
+    static size_t bounded_need(size_t m, size_t p, size_t nb, int32_t y) {
+        const size_t lv = size_t(sparse_levels(int32_t(std::min<size_t>(std::max<size_t>(m, 1), INT32_MAX))));
+        return 4 * (3 * p + (12 + lv) * m + 6 * std::min(p, nb) + 5 * size_t(y)) + 64 * 16;
     }
 
     // Etapa 4.2: constrói juntas, pela grade inteira, as árvores condicionais de
@@ -2054,10 +2065,17 @@ public:
                 V.parent = d + L.parent;
                 V.depth = d + L.depth;
                 V.hdr_nodes = d + L.hdr_nodes;
-                for (int32_t i = 0; i < y; ++i)
+                // TODO 2.3 (c): a árvore condicional de i tem no máximo tantos nós
+                // quantos os nós da árvore pronta com itens menores que i (cada nó
+                // dela vem de um ancestral distinto de um nó de i).
+                int64_t below = 0;  // nós da árvore pronta com item < i
+                for (int32_t i = 0; i < y; ++i) {
+                    const int64_t hi = hhc[int64_t(q) * Y + i];
                     if (sup[i])
-                        needs[k] = std::max(needs[k], build_need(size_t(hhc[int64_t(q) * Y + i]),
-                                                                 size_t(hsum[int64_t(q) * Y + i]), i));
+                        needs[k] = std::max(needs[k], bounded_need(size_t(hi), size_t(hsum[int64_t(q) * Y + i]),
+                                                                   size_t(below), i));
+                    below += hi;
+                }
                 // Custo de cada filho (base da construção), na ordem de fitems.
                 for (int32_t f = 0; f < nf; ++f) po.cost[key].push_back(int64_t(hsum[int64_t(q) * Y + fit[f]]));
             }
@@ -2080,7 +2098,7 @@ public:
     // build_conditional), mais a árvore guardada (até 5P + 3y).
     void estimate_needs(const DeviceTree& t, size_t& task_need, size_t& tree_sum) {
         const int32_t n = t.n_items;
-        task_need = size_t(64) << 10;
+        task_need = opt_.need_floor;
         tree_sum = 0;
         if (n == 0 || t.n_nodes == 0) return;
         dvec<int32_t> d(t.n_nodes);
@@ -2099,11 +2117,15 @@ public:
         root_base_ = hp;  // tamanho da base de cada item raiz (usado na divisão)
         root_off_ = off;
         root_need_.assign(n, 0);
+        root_need_arena_.assign(n, 0);
         for (int32_t y = 0; y < n; ++y) {
             const size_t m = size_t(off[y + 1] - off[y]), p = size_t(hp[y]);
             const size_t need = build_need(m, p, y);
             root_need_[y] = need;
-            task_need = std::max(task_need, need);
+            // A arena usa o limite mais justo (TODO 2.3 c): os nós com item < y
+            // da árvore são off[y] (cabeçalho agrupado por item crescente).
+            root_need_arena_[y] = std::min(need, bounded_need(m, p, size_t(off[y]), y));
+            task_need = std::max(task_need, root_need_arena_[y]);
             tree_sum += 4 * (5 * p + 3 * size_t(y));
         }
     }
@@ -2837,6 +2859,7 @@ private:
     std::vector<int64_t> root_base_;
     std::vector<int32_t> root_off_;    // cabeçalho da árvore global no host
     std::vector<size_t> root_need_;    // memória da construção de primeiro nível de cada item
+    std::vector<size_t> root_need_arena_;  // o mesmo com o limite de nós (bounded_need), para dimensionar a arena
     std::vector<int64_t> p2_;          // base filtrada estimada por amostragem (sample_p2), -1 = não estimada
     std::vector<char> root_pre_;       // raízes pré-construídas pela etapa 4.2 (para o --task-log)
     // Etapa 4.2: árvores pré-construídas, por item raiz da árvore global.

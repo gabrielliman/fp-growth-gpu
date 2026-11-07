@@ -270,6 +270,27 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
                 }
             }
+            // TODO 2.3 (c): a arena automática é dimensionada por um limite
+            // superior da memória das construções (bounded_need, com o número de
+            // nós limitado pelos nós de itens menores); nas bases da suíte ela
+            // nunca chega ao teto, então nenhuma construção pode estourar.
+            for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic})
+                for (int pre_all = 0; pre_all < 2; ++pre_all) {
+                    gpu::MineOptions mo;
+                    mo.mode = mode;
+                    mo.need_floor = 0;  // arena no limite calculado
+                    if (pre_all) {  // todas as raízes pré-construídas (necessidades dentro das árvores prontas)
+                        mo.prebuild_min = 1;
+                        mo.prebuild_rel = 0;
+                    }
+                    gpu::MineStats ms;
+                    ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
+                    const std::string tag = label + ": arena automatica" +
+                                            (mode == gpu::MineMode::Static ? " static" : " dynamic") +
+                                            (pre_all ? " (todas pre-construidas)" : "");
+                    expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
+                    expect(ms.n_overflow_tasks == 0, tag + " (sem estouros)");
+                }
             // TODO 2.3: escolha das raízes pelo modelo de tempo e pela base
             // filtrada amostrada. (a) Com passo 1 a amostragem é exata: P2 de
             // cada raiz candidata pela arena == a calculada no host pela árvore
