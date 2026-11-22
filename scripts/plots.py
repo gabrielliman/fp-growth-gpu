@@ -206,7 +206,12 @@ def fig_grain(med):
         return None
     g = pd.read_csv(path)
     g = g[g.valido == 1]
+    g["grain"] = g.grain.astype(str)
     stats = g.groupby(["dataset", "minsup", "grain"]).mineracao_ms.agg(["median", "std"]).reset_index()
+    auto = stats[stats.grain == "auto"]
+    stats = stats[stats.grain != "auto"].copy()
+    stats["grain"] = stats.grain.astype(int)
+    stats = stats.sort_values(["dataset", "grain"])
     fig, axes = plt.subplots(2, 3, figsize=(12, 6.5))
     for ax, d in zip(axes.flat, DATASETS):
         sub = stats[stats.dataset == d]
@@ -214,6 +219,10 @@ def fig_grain(med):
         ax.errorbar(x, sub["median"], yerr=sub["std"], marker="o", markersize=5, color=COLORS["gpu_dynamic"],
                     label=LABELS["gpu_dynamic"], capsize=3)
         s = MID[d]
+        a = auto[auto.dataset == d]
+        if len(a):
+            ax.axhline(float(a["median"].iloc[0]), color=COLORS["gpu_dynamic"], linestyle="-.", linewidth=1.5,
+                       label="grain auto (padrão)")
         if ("gpu_static", d, s) in med.index:
             ax.axhline(med.loc[("gpu_static", d, s), "mineracao"], color=COLORS["gpu_static"], linestyle="--",
                        linewidth=1.5, label=LABELS["gpu_static"])
@@ -418,7 +427,7 @@ def tables(raw, runs, med, sd, blocks, grain, threads=None):
                        f"{intf(meta.loc[c, 'enfileiradas'])} |")
 
     out.append("\n## Balanceamento (6.5): tempo do bloco mais lento / tempo médio\n")
-    out.append("| Dataset | minsup | estática | dinâmica (grain 64) |\n| --- | --- | ---: | ---: |")
+    out.append("| Dataset | minsup | estática | dinâmica (grain auto) |\n| --- | --- | ---: | ---: |")
     for d in DATASETS:
         for s in sorted(med.loc["seq"].loc[d].index, reverse=True):
             b, c = ("gpu_static", d, s), ("gpu_dynamic", d, s)

@@ -9,6 +9,12 @@ Conjunto de thresholds: FPG_SET=common (padrão, results/) ou low
           1 aquecimento + REPS medidas; grava results/raw.csv e results/runs.csv.
   grain   6.4  dinâmica com vários --grain num suporte por dataset; results/grain.csv.
   blocks  6.5  instrumentação por bloco (estática e dinâmica); results/blocks/*.csv.
+  ablacao ablação no código final: a dinâmica com todas as otimizações contra
+          variantes com uma delas desligada (VARIANTES), em todas as
+          configurações do conjunto; results/.../ablacao.csv.
+  memoria memória de pico: RSS do host (/usr/bin/time) de todas as
+          implementações e pico da GPU do fpg_gpu, uma execução por
+          configuração; results/.../memoria.csv.
 
 Toda execução grava a saída canônica e o hash é comparado com o do sequencial
 na mesma configuração; uma execução com saída diferente é marcada como inválida.
@@ -30,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gpuutil import CONFIGS, MID, NO_OUTPUT, OUT_ANY, RESULTS_DIR, ROOT, limited, parse_csv, parse_kv, wait_gpu  # noqa: E402
 
 REPS = int(os.environ.get("REPS", "5"))
-GRAINS = [0, 16, 64, 256, 1024, 4096]
+GRAINS = [0, 16, 64, 256, 1024, 4096, "auto"]
 IMPLS = {
     "seq": ["fpg_seq"],
     "cpu_borgelt": ["fpg_borgelt"],       # baseline de CPU: fpgrowth de Borgelt (third_party/borgelt)
@@ -40,6 +46,21 @@ IMPLS = {
     "gpu_apriori": ["fpg_apriori_gpu"],   # baseline: Apriori em GPU (estilo GPApriori)
     "gpu_eclat": ["fpg_eclat_gpu"],       # baseline: Eclat em GPU (estilo Frontier Expansion)
 }
+# Ablação: cada variante desliga uma otimização da versão final (dinâmica,
+# grain auto, pré-construção, estouros em lote, passada única, construção por
+# radix com escolha automática, contagem por histograma em memória compartilhada).
+VARIANTES = {
+    "final": ["--mine=dynamic"],
+    "estatica": ["--mine=static"],
+    "grain_64": ["--mine=dynamic", "--grain", "64"],
+    "sem_preconstrucao": ["--mine=dynamic", "--prebuild-min", "0"],
+    "estouros_serie": ["--mine=dynamic", "--estouros", "serie"],
+    "duas_passadas": ["--mine=dynamic", "--two-pass"],
+    "construcao_merge": ["--mine=dynamic", "--build-sort", "merge"],
+    "contagem_v1": ["--mine=dynamic", "--count", "v1"],
+}
+ETAPAS_ABL = ["leitura", "transferencia_h2d", "contagem", "preprocessamento", "construcao", "mineracao",
+              "transferencia_d2h", "escrita", "total"]
 # Binários que só usam a CPU (não esperam a GPU ficar livre).
 CPU_BINS = {"fpg_seq", "fpg_borgelt", "fpg_omp"}
 THREADS = [1, 2, 4, 8, 12, 24]
@@ -71,11 +92,12 @@ def summary_of_file(path):
     return f"{kv.get('itemsets', '?')}:{kv.get('soma_suportes', '?')}:{kv.get('hash_saida', '?')}"
 
 
-def run_once(impl_cmd, ds, minsup, extra=()):
+def run_once(impl_cmd, ds, minsup, extra=(), rss=False):
     """Roda uma vez. Devolve (tempos, kv, wall_s, sha256 da saída, status), com
     status "ok", "timeout" ou "erro". Com NO_OUTPUT, no lugar do sha256 vem o
     resumo da saída, "itemsets:soma_suportes:hash_saida"; com OUT_ANY, o mesmo
-    resumo, calculado do arquivo."""
+    resumo, calculado do arquivo. Com rss=True, o processo roda sob
+    /usr/bin/time e kv ganha rss_pico_KB (RSS máximo do host)."""
     os.makedirs(TMP, exist_ok=True)
     out = os.path.join(TMP, "out.txt")
     sink = ["--no-output"] if NO_OUTPUT else ["--out", out]
@@ -83,6 +105,8 @@ def run_once(impl_cmd, ds, minsup, extra=()):
         sink += ["--out-order", "any"]
     cmd = [os.path.join(ROOT, "build", impl_cmd[0]), os.path.join(ROOT, "data", ds + ".dat"),
            "--minsup", str(minsup)] + sink + impl_cmd[1:] + list(extra)
+    if rss:
+        cmd = ["/usr/bin/time", "-f", "rss_pico_KB=%M"] + cmd
     env = dict(os.environ)
     if impl_cmd[0] not in CPU_BINS:
         env["CUDA_VISIBLE_DEVICES"] = wait_gpu()
@@ -97,6 +121,10 @@ def run_once(impl_cmd, ds, minsup, extra=()):
         status = "timeout" if p.returncode in (124, 137) and wall >= TIMEOUT - 1 else "erro"
         return None, {}, wall, f"rc={p.returncode}: {p.stderr.strip()[-200:]}", status
     kv = parse_kv(p.stderr)
+    if rss:
+        for line in p.stderr.splitlines():
+            if line.startswith("rss_pico_KB="):
+                kv["rss_pico_KB"] = line.split("=", 1)[1]
     if NO_OUTPUT:
         digest = f"{kv.get('itemsets', '?')}:{kv.get('soma_suportes', '?')}:{kv.get('hash_saida', '?')}"
     elif OUT_ANY:
@@ -217,7 +245,7 @@ def cmd_grain():
                 w.writerow([ds, s, g, rep, valid, t.get("mineracao", ""), t.get("total", ""),
                             kv.get("enfileiradas", ""), kv.get("desbalanceamento", "")])
                 f.flush()
-                print(f"grain {ds:11s} {s:<8g} g={g:<5d} rep={rep} mine={t.get('mineracao', float('nan')):9.2f} ms "
+                print(f"grain {ds:11s} {s:<8g} g={str(g):<5s} rep={rep} mine={t.get('mineracao', float('nan')):9.2f} ms "
                       f"{'OK' if valid else 'INVALIDO'}", flush=True)
 
 
@@ -260,5 +288,60 @@ def cmd_blocks():
                   f"{'OK' if digest == ref else 'INVALIDO'}", flush=True)
 
 
+def cmd_ablacao():
+    path = os.path.join(RESULTS_DIR, "ablacao.csv")
+    done = done_keys(path, 3)
+    f, w = open_csv(path, ["variante", "dataset", "minsup", "rep", "valido", "status"] + ETAPAS_ABL
+                    + ["estouros", "itemsets"])
+    for ds, sups in CONFIGS.items():
+        for s in sups:
+            ref = None
+            for var, args in VARIANTES.items():
+                if (var, ds, str(s)) in done:
+                    continue
+                if ref is None:
+                    ref = reference(ds, s)[0]
+                for rep in range(REPS + 1):  # rep 0 = aquecimento, descartada
+                    t, kv, wall, digest, status = run_once(["fpg_gpu"] + args, ds, s)
+                    if status == "ok" and (ref is None or digest != ref):
+                        status = "diferente"
+                    if rep == 0 and status == "ok":
+                        continue
+                    t = t or {}
+                    w.writerow([var, ds, s, rep, int(status == "ok"), status] + [t.get(e, "") for e in ETAPAS_ABL]
+                               + [kv.get("estouros", ""), kv.get("itemsets", "")])
+                    f.flush()
+                    print(f"ablacao {var:18s} {ds:11s} {s:<8g} rep={rep} total={t.get('total', float('nan')):10.1f} ms "
+                          f"{status.upper()}", flush=True)
+                    if status == "timeout":
+                        break
+
+
+def cmd_memoria():
+    path = os.path.join(RESULTS_DIR, "memoria.csv")
+    done = done_keys(path, 3)
+    f, w = open_csv(path, ["impl", "dataset", "minsup", "valido", "status", "rss_pico_MB", "mem_gpu_pico_MB",
+                           "itemsets", "total_ms"])
+    for ds, sups in CONFIGS.items():
+        for s in sups:
+            ref = None
+            for impl, icmd in IMPLS.items():
+                if (impl, ds, str(s)) in done:
+                    continue
+                if ref is None:
+                    ref = reference(ds, s)[0]
+                t, kv, wall, digest, status = run_once(icmd, ds, s, rss=True)
+                if status == "ok" and (ref is None or not same_output(impl, digest, ref)):
+                    status = "diferente"
+                rss = kv.get("rss_pico_KB", "")
+                rss_mb = f"{int(rss) / 1024:.1f}" if rss else ""
+                w.writerow([impl, ds, s, int(status == "ok"), status, rss_mb, kv.get("mem_gpu_pico_MB", ""),
+                            kv.get("itemsets", ""), (t or {}).get("total", "")])
+                f.flush()
+                print(f"memoria {impl:12s} {ds:11s} {s:<8g} rss={rss_mb} MB gpu={kv.get('mem_gpu_pico_MB', '')} MB "
+                      f"{status.upper()}", flush=True)
+
+
 if __name__ == "__main__":
-    {"main": cmd_main, "grain": cmd_grain, "blocks": cmd_blocks, "threads": cmd_threads}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
+    {"main": cmd_main, "grain": cmd_grain, "blocks": cmd_blocks, "threads": cmd_threads, "ablacao": cmd_ablacao,
+     "memoria": cmd_memoria}[sys.argv[1] if len(sys.argv) > 1 else "main"]()

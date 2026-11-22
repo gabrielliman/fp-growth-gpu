@@ -122,6 +122,19 @@ def main(out_path):
     nrep = int(runs.groupby(["impl", "dataset", "minsup"]).size().median())
     n_runs = len(runs)
     n_grain = len(grain)
+    n_inval = int((runs.valido == 0).sum() - (runs.status == "timeout").sum()) + int((grain.valido == 0).sum())
+    n_timeout = int((runs.status == "timeout").sum())
+    testes = estresse = None
+    tp = os.path.join(ROOT, "results", "tests.txt")
+    if os.path.exists(tp):
+        for line in open(tp):
+            if "verificacoes" in line:
+                testes = line.split()[0]
+    sp_ = os.path.join(ROOT, "results", "stress_dynamic.txt")
+    if os.path.exists(sp_):
+        for line in open(sp_):
+            if line.startswith("total="):
+                estresse = dict(x.split("=") for x in line.split())
 
     def core(impl, d, s):
         return sum(M(impl, d, s, c) for c in CORE)
@@ -281,9 +294,13 @@ def main(out_path):
         c = cfg.loc[d].iloc[0]
         w(f"| {d} | {KIND[d]} | {num(c.transacoes_orig, 0)} | {num(c.itens_distintos, 0)} | {num(c.tam_medio, 1)} | "
           f"{num(c.tam_max, 0)} | {' · '.join(sup(s) for s in sorted(CONFIGS[d], reverse=True))} |")
-    w("\nOs suportes são os mais usados com estes datasets na literatura FIMI (a tabela do plano original). "
-      "O conjunto com suportes reduzidos está descrito em `reports/relatorio_fases.md` (números anteriores à "
-      "correção da seção 11); suas medições serão refeitas em `results/low_support/` (TODO 1.1).\n")
+    if LOW:
+        w("\nOs suportes reduzidos foram escolhidos para que o sequencial leve de décimos de segundo a dezenas de "
+          "segundos; o conjunto principal, com os suportes mais usados na literatura FIMI, está em "
+          "`reports/relatorio_fases_suporte_padrao.md`.\n")
+    else:
+        w("\nOs suportes são os mais usados com estes datasets na literatura FIMI (a tabela do plano original). "
+          "O conjunto complementar, com suportes reduzidos, está em `reports/relatorio_fases_suporte_reduzido.md`.\n")
     w("**O que cada configuração produz** (maior suporte → menor suporte):\n")
     w("| Dataset | Itens frequentes | Nós da FP-tree | Itemsets frequentes |")
     w("| --- | ---: | ---: | ---: |")
@@ -306,8 +323,20 @@ def main(out_path):
     w("- O sequencial é idêntico ao `fpgrowth` 6.21 de Christian Borgelt em 12 casos e às saídas calculadas "
       "à mão em 5 datasets minúsculos.")
     w(f"- Toda execução do benchmark teve o hash da saída comparado com o do sequencial: {n_runs} execuções "
-      f"principais mais {n_grain} de `grain`, **nenhuma inválida**.")
-    w("- A suíte `tests` tem 535 verificações; a versão dinâmica rodou 420 vezes seguidas sem travar.\n")
+      f"principais mais {n_grain} de `grain`, "
+      + ("**nenhuma inválida**" if n_inval == 0 else f"**{n_inval} inválidas**")
+      + (f" ({n_timeout} execuções dos baselines pararam no tempo limite e não entram nas comparações)."
+         if n_timeout else "."))
+    linha = []
+    if testes:
+        linha.append(f"a suíte `tests` tem {num(int(testes), 0)} verificações (`results/tests.txt`)")
+    if estresse:
+        linha.append(f"o teste de estresse da dinâmica rodou {estresse['total']} execuções com "
+                     f"{estresse['problemas']} problemas (`results/stress_dynamic.txt`)")
+    if linha:
+        txt = "; ".join(linha)
+        w("- " + txt[0].upper() + txt[1:] + ".")
+    w("")
     w("---\n")
 
     # ------------------------------------------------- 3. algoritmo e tempos
@@ -619,24 +648,26 @@ def main(out_path):
         w(f"| {d} | {sup(MID[d])} | {pct(100 * eff[(d, 's')])} | {pct(100 * (W / 256) / b.busy_ms.max())} |")
     w("\n### 9.4 Ideia 3 — Ajuste da granularidade (`grain`)\n")
     gm = grain[grain.valido == 1].groupby(["dataset", "grain"]).mineracao_ms.median().unstack("grain")
-    w("Mineração dinâmica em ms, suporte intermediário; o melhor em negrito:\n")
+    fixos = sorted([c for c in gm.columns if c != "auto"], key=int)
+    gm = gm[fixos + (["auto"] if "auto" in gm.columns else [])]
+    melhor = gm[fixos].min(axis=1)
+    w("Mineração dinâmica em ms, suporte intermediário; o melhor grain fixo em negrito:\n")
     w("| Dataset | minsup | Estática | " + " | ".join(f"g = {c}" for c in gm.columns)
-      + " | Melhor vs. estática | 64 vs. melhor |")
+      + " | Melhor vs. estática | auto / melhor fixo |")
     w("| --- | --- | ---: | " + " | ".join("---:" for _ in gm.columns) + " | ---: | ---: |")
     for d in DATASETS:
-        bst = gm.loc[d].idxmin()
+        bst = gm.loc[d, fixos].idxmin()
         cells = [f"**{num(gm.loc[d, c])}**" if c == bst else num(gm.loc[d, c]) for c in gm.columns]
         stt = M("gpu_static", d, MID[d], "mineracao")
+        aut = num(gm.loc[d, "auto"] / melhor[d], 2) if "auto" in gm.columns else "—"
         w(f"| {d} | {sup(MID[d])} | {num(stt)} | " + " | ".join(cells)
-          + f" | {sp(stt / gm.loc[d].min())} | {sp(gm.loc[d, 64] / gm.loc[d].min())} |")
-    worst = max(DATASETS, key=lambda d: gm.loc[d, 64] / gm.loc[d].min())
-    w(f"\nO melhor grain fica entre {min(gm.loc[d].idxmin() for d in DATASETS)} e "
-      f"{max(gm.loc[d].idxmin() for d in DATASETS)}. O padrão 64 fica a até "
-      f"{sp(gm.loc[worst, 64] / gm.loc[worst].min())} do melhor ({worst} {sup(MID[worst])}; a causa não foi "
-      "investigada); nos outros datasets fica a no máximo "
-      f"{sp(max(gm.loc[d, 64] / gm.loc[d].min() for d in DATASETS if d != worst))}. Grains ≥ 1024 fazem a "
-      "dinâmica voltar ao tempo da estática onde há carga desigual (chess, mushroom, kosarak). (Tabela acima: "
-      "experimento antigo, anterior às etapas 3 e 4.)\n")
+          + f" | {sp(stt / melhor[d])} | {aut} |")
+    w(f"\nO melhor grain fixo fica entre {min(int(gm.loc[d, fixos].idxmin()) for d in DATASETS)} e "
+      f"{max(int(gm.loc[d, fixos].idxmin()) for d in DATASETS)}, e muda com o dataset. "
+      + (f"O `grain` automático (padrão) fica entre {num((gm['auto'] / melhor).min(), 2)} e "
+         f"{num((gm['auto'] / melhor).max(), 2)} vezes o tempo do melhor grain fixo de cada dataset. "
+         if "auto" in gm.columns else "")
+      + "Grains grandes (≥ 1024) fazem a dinâmica voltar ao tempo da estática onde a carga é desigual.\n")
     va = os.path.join(ROOT, "results", "grain_auto", "varredura.csv")
     if os.path.exists(va):
         v = pd.read_csv(va)

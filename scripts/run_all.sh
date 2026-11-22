@@ -7,6 +7,8 @@
 #                  (results/low_support/); ver scripts/gpuutil.py
 #   STEPS          etapas a rodar, separadas por espaço (padrão: todas)
 #                  build data tests reference validate stress bench micro report
+#                  (bench inclui a ablação e a memória de pico; FPG_SET=large roda
+#                  essas duas com "STEPS=bench" usando bench.py ablacao/memoria)
 #   PY             interpretador Python com pandas e matplotlib (padrão: python3)
 #   BORGELT        binário fpgrowth de C. Borgelt (etapa "reference"; padrão
 #                  build/fpgrowth_borgelt, de scripts/build_borgelt.sh)
@@ -46,7 +48,10 @@ fi
 
 if has tests; then
   echo "== testes"
-  systemd-run --user --scope -q -p MemoryMax=$(fpg_mem_limit) ./build/tests
+  # A última linha ("N verificacoes, M falhas") vai para results/tests.txt, lida pelo relatório.
+  systemd-run --user --scope -q -p MemoryMax=$(fpg_mem_limit) ./build/tests > results/tmp/tests.log 2>&1 \
+    || { tail -20 results/tmp/tests.log; exit 1; }
+  tail -1 results/tmp/tests.log | tee results/tests.txt
 fi
 
 if has reference; then
@@ -73,12 +78,14 @@ fi
 
 if has bench; then
   echo "== benchmarks ($FPG_SET → $DIR)"
-  rm -f "$DIR/raw.csv" "$DIR/runs.csv" "$DIR/grain.csv"
+  rm -f "$DIR/raw.csv" "$DIR/runs.csv" "$DIR/grain.csv" "$DIR/ablacao.csv" "$DIR/memoria.csv"
   rm -rf "$DIR/blocks"
   "$PY" scripts/bench_build.py
   "$PY" scripts/bench.py main
   "$PY" scripts/bench.py grain
   "$PY" scripts/bench.py blocks
+  "$PY" scripts/bench.py ablacao
+  "$PY" scripts/bench.py memoria
 fi
 
 if has micro; then
@@ -98,6 +105,8 @@ if has report; then
   out=reports/relatorio_fases_suporte_padrao.md
   [ "$FPG_SET" = low ] && out=reports/relatorio_fases_suporte_reduzido.md
   "$PY" scripts/relatorio_fases.py "$out"
+  # Ablação e memória juntam os três conjuntos (common, low, large).
+  "$PY" scripts/relatorio_ablacao.py
 fi
 
 echo "pronto"
