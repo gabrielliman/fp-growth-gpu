@@ -161,7 +161,7 @@ Pico de memória da GPU usada pelo processo (inclui as arenas e o pool reservado
 
 ## Balanceamento (6.5): tempo do bloco mais lento / tempo médio
 
-| Dataset | minsup | estática | dinâmica (grain 64) |
+| Dataset | minsup | estática | dinâmica (grain auto) |
 | --- | --- | ---: | ---: |
 | chess | 0,8 | 4,4× | 2,18× |
 | chess | 0,7 | 4,2× | 1,23× |
@@ -192,18 +192,18 @@ Distribuição detalhada (suporte intermediário, `results/blocks/`):
 
 | Dataset | impl | blocos | média (ms) | máx (ms) | máx/média |
 | --- | --- | ---: | ---: | ---: | ---: |
-| chess | GPU estática | 34 | 21,9 | 131 | 5,96× |
-| chess | GPU dinâmica | 256 | 3,2 | 4,3 | 1,35× |
-| mushroom | GPU estática | 56 | 3,5 | 21,4 | 6,17× |
-| mushroom | GPU dinâmica | 256 | 0,814 | 7,1 | 8,74× |
-| accidents | GPU estática | 30 | 9,3 | 19,7 | 2,11× |
-| accidents | GPU dinâmica | 256 | 1,2 | 23,7 | 19,77× |
-| T10I4D100K | GPU estática | 741 | 0,202 | 2,1 | 10,17× |
-| T10I4D100K | GPU dinâmica | 256 | 0,630 | 0,998 | 1,58× |
-| retail | GPU estática | 956 | 0,049 | 0,175 | 3,56× |
-| retail | GPU dinâmica | 256 | 0,163 | 0,284 | 1,74× |
-| kosarak | GPU estática | 568 | 2,3 | 37,3 | 16,55× |
-| kosarak | GPU dinâmica | 256 | 5,1 | 7,9 | 1,57× |
+| chess | GPU estática | 34 | 22,5 | 134 | 5,96× |
+| chess | GPU dinâmica | 256 | 3,4 | 3,7 | 1,08× |
+| mushroom | GPU estática | 56 | 3,6 | 22,1 | 6,18× |
+| mushroom | GPU dinâmica | 256 | 0,896 | 1,3 | 1,48× |
+| accidents | GPU estática | 30 | 9,4 | 19,6 | 2,08× |
+| accidents | GPU dinâmica | 256 | 0,655 | 3,0 | 4,60× |
+| T10I4D100K | GPU estática | 741 | 0,204 | 2,1 | 10,42× |
+| T10I4D100K | GPU dinâmica | 256 | 0,648 | 0,733 | 1,13× |
+| retail | GPU estática | 956 | 0,049 | 0,180 | 3,69× |
+| retail | GPU dinâmica | 256 | 0,167 | 0,273 | 1,64× |
+| kosarak | GPU estática | 568 | 2,3 | 37,8 | 16,76× |
+| kosarak | GPU dinâmica | 256 | 5,0 | 7,4 | 1,48× |
 
 ## Comparação com Apriori e Eclat em GPU: núcleo (contagem + pré-processamento + construção + mineração), ms
 
@@ -340,9 +340,9 @@ O Borgelt escreve a saída durante a mineração, então o núcleo dele não se 
 
 | Dataset | minsup | g=0 | g=16 | g=64 | g=256 | g=1024 | g=4096 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| chess | 0,6 | 7,5 ± 0,227 | **5,0 ± 0,061** | 5,6 ± 0,085 | 26,6 ± 0,151 | 126 ± 0,934 | 128 ± 1,2 |
-| mushroom | 0,1 | 2,2 ± 0,068 | **2,2 ± 0,098** | 8,1 ± 0,078 | 12,3 ± 0,116 | 22,9 ± 0,341 | 22,8 ± 0,300 |
-| accidents | 0,4 | **25,5 ± 2,5** | 25,5 ± 1,6 | 25,5 ± 0,984 | 25,8 ± 0,311 | 26,4 ± 2,7 | 26,7 ± 2,1 |
-| T10I4D100K | 0,002 | 2,1 ± 0,108 | **1,9 ± 1,0** | 2,2 ± 0,045 | 3,5 ± 0,025 | 3,5 ± 0,056 | 3,3 ± 1,9 |
-| retail | 0,002 | **1,1 ± 0,020** | 1,1 ± 0,007 | 1,2 ± 1,4 | 1,1 ± 0,008 | 1,1 ± 0,103 | 1,1 ± 0,018 |
-| kosarak | 0,002 | 14,6 ± 0,444 | **14,5 ± 0,034** | 15,0 ± 0,389 | 14,6 ± 0,354 | 28,3 ± 0,277 | 41,7 ± 0,354 |
+| chess | 0,6 | 16,3 ± 0,114 | **5,0 ± 0,098** | 5,5 ± 0,147 | 26,6 ± 0,429 | 129 ± 1,4 | 132 ± 0,975 |
+| mushroom | 0,1 | 2,8 ± 0,044 | **2,3 ± 0,087** | 8,1 ± 0,085 | 12,5 ± 0,123 | 23,8 ± 0,281 | 23,3 ± 0,175 |
+| accidents | 0,4 | 8,9 ± 0,165 | **7,7 ± 0,138** | 7,9 ± 0,249 | 8,7 ± 0,139 | 10,4 ± 0,107 | 20,5 ± 0,313 |
+| T10I4D100K | 0,002 | 2,1 ± 0,035 | **2,0 ± 0,079** | 2,4 ± 0,089 | 3,7 ± 0,068 | 3,6 ± 0,067 | 3,4 ± 0,082 |
+| retail | 0,002 | 1,3 ± 0,071 | 1,2 ± 0,090 | 1,2 ± 0,073 | 1,2 ± 0,043 | **1,1 ± 1,7** | 1,1 ± 2,1 |
+| kosarak | 0,002 | 14,8 ± 0,135 | 14,7 ± 0,329 | **14,4 ± 0,185** | 14,8 ± 0,389 | 28,8 ± 0,426 | 42,6 ± 0,478 |

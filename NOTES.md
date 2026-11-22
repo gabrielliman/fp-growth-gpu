@@ -2046,3 +2046,38 @@ geravam seus números e figuras (`scripts/paper_data.py`,
 de referência; o novo artigo será escrito do zero. A checagem de que todas as
 execuções da GPU rodaram no mesmo barramento, que só existia no
 `paper_data.py`, passou para `scripts/relatorio_fases.py`.
+
+## 2026-11-22 — Experimentos para o artigo no código final
+
+Varreduras auxiliares que eram de 28–30/10 (antes das etapas 4.1–4.3 e do
+TODO 2.13) refeitas, e dois experimentos novos, todos no `build/` do commit
+`2f98333`, GPU x16, nenhuma execução inválida:
+
+- **Ablação** (`bench.py ablacao`, `results/{,low_support/,large/}ablacao.csv`):
+  a dinâmica final contra uma otimização desligada de cada vez. Média
+  geométrica do núcleo (padrão / reduzido / grandes): estática 2,43× /
+  8,90× / 5,42× (até 29×); passada dupla 1,23× / 1,48× / 1,36× (piora em
+  quase todas as configurações); grain 64 fixo 1,14× / 1,10× / 1,02× (até
+  2,7× em mushroom 0,1); sem pré-construção 1,11× / 1,18× / 1,05× (até 3,6×
+  em accidents 0,3); construção por merge 1,11× / 1,02× / 1,08× (construção
+  até 3,5×); contagem v1 1,07× / 1,01× / 1,04× (contagem 3,6–5,2×, até 20×
+  no accidents); estouros em série 0,99× / 1,00× / 1,06×, mas 1,98× em
+  webdocs 0,1 e 1,70× em 0,08 — só importa onde há estouros. O ganho do lote
+  no webdocs 0,08 é menor que os 6× do TODO 2.13 porque aquele número somava a
+  falha antecipada e a pré-construção nos estouros, que continuam ligadas na
+  variante em série.
+- **Memória de pico** (`bench.py memoria`): o RSS do host do `fpg_gpu` fica em
+  0,2–2,7 GB (a base lida e a saída), contra até 4,9 GB do sequencial, 9,0 GB do
+  OpenMP e 16,0 GB do Borgelt (T40I10D1M 0,0025) nas bases grandes. A VRAM
+  vai a 19,9 GB no T40I10D1M 0,0025 (crescimento do pool, não a necessidade
+  mínima).
+- **Grain:** `auto` a 0,93–1,01× do melhor grain fixo no suporte
+  intermediário; na varredura de 55 configurações, 1,021× em média
+  geométrica, nenhuma configuração acima de 2 ms fora de 10 % (o 64 fixo:
+  1,15×, até 4,0×).
+- **Só-mineração:** kosarak 0,00075 (596 M itemsets) GPU dinâmica 14,4 s,
+  sequencial 401 s (28×), Borgelt 12,9 s (0,9×); 0,0008 2,2× sobre o Borgelt.
+
+`results/tests.txt` guarda a última linha da suíte (6.168 verificações), lida
+pelo relatório no lugar do número fixo antigo. Os relatórios
+`reports/relatorio_fases*.md` deixaram de ser versionados.

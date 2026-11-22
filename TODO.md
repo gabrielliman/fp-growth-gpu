@@ -112,6 +112,14 @@ retorno esperado.
 
 ## 3. Melhorias de método
 
+- ~~**[exp] Experimentos do artigo no código final**~~ **feito** (2026-11-22):
+  ablação (`bench.py ablacao`, 7 variantes × 69 configurações dos três
+  conjuntos, 2.760 execuções válidas), memória de pico (`bench.py memoria`,
+  RSS do host das 7 implementações e VRAM, 483 execuções), varreduras de
+  grain (com `auto`) e de blocos refeitas, varredura de grain da etapa 4.3
+  e só-mineração da GPU refeitas. Relatório:
+  `reports/relatorio_ablacao_memoria.md` (figuras j e k). Falta medir a
+  memória de GPU do Apriori e do Eclat (não instrumentados).
 - ~~**[exp] Baseline multi-thread na CPU**~~ **feito** (etapa 1): `fpg_omp`
   (mineração paralela por item, 24 threads) e o Borgelt estão no benchmark
   (`cpu_omp`, `cpu_borgelt`) e nos relatórios.
