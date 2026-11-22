@@ -27,8 +27,8 @@ isso os tempos de transferência variavam entre execuções (H2D de kosarak de
 2,5 a 9 ms). Agora todas as medições usam só a placa `00000000:01:00.0` (x16),
 passada ao CUDA pelo UUID (`scripts/gpu_env.sh`, `scripts/gpuutil.py`). Se ela
 estiver ocupada, os scripts esperam. O `fpg_gpu` imprime `pci=` em cada
-execução, e `scripts/paper_data.py` falha se alguma execução tiver rodado em
-outra placa. Todos os resultados de `results/` foram refeitos nessa GPU.
+execução, e `scripts/relatorio_fases.py` falha se alguma execução tiver rodado
+em outra placa. Todos os resultados de `results/` foram refeitos nessa GPU.
 
 ## Datasets (Fase 0)
 
@@ -418,8 +418,7 @@ condicionais gigantes num único bloco (accidents); custo fixo do Thrust nas
 
 Em ordem cronológica:
 
-1. **Artigo IEEE** (`paper/`), escrito sobre o conjunto de suportes reduzidos.
-   O Nsight Compute não pôde ser usado (contadores exigem administrador) e o
+1. **Contadores de hardware indisponíveis.** O Nsight Compute não pôde ser usado (contadores exigem administrador) e o
    Nsight Systems da máquina está sem o importador; os limites de hardware
    vieram de um microbenchmark próprio (`tests/microbench.cu`).
 2. **GPU fixa.** As duas RTX 4090 estão em links PCIe x16 e x4, e a escolha
@@ -2038,3 +2037,12 @@ consolidada, com tudo junto, fica para depois da etapa 2.1).
   no conjunto: grande em ~12 configurações médias, nulo nas outras): buffers de
   saída que crescem sem reservar tudo de antemão (memória virtual mapeada sob
   demanda) ou tentativa abortada que se possa retomar.
+
+## 2026-11-22 — Rascunho antigo do artigo descartado
+
+O rascunho do artigo (`paper/`, fora do controle de versão) e os scripts que
+geravam seus números e figuras (`scripts/paper_data.py`,
+`scripts/paper_figs.py`) foram apagados: o texto era fraco e não deve servir
+de referência; o novo artigo será escrito do zero. A checagem de que todas as
+execuções da GPU rodaram no mesmo barramento, que só existia no
+`paper_data.py`, passou para `scripts/relatorio_fases.py`.

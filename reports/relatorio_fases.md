@@ -81,7 +81,7 @@ memória *pinned*, 24,2 GB/s *pageable*). CPU AMD Ryzen 9 7900 (12 núcleos),
 
 A máquina tem uma segunda RTX 4090 num link x4 (6,4 GB/s). Ela não foi usada,
 porque deixaria as transferências 4× mais lentas. Cada execução registra o
-barramento PCI, e `scripts/paper_data.py` falha se alguma tiver rodado em outra placa.
+barramento PCI, e `scripts/relatorio_fases.py` falha se alguma tiver rodado em outra placa.
 
 **Datasets.** Seis bases do repositório FIMI, obtidas de um espelho da Wayback
 Machine porque o site original está fora do ar.

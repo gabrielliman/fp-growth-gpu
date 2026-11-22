@@ -1,4 +1,4 @@
-// Microbenchmark de limites do hardware usados na análise do artigo:
+// Microbenchmark de limites do hardware usados na análise de banda:
 // banda D2D, H2D (paginável e pinned) e radix sort de chaves de 32/64 bits.
 // uso: microbench <n_transacoes> <n_itens>
 #include <cstdio>

@@ -103,6 +103,8 @@ def load():
     pcie = pd.read_csv(os.path.join(MICRO, "pcie.csv"), header=None, names=["gpu", "metric", "value"])
     gpu_runs = runs[runs.impl != "seq"]
     buses = sorted(gpu_runs.pci.dropna().astype(str).unique())
+    if len(buses) != 1:
+        sys.exit(f"execuções da GPU em mais de um barramento: {buses}")
     return raw, runs, med, meta, cfg, grain, cb, micro, pcie, buses
 
 
