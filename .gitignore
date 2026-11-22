@@ -5,3 +5,4 @@ __pycache__/
 results/tmp/
 build-dev/
 reports/relatorio_fases*.md
+/paper/
