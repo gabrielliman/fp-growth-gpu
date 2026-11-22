@@ -421,9 +421,11 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | `$PY scripts/bench_build.py` | construção da árvore GPU × sequencial, com subetapas (`--no-mine`) | `build.csv` |
 | `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório, para o "depois" de uma mudança) em todas as configurações | `raw.csv`, `runs.csv` |
 | `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
-| `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 no suporte `MID` | `grain.csv` |
+| `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 e `auto` no suporte `MID` | `grain.csv` |
 | `$PY scripts/bench_grain.py` | etapa 4.3: dinâmica `--no-output` com vários grains (`GRAINS=0,8,…,auto,auto/G/K`; `auto/G/K` = `--grain-min G --fila-demanda K`) em todas as configurações dos três conjuntos, com itens frequentes, nós e transações | `results/grain_auto/varredura.csv` |
 | `$PY scripts/bench.py blocks` | instrumentação por bloco, estática e dinâmica, no `MID` | `blocks/*.csv` |
+| `$PY scripts/bench.py ablacao` | ablação: a dinâmica final contra variantes com uma otimização desligada (`estatica`, `grain_64`, `sem_preconstrucao`, `estouros_serie`, `duas_passadas`, `construcao_merge`, `contagem_v1`; lista em `VARIANTES`), em todas as configurações, saída validada | `ablacao.csv` |
+| `$PY scripts/bench.py memoria` | memória de pico: RSS do host (`/usr/bin/time`) de todas as implementações e VRAM do `fpg_gpu`, uma execução por configuração | `memoria.csv` |
 | `./scripts/config_stats.sh` | itens frequentes, transações, itens pré-processados e nós por configuração | `results/micro/config_stats_<set>.csv` |
 | `./build/microbench <n_tx> <n_itens>` | banda D2D, H2D (paginável e pinned) e radix sort de 32/64 bits | stdout (ver `run_all.sh`) |
 | `./build/fpg_gpu data/X.dat --count-bench 50` | kernels de contagem v1 e v2 isolados | stdout |
@@ -485,7 +487,14 @@ está em [docs/plano_proximos_passos.md](docs/plano_proximos_passos.md).
 
 FPG_SET=common $PY scripts/relatorio_fases.py reports/relatorio_fases_suporte_padrao.md
 FPG_SET=low    $PY scripts/relatorio_fases.py reports/relatorio_fases_suporte_reduzido.md
+$PY scripts/relatorio_bases_grandes.py      # reports/relatorio_fases_bases_grandes.md
+$PY scripts/relatorio_ablacao.py            # reports/relatorio_ablacao_memoria.md, fig_j e fig_k
 ```
+
+Os relatórios `reports/relatorio_fases*.md` ficam fora do controle de versão: são gerados
+dos CSVs e devem ser refeitos com os comandos acima depois de clonar. O número
+de verificações da suíte citado no relatório vem de `results/tests.txt`
+(gravado pela etapa `tests` do `run_all.sh`).
 
 `relatorio_fases.py` gera o relatório detalhado por fase inteiramente a partir
 dos CSVs, incluindo o antes/depois da correção da mineração (usa
@@ -503,8 +512,12 @@ Relatórios em `reports/`:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `relatorio_fases_suporte_padrao.md` | **atual**: relatório por fase com os suportes padrão (gerado) |
-| `relatorio_fases.md` | relatório por fase com os suportes reduzidos, escrito à mão, números de antes da correção da mineração |
+| `relatorio_fases_suporte_padrao.md` | **atual**: relatório por fase com os suportes padrão (gerado, fora do controle de versão) |
+| `relatorio_fases_suporte_reduzido.md` | o mesmo com os suportes reduzidos (gerado, fora do controle de versão) |
+| `relatorio_fases_bases_grandes.md` | bases grandes e escalabilidade com o tamanho (gerado, fora do controle de versão) |
+| `relatorio_ablacao_memoria.md` | ablação no código final e memória de pico, nos três conjuntos (gerado) |
+| `relatorio_so_mineracao.md` | modo só-mineração, sem a saída (gerado) |
+| `relatorio_fases.md` | relatório por fase com os suportes reduzidos, escrito à mão, números de antes da correção da mineração (fora do controle de versão) |
 | `fase0.md` … `fase6.md` | estado de cada fase quando foi concluída (histórico) |
 
 ## 9. Tudo de uma vez: `run_all.sh`

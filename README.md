@@ -41,7 +41,7 @@ CMake ≥ 3.24 e Python 3 com pandas e matplotlib.
 
 | Parte | Estado |
 | --- | --- |
-| Sequencial, GPU estática, GPU dinâmica | completos e validados (suíte com 596 verificações; benchmarks com hash de saída) |
+| Sequencial, GPU estática, GPU dinâmica | completos e validados (suíte com 6.168 verificações; benchmarks com hash de saída) |
 | Benchmarks com os suportes padrão (`results/`) | completos, com a correção da mineração |
 | Benchmarks com os suportes reduzidos (`results/low_support/`) | a refazer (TODO 1.1) |
 | Apriori e Eclat em GPU | implementados e validados; no benchmark dos suportes padrão (falta o reduzido, junto com o TODO 1.1) |
