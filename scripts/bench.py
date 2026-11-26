@@ -12,6 +12,9 @@ Conjunto de thresholds: FPG_SET=common (padrão, results/) ou low
   ablacao ablação no código final: a dinâmica com todas as otimizações contra
           variantes com uma delas desligada (VARIANTES), em todas as
           configurações do conjunto; results/.../ablacao.csv.
+  escala  escalabilidade da GPU: dinâmica com --blocks 1, 2, 4, ..., 256 (blocos
+          persistentes da mineração) no suporte intermediário (MID); grava
+          results/.../escala_blocos.csv. REPS_ESCALA medidas (padrão 3).
   memoria memória de pico: RSS do host (/usr/bin/time) de todas as
           implementações e pico da GPU do fpg_gpu, uma execução por
           configuração; results/.../memoria.csv.
@@ -342,6 +345,43 @@ def cmd_memoria():
                       f"{status.upper()}", flush=True)
 
 
+BLOCOS = [1, 2, 4, 8, 16, 32, 64, 128, 256]
+
+
+def cmd_escala():
+    """Mineração dinâmica limitada a N blocos persistentes (--blocks N). Até 128
+    blocos há no máximo um por SM; 256 é a ocupação máxima (2 por SM)."""
+    reps = int(os.environ.get("REPS_ESCALA", "3"))
+    path = os.path.join(RESULTS_DIR, "escala_blocos.csv")
+    done = done_keys(path, 3)
+    sub = ["mineracao_preparacao", "mineracao_preconstrucao", "mineracao_passada_unica",
+           "mineracao_passada_retentativa", "mineracao_passada1", "mineracao_passada2"]
+    f, w = open_csv(path, ["dataset", "minsup", "blocos", "rep", "valido", "status", "mineracao_ms", "total_ms",
+                           "blocos_usados", "tarefas", "enfileiradas"] + [s + "_ms" for s in sub])
+    for ds, s in MID.items():
+        ref = None
+        for nb in BLOCOS:
+            if (ds, str(s), str(nb)) in done:
+                continue
+            if ref is None:
+                ref = reference(ds, s)[0]
+            for rep in range(reps + 1):  # rep 0 = aquecimento, descartada
+                t, kv, wall, digest, status = run_once(["fpg_gpu", "--mine=dynamic"], ds, s, ["--blocks", str(nb)])
+                if status == "ok" and digest != ref:
+                    status = "diferente"
+                if rep == 0 and status == "ok":
+                    continue
+                t = t or {}
+                w.writerow([ds, s, nb, rep, int(status == "ok"), status, t.get("mineracao", ""), t.get("total", ""),
+                            kv.get("blocos", ""), kv.get("tarefas", ""), kv.get("enfileiradas", "")]
+                           + [t.get(s, "") for s in sub])
+                f.flush()
+                print(f"escala {ds:11s} {s:<8g} blocos={nb:<4d} rep={rep} mine={t.get('mineracao', float('nan')):10.1f} ms "
+                      f"{status.upper()}", flush=True)
+                if status == "timeout":
+                    break
+
+
 if __name__ == "__main__":
     {"main": cmd_main, "grain": cmd_grain, "blocks": cmd_blocks, "threads": cmd_threads, "ablacao": cmd_ablacao,
-     "memoria": cmd_memoria}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
+     "memoria": cmd_memoria, "escala": cmd_escala}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
