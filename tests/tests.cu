@@ -70,11 +70,11 @@ SeqResult run_seq(const Csr& db, int32_t minsup) {
 OutputSummary summary_of_lines(const std::vector<std::string>& lines);
 
 // Compara pré-processamento, árvore e (opcionalmente) mineração da GPU com o sequencial.
-// TODO 2.13: raízes pré-construídas nas árvores projetadas dos estouros, somadas
+// Raízes pré-construídas nas árvores projetadas dos estouros, somadas
 // sobre as bases (variante de arena de 32 KB com todas as raízes pré-construídas).
 int64_t g_prebuilt_jobs = 0;
 int64_t g_forced_ovf = 0, g_forced_ovf_static = 0;  // estouros do gancho force_ovf_depth (arena automática)
-int64_t g_p2_sampled = 0;  // raízes com a base filtrada amostrada (TODO 2.3), somadas sobre as bases
+int64_t g_p2_sampled = 0;  // raízes com a base filtrada amostrada, somadas sobre as bases
 int64_t g_p2_long = 0;     // execuções com raízes escolhidas pelo caminho filtrado longo (lmin 0)
 int64_t g_batch_sets = 0;  // conjuntos estourados tratados em lote, somados sobre as bases
 int64_t g_batch_split = 0;  // lançamentos em lote com memória de 64 KB além dos de 1 KB (divisões)
@@ -92,7 +92,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
         expect(csr_equal(gpu::download(pre.db), s.pre), label + ": CSR pre-processado");
         if (k == gpu::CountKernel::V1) continue;
 
-        // Etapa 4.1: a mesma árvore com as duas ordenações das transações.
+        // A mesma árvore com as duas ordenações das transações.
         for (auto how : {gpu::BuildSort::Merge, gpu::BuildSort::Radix}) {
             gpu::DeviceCsr copy;
             copy.items = pre.db.items;
@@ -147,12 +147,12 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                                       : grain < 0                   ? "dynamic/auto"
                                                                     : "dynamic/" + std::to_string(grain);
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": mineracao " + tag);
-                    // Etapa 4.3: o grain usado é o pedido, ou um valor escolhido >= 0.
+                    // O grain usado é o pedido, ou um valor escolhido >= 0.
                     if (mode == gpu::MineMode::Dynamic)
                         expect(grain < 0 ? ms.grain >= 0 : ms.grain == grain, label + ": grain usado " + tag);
                 }
             }
-            // Etapa 4.3: reciclagem do pool e publicação sob demanda sob pressão:
+            // Reciclagem do pool e publicação sob demanda sob pressão:
             // pool de 64 KB (blocos reaproveitados e publicações recusadas), fila
             // de 16 posições, 2 blocos, duas passadas, e grain 0 sem demanda.
             for (int variant = 0; variant < 6; ++variant) {
@@ -176,7 +176,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                 ItemsetList sets = gpu::mine(tree, minsup, mo, pre.db, times, ms);
                 expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, label + ": grain auto" + names[variant]);
             }
-            // TODO 2.13: estouros em lote (árvores dos conjuntos estourados
+            // Estouros em lote (árvores dos conjuntos estourados
             // construídas juntas, a partir da árvore global ou da árvore
             // pré-construída da raiz, e mineradas num lançamento só) e em série,
             // com arena de 32 KB (estouros em vários níveis), sem pré-construção
@@ -219,7 +219,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     if (lote && variant == 9) g_batch_split += ms.n_ovf_batches;
                     if (lote && variant == 10) g_batch_serial += ms.n_ovf_serial;
                 }
-            // TODO 2.13: passada única com capacidade inicial de 16 itemsets: as
+            // Passada única com capacidade inicial de 16 itemsets: as
             // tentativas que estouram são abortadas e repetidas com 8x a
             // capacidade (estática e dinâmica, também com arena de 32 KB).
             for (auto mode : {gpu::MineMode::Static, gpu::MineMode::Dynamic})
@@ -234,7 +234,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                            label + ": capacidade inicial 16" + (mode == gpu::MineMode::Static ? " static" : " dynamic") +
                                (arena ? " (arena 32 KB)" : ""));
                 }
-            // Etapa 4.2: todas as raízes pré-construídas (prebuild_min 1), também
+            // Todas as raízes pré-construídas (prebuild_min 1), também
             // com arena pequena (estouros dentro das árvores prontas), dois blocos
             // (espera na fila), duas passadas (lotes de raízes) e só o resumo.
             // Raízes com base > 0: itens com algum nó abaixo de outro.
@@ -271,7 +271,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                     expect(to_canonical_lines(sets, pre.rank_to_id) == s.sets, tag);
                 }
             }
-            // TODO 2.3 (c): a arena automática é dimensionada por um limite
+            // A arena automática é dimensionada por um limite
             // superior da memória das construções (bounded_need, com o número de
             // nós limitado pelos nós de itens menores); nas bases da suíte ela
             // nunca chega ao teto, então nenhuma construção pode estourar.
@@ -309,7 +309,7 @@ void check_gpu(const std::string& label, const Csr& db, int32_t minsup, bool wit
                 if (mode == gpu::MineMode::Dynamic) g_forced_ovf += ms.n_overflow_tasks;
                 else g_forced_ovf_static += ms.n_overflow_tasks;
             }
-            // TODO 2.3: escolha das raízes pelo modelo de tempo e pela base
+            // Escolha das raízes pelo modelo de tempo e pela base
             // filtrada amostrada. (a) Com passo 1 a amostragem é exata: P2 de
             // cada raiz candidata pela arena == a calculada no host pela árvore
             // (prebuild_rel ínfimo: o modelo de tempo não escolhe nenhuma, todas
@@ -414,7 +414,7 @@ OutputSummary summary_of_lines(const std::vector<std::string>& lines) {
     return r;
 }
 
-// Etapa 2.1: o resumo do --no-output (sequencial e GPU) é igual ao resumo
+// O resumo do --no-output (sequencial e GPU) é igual ao resumo
 // calculado a partir da saída canônica.
 void check_summary(const std::string& label, const Csr& db, int32_t minsup) {
     SeqResult s = run_seq(db, minsup);
@@ -461,7 +461,7 @@ std::vector<std::string> canonical_of_file(const std::string& path) {
     return to_canonical_lines(sets, {});
 }
 
-// Etapa 3.2: a saída em qualquer ordem (passo 0; sequencial e GPU, com o texto
+// A saída em qualquer ordem (passo 0; sequencial e GPU, com o texto
 // formatado na GPU) tem as mesmas linhas que a canônica, e a saída canônica
 // ordenada na GPU (passo 1) é a canônica, byte a byte, também intercalada com
 // itemsets emitidos no host (split_min).
@@ -488,7 +488,7 @@ void check_any_order(const std::string& label, const Csr& db, int32_t minsup) {
                 gpu::MineOptions mo;
                 mo.mode = mode;
                 mo.out_text = any;
-                if (variant == 2) mo.small_sort_lines = 0;  // TODO 2.9: força o caminho geral da ordenação
+                if (variant == 2) mo.small_sort_lines = 0;  // Força o caminho geral da ordenação
                 mo.rank_to_id = pre.rank_to_id;
                 mo.arena_bytes = arena;
                 mo.split_min = split;
@@ -557,7 +557,7 @@ int main(int argc, char** argv) {
         {"irmaos na raiz", {{1, 9}, {2, 9}, {3, 9}, {4, 9}, {5, 9}}},
     };
     {
-        // Radix da construção (etapa 4.1): 40 itens frequentes dão janelas de
+        // Radix da construção: 40 itens frequentes dão janelas de
         // 10 ranks; uma transação que é prefixo exato (10 ou 20 ranks) de uma
         // mais longa e vem depois dela na entrada precisa ir para antes dela.
         // Os itens 12..40 só aparecem sozinhos (mineração pequena); a base com
@@ -613,7 +613,7 @@ int main(int argc, char** argv) {
     if (with_mining) {
         // Com milhares de itens frequentes e transações curtas (como o retail), a
         // arena automática tem de bastar: pilha de quadros pelo caminho mais longo
-        // da árvore, não pelo número de itens (TODO 1.5). Um estouro aqui não dá
+        // da árvore, não pelo número de itens. Um estouro aqui não dá
         // saída errada, mas cai na projeção, centenas de vezes mais lenta.
         std::printf("[5] arena automatica sem estouros com muitos itens frequentes\n");
         for (int it = 0; it < 3; ++it) {
@@ -641,7 +641,7 @@ int main(int argc, char** argv) {
     }
 
     if (with_mining) {
-        std::printf("[6] modo --no-output: resumo da saida (etapa 2.1)\n");
+        std::printf("[6] modo --no-output: resumo da saida\n");
         for (Hand h : {Hand{"han", 0.6}, Hand{"small", 0.4}, Hand{"edges", 0.25}, Hand{"identical", 0.5},
                        Hand{"singletons", 0.4}}) {
             Csr db = read_fimi(dir + "/" + h.name + ".dat");
@@ -652,7 +652,7 @@ int main(int argc, char** argv) {
             Csr db = random_db(rng, n_tx, n_items, max_len, 1.0 + (rng() % 4));
             check_summary("aleatoria resumo " + std::to_string(it), db, 1 + int32_t(rng() % std::max(1, n_tx / 20)));
         }
-        // TODO 2.12: caminhos únicos longos (L = 9 a 20: cada thread do bloco
+        // Caminhos únicos longos (L = 9 a 20: cada thread do bloco
         // percorre um trecho de várias máscaras em código de Gray no resumo, e
         // a escrita usa o laço sobre os bits ligados). Transações = prefixos
         // da cadeia 0..L-1, o prefixo k repetido k + 1 vezes (suportes
@@ -670,7 +670,7 @@ int main(int argc, char** argv) {
             check_summary("caminho unico L=" + std::to_string(L) + " resumo", db, 2);
             check_gpu("caminho unico L=" + std::to_string(L), db, 2, true);
         }
-        // TODO 2.13: bases densas, com estouros em vários níveis na arena de
+        // Bases densas, com estouros em vários níveis na arena de
         // 32 KB (conjuntos estourados de vários itens, das duas fontes do lote).
         for (int it = 0; it < 3; ++it) {
             Csr db = random_db(rng, 1500 + 500 * it, 28, 24, 1.0);
@@ -702,7 +702,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::printf("[8] leitura paralela x sequencial (etapa 3.1)\n");
+    std::printf("[8] leitura paralela x sequencial\n");
     {
         const std::string tmp = TESTS_TMP_DIR;
         std::string long_line;
@@ -746,7 +746,7 @@ int main(int argc, char** argv) {
                                got.first.offsets == want.first.offsets,
                            path + " threads=" + std::to_string(threads) + " pedaco=" + std::to_string(chunk) +
                                (want.second.empty() ? "" : " (erro: " + want.second + ")"));
-                    // Etapa 3.3: leitura direto para a GPU, partes montadas na GPU.
+                    // Leitura direto para a GPU, partes montadas na GPU.
                     auto dev = read_or_error([&] {
                         StageTimes st("test", "leitura", 0);
                         return gpu::download(gpu::read_upload(path, st, threads, chunk));
@@ -760,7 +760,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::printf("[9] saida em qualquer ordem (etapa 3.2, passo 0)\n");
+    std::printf("[9] saida em qualquer ordem\n");
     {
         // Texto exato de write_any: itens na ordem em que estão (traduzidos), sem
         // ordenar as linhas, e depois o texto já formatado.

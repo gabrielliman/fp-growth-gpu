@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baixa e compila o gerador IBM Quest (versão de M. Zaki, commit fixo) e gera
-# as bases sintéticas grandes da etapa 2.2 do plano em data/.
+# as bases sintéticas grandes em data/.
 #
 # O código não tem licença declarada e inclui rotinas do Numerical Recipes,
 # então não vai para o git (nem para third_party/): é baixado num commit fixo

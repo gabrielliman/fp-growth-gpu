@@ -149,7 +149,7 @@ void write_canonical(const std::string& path, const ItemsetList& sets, const std
     // FPG_WRITE_PROFILE=1 imprime o tempo de cada fase da escrita no stderr.
     const bool prof = std::getenv("FPG_WRITE_PROFILE") != nullptr;
     CpuTimer tp;
-    // Formatação e ordenação em paralelo (etapa 3.2, passo 2): T faixas de
+    // Formatação e ordenação em paralelo: T faixas de
     // itemsets, cada uma formatada no seu buffer e ordenada por uma thread;
     // depois, fusões das faixas duas a duas, em paralelo, até sobrar uma.
     const size_t n = sets.size();

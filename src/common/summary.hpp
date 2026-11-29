@@ -1,5 +1,5 @@
 #pragma once
-// Resumo da saída independente da ordem (modo --no-output, etapa 2.1 do plano).
+// Resumo da saída independente da ordem (modo --no-output).
 //
 // Em vez de guardar e escrever os itemsets, cada implementação acumula
 //   n        número de itemsets

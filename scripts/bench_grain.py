@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Etapa 4.3: varredura do --grain da mineração dinâmica em todas as configurações.
+"""varredura do --grain da mineração dinâmica em todas as configurações.
 
 Para cada configuração dos conjuntos common, low e large (sem as réplicas x2 e
 x4 do kosarak, que repetem o x8) roda `fpg_gpu --mine=dynamic --no-output

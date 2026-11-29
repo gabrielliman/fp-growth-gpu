@@ -124,7 +124,7 @@ def limited(cmd):
 THRESHOLD_SET_ENV = os.environ.get("FPG_SET", "common")
 
 # Conjuntos de thresholds. "common" são os suportes mais usados com estes
-# datasets na literatura FIMI (os da tabela do plano original) e formam o
+# datasets na literatura FIMI e formam o
 # conjunto principal; "low" são suportes reduzidos para que o sequencial leve
 # de 0,17 s a 80 s, mantidos como experimento complementar.
 THRESHOLD_SETS = {
@@ -145,11 +145,11 @@ THRESHOLD_SETS = {
         "kosarak": [0.002, 0.001, 0.0009, 0.00085],
     },
     # kosarak abaixo de 0,00085, sem o limite fixo de 20 GB (use FPG_MEM_LIMIT=auto):
-    # mede até onde cada implementação consegue ir (TODO 1.3).
+    # mede até onde cada implementação consegue ir.
     "kosarak_ext": {
         "kosarak": [0.0008, 0.00075, 0.0007, 0.00065, 0.0006],
     },
-    # Modo só-mineração (--no-output, etapa 2.1): as configurações mais pesadas
+    # Modo só-mineração (--no-output): as configurações mais pesadas
     # do conjunto reduzido (comparáveis com as rodadas com saída) e kosarak
     # 0,00075 (596 M itemsets), onde a saída não cabe na RAM do host. Em 0,0007
     # (6,7 bilhões de itemsets) a GPU leva ~8 min e o sequencial ~1,5 h por
@@ -162,7 +162,7 @@ THRESHOLD_SETS = {
         "retail": [0.00003],
         "kosarak": [0.00085, 0.0008, 0.00075],
     },
-    # Bases grandes (etapa 2.2): webdocs (FIMI), sintéticas do gerador IBM Quest
+    # Bases grandes: webdocs (FIMI), sintéticas do gerador IBM Quest
     # (scripts/build_ibmgen.sh) e kosarak replicado k vezes (scripts/replicate.py),
     # com os mesmos suportes em todas as réplicas para a curva de escalabilidade.
     # Suportes calibrados para o sequencial levar de ~3 s (kosarak ×1) a ~2 min.
@@ -190,15 +190,14 @@ MID_SETS = {
 # Modo só-mineração: as implementações rodam com --no-output e a validade vem do
 # resumo da saída (contagem, soma dos suportes e hash), não do arquivo.
 NO_OUTPUT = os.environ.get("FPG_NO_OUTPUT") == "1" or THRESHOLD_SET_ENV == "no_output"
-# Saída em qualquer ordem (etapa 3.2, passo 0): FPG_OUT_ORDER=any passa
+# Saída em qualquer ordem: FPG_OUT_ORDER=any passa
 # --out-order any às nossas implementações, e a validade vem do resumo do
 # arquivo (fpg_canon --summary, fora do tempo medido), que não depende da ordem.
 OUT_ANY = os.environ.get("FPG_OUT_ORDER", "canonical") == "any"
 THRESHOLD_SET = THRESHOLD_SET_ENV
 CONFIGS = THRESHOLD_SETS[THRESHOLD_SET]
 MID = MID_SETS[THRESHOLD_SET]
-# FPG_DATASETS=webdocs,kosarak restringe o conjunto a esses datasets (para medir
-# só o que uma mudança afeta, protocolo 0.1 do plano).
+# FPG_DATASETS=webdocs,kosarak restringe o conjunto a esses datasets.
 if os.environ.get("FPG_DATASETS"):
     _keep = os.environ["FPG_DATASETS"].split(",")
     CONFIGS = {d: v for d, v in CONFIGS.items() if d in _keep}

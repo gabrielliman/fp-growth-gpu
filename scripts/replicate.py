@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replica uma base FIMI k vezes (etapa 2.2 do plano): mesma distribuição, k vezes
+"""Replica uma base FIMI k vezes: mesma distribuição, k vezes
 o tamanho. No mesmo suporte relativo, os itemsets frequentes são os mesmos e os
 suportes ficam multiplicados por k (scripts/check_replicated.py confere).
 

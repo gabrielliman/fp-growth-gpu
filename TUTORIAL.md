@@ -4,10 +4,7 @@ Este guia leva de um clone limpo até os benchmarks, gráficos e relatórios.
 Cada seção pode ser seguida isoladamente, desde que o build (seção 3) e
 os dados (seção 2) já existam.
 
-Para entender o projeto antes de rodar: [README.md](README.md) (visão geral),
-[docs/plano_original.md](docs/plano_original.md) (o plano em fases),
-[reports/relatorio_fases_suporte_padrao.md](reports/relatorio_fases_suporte_padrao.md)
-(resultados atuais) e [TODO.md](TODO.md) (o que falta).
+Para a visão geral do projeto e dos resultados, veja o [README.md](README.md).
 
 ## Sumário
 
@@ -35,15 +32,12 @@ src/seq/              FP-Growth sequencial (baseline e oráculo de corretude)
 src/gpu/              FP-Growth em GPU: preprocess.cu, build_tree.cu + tree_core.cuh, mine.cu, main_gpu.cu
 src/baselines/        Apriori e Eclat em GPU com bitsets verticais (comparação)
 tests/                tests.cu (suíte), microbench.cu (limites do hardware), data/ (bases minúsculas)
-scripts/              download, validação, benchmarks, gráficos, relatórios
-results/              CSVs e gráficos dos suportes padrão; micro/ (hardware); pre_fix/ (antes da correção)
-reports/              relatórios por fase (históricos e atuais)
-docs/                 plano original do projeto
-NOTES.md              diário técnico com todas as decisões
-TODO.md               pendências
+scripts/              download, validação, benchmarks, gráficos, relatório
+results/              CSVs e gráficos das medições (ver seção 7)
+third_party/borgelt/  fpgrowth de C. Borgelt (referência de corretude e baseline)
 ```
 
-`data/` (datasets) e `build/` não são versionados.
+`data/` (datasets), `build/` e `reports/` (relatórios gerados) não são versionados.
 
 ## 1. Pré-requisitos e instalação
 
@@ -92,7 +86,7 @@ Machine (kosarak e accidents vêm como `.gz`, porque o `.dat` do espelho vem
 truncado). Também baixa o webdocs (1,7 M transações, 1,4 GB descompactado),
 usado só no conjunto `large`.
 
-Bases grandes do conjunto `large` (etapa 2.2 do plano; não vão para o git):
+Bases grandes do conjunto `large` (não versionadas):
 
 ```bash
 ./scripts/build_ibmgen.sh            # gerador IBM Quest -> data/T10I4D10M.dat e data/T40I10D1M.dat
@@ -190,17 +184,17 @@ cmp seq.txt gpu.txt && echo idênticas
 | Opção | Efeito |
 | --- | --- |
 | `--mine=static\|dynamic` | mineração estática (um bloco por item) ou dinâmica (fila global); padrão `static` |
-| `--grain auto\|N` | na dinâmica, árvores condicionais com base ≥ N itens vão para a fila; `auto` (padrão, etapa 4.3) usa N = `--grain-min` (padrão 16) e só publica quando a fila tem menos de `--fila-demanda` × blocos tarefas esperando (padrão 2; 0 = sem limite). O pool da fila é reciclado (blocos por classe de tamanho, devolvidos ao fim de cada tarefa) |
+| `--grain auto\|N` | na dinâmica, árvores condicionais com base ≥ N itens vão para a fila; `auto` (padrão) usa N = `--grain-min` (padrão 16) e só publica quando a fila tem menos de `--fila-demanda` × blocos tarefas esperando (padrão 2; 0 = sem limite). O pool da fila é reciclado (blocos por classe de tamanho, devolvidos ao fim de cada tarefa) |
 | `--count=v1\|v2\|auto` | contagem com atômicos globais (v1), histograma em memória compartilhada (v2) ou automático (padrão: v2 se os ids cabem em até 8 faixas de 12 k, v1 acima disso; no webdocs, com 5,3 M ids, o v2 relê a base 432 vezes e leva 621 ms contra 12 ms do v1) |
-| `--build-sort=auto\|merge\|radix` | ordenação das transações na construção: merge sort (de bloco até 16 k transações, do Thrust acima) ou radix por rodadas com vários ranks por chave de 64 bits e cauda por comparação; `auto` (padrão) usa radix até 16 k e acima de 256 k transações e merge entre os dois (etapa 4.1; medição com `scripts/bench_build_sort.py`) |
+| `--build-sort=auto\|merge\|radix` | ordenação das transações na construção: merge sort (de bloco até 16 k transações, do Thrust acima) ou radix por rodadas com vários ranks por chave de 64 bits e cauda por comparação; `auto` (padrão) usa radix até 16 k e acima de 256 k transações e merge entre os dois |
 | `--debug` | compara suportes, CSR, árvore e itemsets com o sequencial e imprime OK/FALHOU |
 | `--dump-tree f` | FP-tree global no mesmo formato do sequencial |
 | `--no-mine` | para após a construção |
 | `--block-stats f.csv` | tempo, tarefas e itemsets de cada bloco (instrumentação com `clock64`) |
 | `--task-log f.csv` | uma linha por árvore condicional construída na mineração: início e fim (µs, `%globaltimer`), bloco, profundidade, base e nós (para achar o caminho crítico) |
-| `--prebuild-min N`, `--prebuild-rel X`, `--prebuild-lmin L`, `--prebuild-amostra S` | dinâmica (etapa 4.2, TODO 2.3): raízes com base ≥ N (padrão 60000) podem ter a árvore de primeiro nível construída antes do kernel pela grade inteira, todas juntas, e entram na fila uma tarefa por filho. Escolhidas: o prefixo (em ordem de base) que minimiza o tempo estimado (pré-construção + caminho crítico + reserva das arenas; X multiplica o custo por item da construção num bloco, padrão 1; `--prebuild-rel 0` pega todas ≥ N) e, das que não caberiam na arena pela estimativa conservadora, as de caminho filtrado médio ≥ L itens (padrão 4) ou que estourariam mesmo com a árvore quase vazia, pela base filtrada estimada por amostragem (~16 mil itens por raiz; S fixa o passo da amostra, 1 = exata). `--prebuild-min 0` desliga. Com `--task-log X`, as grandezas de cada raiz vão para `X.raizes.csv` |
+| `--prebuild-min N`, `--prebuild-rel X`, `--prebuild-lmin L`, `--prebuild-amostra S` | dinâmica: raízes com base ≥ N (padrão 60000) podem ter a árvore de primeiro nível construída antes do kernel pela grade inteira, todas juntas, e entram na fila uma tarefa por filho. Escolhidas: o prefixo (em ordem de base) que minimiza o tempo estimado (pré-construção + caminho crítico + reserva das arenas; X multiplica o custo por item da construção num bloco, padrão 1; `--prebuild-rel 0` pega todas ≥ N) e, das que não caberiam na arena pela estimativa conservadora, as de caminho filtrado médio ≥ L itens (padrão 4) ou que estourariam mesmo com a árvore quase vazia, pela base filtrada estimada por amostragem (~16 mil itens por raiz; S fixa o passo da amostra, 1 = exata). `--prebuild-min 0` desliga. Com `--task-log X`, as grandezas de cada raiz vão para `X.raizes.csv` |
 | `--blocks N` | limita os blocos (arenas) da mineração; o padrão é o máximo residente (testes de espera na fila) |
-| `--estouros lote\|serie` | dinâmica (TODO 2.13): tarefas que estouram a arena são tratadas em lote (`lote`, padrão: as árvores de todos os conjuntos estourados de um lançamento são construídas juntas a partir da árvore global, ou da árvore pré-construída da raiz, e mineradas num lançamento só) ou uma a uma (`serie`: projeção sobre a base, construção e lançamento próprios para cada uma) |
+| `--estouros lote\|serie` | dinâmica: tarefas que estouram a arena são tratadas em lote (`lote`, padrão: as árvores de todos os conjuntos estourados de um lançamento são construídas juntas a partir da árvore global, ou da árvore pré-construída da raiz, e mineradas num lançamento só) ou uma a uma (`serie`: projeção sobre a base, construção e lançamento próprios para cada uma) |
 | `--count-bench N` | mede os kernels de contagem v1 e v2 (média de N lançamentos) e sai |
 | `--arena-kb K` | arena por bloco em KB; valores pequenos forçam o caminho de estouro |
 | `--pool-mb M`, `--queue Q` | pool e capacidade da fila da dinâmica (testes de degradação) |
@@ -266,10 +260,10 @@ cuja saída não cabe na RAM (kosarak abaixo de 0,0008).
 
 Todas as nossas implementações (`fpg_seq`, `fpg_omp`, `fpg_gpu`, Apriori e
 Eclat) leem a base com `read_fimi`, que mapeia o arquivo (`mmap`) e o
-interpreta em pedaços de pelo menos 1 MB, um por thread (etapa 3.1 do plano).
+interpreta em pedaços de pelo menos 1 MB, um por thread.
 O Borgelt continua com a leitura dele.
 
-`fpg_gpu` (sem `--debug`) usa `gpu::read_upload` (etapa 3.3): cada thread copia
+`fpg_gpu` (sem `--debug`) usa `gpu::read_upload`: cada thread copia
 a sua parte para a GPU assim que termina de interpretá-la, e a base é montada
 na GPU, sem juntar as partes no host. Nesse caso, a etapa `leitura` inclui as
 cópias das partes, e `transferencia_h2d` é só a montagem na GPU. O maior id da
@@ -290,8 +284,7 @@ base (tamanho do histograma) é calculado na GPU, dentro da `contagem`.
 `fpg_seq`, `fpg_omp`, `fpg_gpu`, `fpg_apriori_gpu` e `fpg_eclat_gpu` aceitam
 `--out-order canonical|any` (padrão `canonical`). Com `any`, a saída tem as
 mesmas linhas `i1 i2 … (suporte)`, mas na ordem em que a mineração as produz e
-com os itens na ordem da busca, sem ordenar (é como o Borgelt escreve; etapa
-3.2 do plano). Na GPU, as linhas são formatadas na própria GPU e o host só
+com os itens na ordem da busca, sem ordenar (é como o Borgelt escreve). Na GPU, as linhas são formatadas na própria GPU e o host só
 grava o texto.
 
 A saída não se compara mais com `cmp`; para validar:
@@ -315,10 +308,10 @@ saída depois de cada execução.
 Na GPU com `--out`, a saída canônica é formatada **e ordenada na GPU** (radix
 sort das linhas por rodadas de 16 bytes) e o host só grava o texto pronto. Nas
 implementações de CPU (sequencial, OpenMP, Apriori e Eclat), a escrita formata
-e ordena em paralelo (etapa 3.2, passos 1 e 2). A saída é a mesma, byte a byte.
+e ordena em paralelo. A saída é a mesma, byte a byte.
 
 O texto da saída da GPU (canônica ou em qualquer ordem) fica na GPU até a
-escrita (etapa 3.3): a etapa `escrita` copia em pedaços de 8 MB e grava cada
+escrita: a etapa `escrita` copia em pedaços de 8 MB e grava cada
 um, com uma thread auxiliar copiando o pedaço seguinte durante a gravação
 (dois buffers de 8 MB com páginas grandes; uma saída de até 8 MB é copiada de
 uma vez).
@@ -405,7 +398,7 @@ Definidos em `scripts/gpuutil.py` e escolhidos por `FPG_SET`:
 | `common` (padrão) | os mais usados na literatura FIMI: chess 0,8–0,5; mushroom 0,3–0,05; accidents 0,8–0,3; T10I4D100K, retail, kosarak 0,01–0,001 | `results/` |
 | `low` | reduzidos, para o sequencial levar de 0,16 s a ~50 s | `results/low_support/` |
 | `no_output` | só mineração (`--no-output`): as configurações mais pesadas do `low` e kosarak 0,00085, 0,0008 e 0,00075 | `results/no_output/` |
-| `large` | bases grandes (etapa 2.2): webdocs 0,2–0,08; T10I4D10M 0,001–0,0001; T40I10D1M 0,01–0,0025; kosarak ×1, ×2, ×4 e ×8 em 0,002, 0,001 e 0,00085 | `results/large/` |
+| `large` | bases grandes: webdocs 0,2–0,08; T10I4D10M 0,001–0,0001; T40I10D1M 0,01–0,0025; kosarak ×1, ×2, ×4 e ×8 em 0,002, 0,001 e 0,00085 | `results/large/` |
 
 `MID` (no mesmo arquivo) é o suporte intermediário usado nos experimentos de
 grain e de blocos.
@@ -419,12 +412,13 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | Comando | O que mede | Gera |
 | --- | --- | --- |
 | `$PY scripts/bench_build.py` | construção da árvore GPU × sequencial, com subetapas (`--no-mine`) | `build.csv` |
-| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório, para o "depois" de uma mudança) em todas as configurações | `raw.csv`, `runs.csv` |
+| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório) em todas as configurações | `raw.csv`, `runs.csv` |
 | `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
 | `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 e `auto` no suporte `MID` | `grain.csv` |
-| `$PY scripts/bench_grain.py` | etapa 4.3: dinâmica `--no-output` com vários grains (`GRAINS=0,8,…,auto,auto/G/K`; `auto/G/K` = `--grain-min G --fila-demanda K`) em todas as configurações dos três conjuntos, com itens frequentes, nós e transações | `results/grain_auto/varredura.csv` |
+| `$PY scripts/bench_grain.py` | dinâmica `--no-output` com vários grains (`GRAINS=0,8,…,auto,auto/G/K`; `auto/G/K` = `--grain-min G --fila-demanda K`) em todas as configurações dos três conjuntos, com itens frequentes, nós e transações | `results/grain_auto/varredura.csv` |
 | `$PY scripts/bench.py blocks` | instrumentação por bloco, estática e dinâmica, no `MID` | `blocks/*.csv` |
 | `$PY scripts/bench.py ablacao` | ablação: a dinâmica final contra variantes com uma otimização desligada (`estatica`, `grain_64`, `sem_preconstrucao`, `estouros_serie`, `duas_passadas`, `construcao_merge`, `contagem_v1`; lista em `VARIANTES`), em todas as configurações, saída validada | `ablacao.csv` |
+| `$PY scripts/bench.py escala` | dinâmica com 1, 2, 4, …, 256 blocos persistentes (`--blocks`) no suporte `MID`, com o tempo de cada subetapa da mineração (`REPS_ESCALA`, padrão 3) | `escala_blocos.csv` |
 | `$PY scripts/bench.py memoria` | memória de pico: RSS do host (`/usr/bin/time`) de todas as implementações e VRAM do `fpg_gpu`, uma execução por configuração | `memoria.csv` |
 | `./scripts/config_stats.sh` | itens frequentes, transações, itens pré-processados e nós por configuração | `results/micro/config_stats_<set>.csv` |
 | `./build/microbench <n_tx> <n_itens>` | banda D2D, H2D (paginável e pinned) e radix sort de 32/64 bits | stdout (ver `run_all.sh`) |
@@ -457,23 +451,6 @@ presentes em `runs.csv` são puladas. Para refazer do zero, apague os CSVs.
 | `build.csv` | `dataset,minsup,rep,nos,mem_MB,seq_construcao_ms,` + subetapas da construção |
 | `blocks/<impl>_<dataset>.csv` | `mode,launch,block,slot,tasks,itemsets,cycles,busy_cycles,ms,busy_ms` |
 
-### 7.4 Comparar duas rodadas (antes/depois de uma mudança)
-
-```bash
-cp results/raw.csv results/pre_<mudanca>/raw_common.csv   # antes de mudar o código
-# ... mudança, testes, nova rodada ...
-$PY scripts/compare_runs.py results/pre_<mudanca>/raw_common.csv results/raw.csv \
-    --impl gpu_dynamic --etapas nucleo,leitura,total --out results/pre_<mudanca>/comparacao.md
-```
-
-Mostra, por configuração e etapa, a mediana antes e depois, a razão e se a
-diferença passa do ruído (2× o maior intervalo interquartil das repetições),
-mais a média geométrica e a soma. `nucleo` é a soma de contagem,
-pré-processamento, construção e mineração. `--impl-antes` compara
-implementações diferentes (ex.: `seq` antes, `seq_omp` depois). Termina com
-código 1 se houver execução inválida. O protocolo completo de cada mudança
-está em [docs/plano_proximos_passos.md](docs/plano_proximos_passos.md).
-
 ## 8. Gráficos, tabelas e relatórios
 
 ```bash
@@ -485,45 +462,19 @@ está em [docs/plano_proximos_passos.md](docs/plano_proximos_passos.md).
 #   results/fig_e_grain.png                efeito do grain
 #   results/tables.md                      todas as tabelas, mediana ± desvio
 
-FPG_SET=common $PY scripts/relatorio_fases.py reports/relatorio_fases_suporte_padrao.md
-FPG_SET=low    $PY scripts/relatorio_fases.py reports/relatorio_fases_suporte_reduzido.md
-$PY scripts/relatorio_bases_grandes.py      # reports/relatorio_fases_bases_grandes.md
+(cd scripts && FPG_SET=low $PY plots.py)     # o mesmo em results/low_support/
 $PY scripts/relatorio_ablacao.py            # reports/relatorio_ablacao_memoria.md, fig_j e fig_k
 ```
 
-Os relatórios `reports/relatorio_fases*.md` ficam fora do controle de versão: são gerados
-dos CSVs e devem ser refeitos com os comandos acima depois de clonar. O número
-de verificações da suíte citado no relatório vem de `results/tests.txt`
-(gravado pela etapa `tests` do `run_all.sh`).
-
-`relatorio_fases.py` gera o relatório detalhado por fase inteiramente a partir
-dos CSVs, incluindo o antes/depois da correção da mineração (usa
-`results/pre_fix/`).
-
-Outros scripts de figura:
-
-- `scripts/slides_figs.py <raw_comum.csv> <raw_baixo.csv> <pasta>`: figura da
-  apresentação de resultados parciais (só dados do sequencial). Ex.:
-  `cd scripts && $PY slides_figs.py ../results/raw.csv ../results/pre_fix/raw_low.csv /tmp/fig`.
-- `scripts/plot_blocks.py saida.png rotulo=arquivo.csv ...`: histograma de
-  tempo por bloco usado nos relatórios das Fases 4 e 5.
-
-Relatórios em `reports/`:
-
-| Arquivo | Conteúdo |
-| --- | --- |
-| `relatorio_fases_suporte_padrao.md` | **atual**: relatório por fase com os suportes padrão (gerado, fora do controle de versão) |
-| `relatorio_fases_suporte_reduzido.md` | o mesmo com os suportes reduzidos (gerado, fora do controle de versão) |
-| `relatorio_fases_bases_grandes.md` | bases grandes e escalabilidade com o tamanho (gerado, fora do controle de versão) |
-| `relatorio_ablacao_memoria.md` | ablação no código final e memória de pico, nos três conjuntos (gerado) |
-| `relatorio_so_mineracao.md` | modo só-mineração, sem a saída (gerado) |
-| `relatorio_fases.md` | relatório por fase com os suportes reduzidos, escrito à mão, números de antes da correção da mineração (fora do controle de versão) |
-| `fase0.md` … `fase6.md` | estado de cada fase quando foi concluída (histórico) |
+`results/` já traz os CSVs, as figuras e as tabelas das medições usadas na
+publicação; os comandos acima os refazem a partir dos CSVs. O relatório de
+ablação e memória junta os três conjuntos (`common`, `low`, `large`) e é
+gravado em `reports/`, que não é versionado.
 
 ## 9. Tudo de uma vez: `run_all.sh`
 
 ```bash
-PY=$PY BORGELT=../ref/fpgrowth/src/fpgrowth ./scripts/run_all.sh
+PY=$PY ./scripts/run_all.sh
 ```
 
 Etapas, na ordem: `build data tests reference validate stress bench micro report`.
@@ -532,7 +483,7 @@ Para rodar só algumas:
 ```bash
 STEPS="build tests validate" ./scripts/run_all.sh                 # só corretude
 STEPS="bench micro report" PY=$PY ./scripts/run_all.sh           # benchmarks + relatório (common)
-STEPS="bench report" FPG_SET=low PY=$PY ./scripts/run_all.sh     # conjunto reduzido (TODO 1.1)
+STEPS="bench report" FPG_SET=low PY=$PY ./scripts/run_all.sh     # conjunto reduzido
 ```
 
 Com `FPG_SET=common`, a etapa `bench` leva ~8 min; o estresse (420 execuções) é

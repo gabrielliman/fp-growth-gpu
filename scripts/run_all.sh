@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Reproduz os resultados de um conjunto de thresholds: build, dados, testes,
-# validações, benchmarks, limites de hardware, gráficos, tabelas e relatório.
+# validações, benchmarks, limites de hardware, gráficos, tabelas e relatório
+# (results/fig_*.png, results/tables.md, reports/relatorio_ablacao_memoria.md).
 #
 # Variáveis opcionais:
 #   FPG_SET        conjunto de thresholds: common (padrão, results/) ou low
@@ -29,6 +30,7 @@ STEPS=${STEPS:-build data tests reference validate stress bench micro report}
 has() { [[ " $STEPS " == *" $1 "* ]]; }
 DIR=results
 [ "$FPG_SET" = low ] && DIR=results/low_support
+[ "$FPG_SET" != common ] && [ "$FPG_SET" != low ] && DIR=results/$FPG_SET
 mkdir -p "$DIR" results/micro
 
 if has build; then
@@ -102,10 +104,8 @@ fi
 if has report; then
   echo "== gráficos, tabelas e relatório"
   (cd scripts && "$PY" plots.py)
-  out=reports/relatorio_fases_suporte_padrao.md
-  [ "$FPG_SET" = low ] && out=reports/relatorio_fases_suporte_reduzido.md
-  "$PY" scripts/relatorio_fases.py "$out"
   # Ablação e memória juntam os três conjuntos (common, low, large).
+  mkdir -p reports
   "$PY" scripts/relatorio_ablacao.py
 fi
 

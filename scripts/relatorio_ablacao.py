@@ -15,6 +15,7 @@ crescimento do memory pool), uma execução por configuração.
 
 uso: relatorio_ablacao.py [saida.md]
 """
+import math
 import os
 import sys
 
@@ -25,7 +26,28 @@ from matplotlib.ticker import FuncFormatter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gpuutil import ROOT, THRESHOLD_SETS  # noqa: E402
 from plotstyle import COLORS, LABELS, SERIES, setup  # noqa: E402
-from relatorio_fases import geo, num, sup  # noqa: E402
+
+
+def num(x, nd=None):
+    """Número no formato brasileiro, com casas decimais adaptativas."""
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "—"
+    ax = abs(x)
+    if nd is None:
+        nd = 0 if ax >= 100 else 1 if ax >= 10 else 2 if ax >= 1 else 3 if ax >= 0.01 else 4
+    s = f"{x:,.{nd}f}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def sup(s):
+    t = f"{s:.6f}".rstrip("0").rstrip(".") if s < 0.001 else f"{s:g}"
+    return t.replace(".", ",")
+
+
+def geo(xs):
+    xs = np.array(xs, float)
+    return float(np.exp(np.log(xs).mean()))
+
 
 SETS = [("common", "suportes padrão", os.path.join(ROOT, "results")),
         ("low", "suportes reduzidos", os.path.join(ROOT, "results", "low_support")),

@@ -1,8 +1,8 @@
-/data/
+/data
 build/
+build-dev/
 *.out
 __pycache__/
 results/tmp/
-build-dev/
-reports/relatorio_fases*.md
+/reports/
 /paper/

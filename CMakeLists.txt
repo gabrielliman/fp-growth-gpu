@@ -67,7 +67,7 @@ target_link_libraries(fpg_omp PRIVATE fpg_seq_lib OpenMP::OpenMP_CXX)
 add_executable(fpg_canon src/tools/canon_main.cpp)
 target_link_libraries(fpg_canon PRIVATE fpg_common)
 
-# Conferência e medida da leitura paralela (etapa 3.1).
+# Conferência e medida da leitura paralela.
 add_executable(fpg_read src/tools/read_main.cpp)
 target_link_libraries(fpg_read PRIVATE fpg_common)
 

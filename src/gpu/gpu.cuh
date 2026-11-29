@@ -160,7 +160,7 @@ struct Preprocessed {
 // Copia a base para a GPU (2.1). Registra "transferencia_h2d".
 DeviceCsr upload(const Csr& db, StageTimes& times);
 
-// Lê o arquivo FIMI direto para a GPU (etapa 3.3): cada thread da leitura
+// Lê o arquivo FIMI direto para a GPU: cada thread da leitura
 // paralela copia a sua parte para a GPU assim que termina de interpretá-la,
 // enquanto as outras ainda interpretam, e a base é montada na GPU (cópias D2D
 // e scan dos tamanhos), sem juntar as partes no host. Registra "leitura"
@@ -193,7 +193,7 @@ struct DeviceTree {
     int32_t n_items = 0;
 };
 
-// Ordenação lexicográfica das transações na construção (etapa 4.1): Merge =
+// Ordenação lexicográfica das transações na construção: Merge =
 // merge sort com comparador (um bloco só até 16 k transações, Thrust acima);
 // Radix = radix sort por chaves de 64 bits com vários ranks, em rodadas só
 // para as transações que empatam (refine_sort, segment_sort.cuh); Auto escolhe.
@@ -253,23 +253,23 @@ struct MineOptions {
     // Desligado por padrão (0): testado em accidents, piorou 1,5–2x, porque as
     // construções gigantes já rodam em paralelo, cada uma num bloco.
     int64_t split_min = 0;
-    // Dinâmica (etapa 4.2): itens raiz com base (soma das profundidades dos seus
+    // Dinâmica: itens raiz com base (soma das profundidades dos seus
     // nós na árvore global) >= prebuild_min podem ter a árvore condicional de
     // primeiro nível construída antes do kernel, todas juntas, pela grade
     // inteira, e entram na fila como tarefas prontas (uma por filho). Entre
-    // elas (TODO 2.3), são escolhidas as que estourariam a maior arena possível,
+    // elas, são escolhidas as que estourariam a maior arena possível,
     // pela base filtrada estimada por amostragem, e o prefixo (em ordem de base)
     // das outras que minimiza o tempo estimado: custo da pré-construção + caminho
     // crítico (a maior construção que fica num bloco só) + reserva das arenas.
     // prebuild_min = 0 desliga; prebuild_rel = 0 pega todas >= prebuild_min
     // (testes); prebuild_rel > 0 multiplica o custo por item da construção num
     // bloco no modelo (1 = padrão).
-    // Padrões medidos na etapa 4.2 (NOTES): abaixo de ~60 mil a pré-construção
+    // Padrões medidos: abaixo de ~60 mil a pré-construção
     // (~1 ms fixo) custa mais do que tira do caminho crítico (chess).
     int64_t prebuild_min = 60000;
     double prebuild_rel = 1.0;
-    // Passo da amostragem dos nós de cada raiz na estimativa da base filtrada
-    // (TODO 2.3); 0 = automático (~16 mil itens da base por raiz). 1 = todos os nós:
+    // Passo da amostragem dos nós de cada raiz na estimativa da base filtrada;
+    // 0 = automático (~16 mil itens da base por raiz). 1 = todos os nós:
     // a estimativa é exata (testes).
     int prebuild_amostra = 0;
     // Candidata pela arena que cabe pela base filtrada amostrada continua
@@ -277,10 +277,10 @@ struct MineOptions {
     // menos prebuild_lmin itens: caminhos longos dão árvore condicional e
     // subárvore grandes (T40I10D1M 0,0025: ~14 itens, N/P2 ~0,7, subárvores de
     // até 1 s), caminhos curtos se repetem e a árvore fica quase vazia
-    // (T10I4D10M 0,001: ~2,3 itens, N/P2 ~0,004; NOTES, 2026-11-07).
+    // (T10I4D10M 0,001: ~2,3 itens, N/P2 ~0,004).
     double prebuild_lmin = 4.0;
     int max_blocks = 0;               // limita os blocos (arenas) da mineração; 0 = máximo residente
-    // Dinâmica (TODO 2.13): estouros tratados em lote (árvores de todos os conjuntos
+    // Dinâmica: estouros tratados em lote (árvores de todos os conjuntos
     // estourados de um lançamento construídas juntas a partir da árvore global e
     // mineradas num lançamento só); false = um job por estouro, em série.
     bool ovf_batch = true;
@@ -292,9 +292,9 @@ struct MineOptions {
     size_t batch_mem = 0;
     // Piso da necessidade de memória de uma construção no dimensionamento da
     // arena (64 KB). Só para testes: com 0, a arena fica no limite calculado
-    // (bounded_need), e uma subestimação vira estouro (TODO 2.3 c).
+    // (bounded_need), e uma subestimação vira estouro.
     size_t need_floor = size_t(64) << 10;
-    // TODO 2.9: saídas canônicas com até tantas linhas (no máximo 4096) são
+    // Saídas canônicas com até tantas linhas (no máximo 4096) são
     // ordenadas por um kernel de um bloco só, no lugar do caminho geral. Só
     // para testes: 0 força o caminho geral.
     int64_t small_sort_lines = 4096;
@@ -319,11 +319,11 @@ struct MineStats {
     int64_t n_overflow_tasks = 0;
     int64_t n_split = 0;              // raízes divididas pela rotina de grade (split_min)
     int64_t n_prebuilt = 0;           // raízes com a árvore de primeiro nível pré-construída (prebuild_min)
-    int64_t n_prebuilt_jobs = 0;      // o mesmo nas árvores projetadas dos estouros (TODO 2.13)
+    int64_t n_prebuilt_jobs = 0;      // o mesmo nas árvores projetadas dos estouros
     int64_t n_ovf_batches = 0;        // lançamentos de estouros em lote
     int64_t n_ovf_serial = 0;         // conjuntos estourados que não couberam em lote (em série)
     double prebuild_ms = 0;           // tempo da pré-construção (dentro de mineracao_preparacao)
-    // TODO 2.3: base filtrada estimada por amostragem de cada item raiz da
+    // Base filtrada estimada por amostragem de cada item raiz da
     // árvore global (-1 = não estimada: a raiz não era candidata pela arena).
     std::vector<int64_t> p2_amostra;
     int64_t n_tasks = 0;

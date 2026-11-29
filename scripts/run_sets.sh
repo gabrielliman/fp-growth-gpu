@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 source scripts/gpu_env.sh
-PY=/mnt/scratch/nunes/fpgrowth/.venv/bin/python3
+PY=${PY:-python3}
 echo "== common inicio $(date)"
 export FPG_SET=common
 rm -f results/raw.csv results/runs.csv results/grain.csv; rm -rf results/blocks

@@ -71,7 +71,7 @@ struct DatasetStats {
 // por espaço). Itens repetidos dentro de uma transação são removidos.
 // Linhas vazias viram transações vazias (contam no total de transações).
 //
-// Leitura paralela (etapa 3.1 do plano): o arquivo é mapeado (mmap) e dividido
+// Leitura paralela: o arquivo é mapeado (mmap) e dividido
 // em pedaços de pelo menos min_chunk bytes, interpretados cada um numa thread;
 // cada thread fica com as linhas que começam no seu pedaço, e as partes são
 // juntadas em paralelo com um prefix sum dos tamanhos. threads = 0 usa FPG_READ_THREADS ou,

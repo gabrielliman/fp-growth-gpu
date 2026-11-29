@@ -120,7 +120,7 @@ int refine_sort(dvec<int32_t>& idx, int64_t n, Key key, bool wide, int max_round
     dvec<uint32_t> grp(n, 0);
     int64_t m = n;
     int r = 0;
-    // Medidos na etapa 4.1 (NOTES): começar antes da rodada 4 custa ~0,3 ms
+    // Medido: começar antes da rodada 4 custa ~0,3 ms
     // fixos do merge sort em bases pequenas (chess); acima de 2^18 elementos
     // ativos o merge sort com comparação perde para as rodadas (accidents).
     constexpr int kTailRound = 4;

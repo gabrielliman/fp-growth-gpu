@@ -70,12 +70,12 @@ struct Frame {
     size_t mark;    // fundo da arena antes de t (liberado ao desempilhar)
 };
 
-// kPrebuilt (etapa 4.2): item raiz y cuja árvore condicional de primeiro nível
+// kPrebuilt: item raiz y cuja árvore condicional de primeiro nível
 // C foi construída antes do kernel pela grade inteira (Miner::prebuild). Com
 // item = -1, a tarefa emite {y} (e o caminho único, se C for um); com item = i,
 // expande o i-ésimo item frequente de C (uma tarefa por filho, para que as
 // construções de segundo nível das árvores gigantes rodem em blocos diferentes).
-// kFrame (TODO 2.13, estouros em lote): expande o item t.fitems[item] da árvore
+// kFrame (estouros em lote): expande o item t.fitems[item] da árvore
 // t (de um conjunto estourado X, construída em lote pela grade inteira) com o
 // sufixo X da própria tarefa; X já foi emitido pelo bloco que estourou.
 enum TaskKind : int32_t { kRootItem = 0, kSubtree = 1, kPrebuilt = 2, kFrame = 3 };
@@ -110,7 +110,7 @@ struct MineCtx {
     int32_t* out_len;
     int32_t* out_sup;
     int* out_overflow;
-    int32_t abort_ovf;  // TODO 2.13: com a saída estourada, os blocos param de pegar trabalho
+    int32_t abort_ovf;  // Com a saída estourada, os blocos param de pegar trabalho
     int32_t force_ovf;  // testes: toda construção com sufixo deste tamanho estoura (0 = nunca)
 
     // Tarefas que estouraram a arena (só na passada 2).
@@ -285,7 +285,7 @@ __device__ bool build_conditional(const TreeView& T, int32_t y, int32_t minsup, 
     int32_t* ord = ar.scratch<int32_t>(n2);
     int32_t* tmp = ar.scratch<int32_t>(n2);
     if (ar.failed) return fail();
-    // TODO 2.13: o que ainda falta reservar depois da ordenação, contando a
+    // O que ainda falta reservar depois da ordenação, contando a
     // árvore com N = 0, é um limite inferior exato; se nem isso cabe, a
     // construção estouraria depois da ordenação (a parte cara: no webdocs,
     // 60–200 ms por construção descartada). Falha já, com o mesmo resultado.
@@ -440,7 +440,7 @@ __device__ void emit_single_path(const MineCtx& cx, int32_t root, const int32_t*
     const unsigned long long total_items = total * k + (unsigned long long)L * (1ull << (L - 1));
     if (threadIdx.x == 0) sets += total;
     if (cx.write == 2) {
-        // TODO 2.12: cada thread percorre um trecho contíguo dos índices em
+        // Cada thread percorre um trecho contíguo dos índices em
         // código de Gray (g = i ^ (i >> 1)); de i - 1 para i muda só o bit
         // ctz(i), e a soma dos item_mix muda de um item: O(1) por itemset em
         // vez de O(L). A ordem não importa para o resumo (soma comutativa).
@@ -531,7 +531,7 @@ __device__ bool try_dequeue(const MineCtx& cx, Task& out) {
     }
 }
 
-// Pool da fila dinâmica (etapa 4.3): blocos de 2^c bytes (classe c), tirados
+// Pool da fila dinâmica: blocos de 2^c bytes (classe c), tirados
 // da lista livre da classe ou, se ela estiver vazia, do fim do pool; uma
 // tarefa kSubtree devolve o seu bloco ao terminar. Antes, o pool só crescia:
 // com grain pequeno ele esgotava no começo e as árvores grandes do fim ficavam
@@ -583,7 +583,7 @@ __device__ bool publish_subtree(const MineCtx& cx, const TreeView& C, const int3
     const int32_t N = C.n_nodes, y = C.n_items;
     auto al = [](size_t n) { return (n * 4 + 15) & ~size_t(15); };
     if (threadIdx.x == 0) {
-        // Etapa 4.3: com a fila abastecida, ninguém está ocioso esperando esta
+        // Com a fila abastecida, ninguém está ocioso esperando esta
         // árvore; publicar só gastaria cópia e pool.
         volatile unsigned long long *vtail = cx.q_tail, *vhead = cx.q_head;
         sh.u0 = *vtail - *vhead >= cx.q_low ? ~0ull : task_pool_alloc(cx, pool_class(pool_task_bytes(N, y, depth)));
@@ -677,7 +677,7 @@ __device__ void log_build(const MineCtx& cx, unsigned long long t_build, int32_t
 // suffix ∪ {y}, constrói a árvore condicional e decide o destino dela.
 // Devolve true se um quadro novo foi empilhado. kHooks: versão com os ganchos de
 // teste (force_ovf), lançada só quando eles estão ligados: a comparação no
-// caminho quente deixava a estática ~1 % mais lenta (NOTES, 2026-11-07).
+// caminho quente deixava a estática ~1 % mais lenta.
 template <bool kHooks>
 __device__ bool expand(const MineCtx& cx, const TreeView& T, int32_t y, int32_t depth, int32_t root, int32_t* suffix,
                        Frame* frames, int32_t& n_frames, Arena& ar, int32_t* smem_hist, bool dynamic, BlockWork& bw,
@@ -775,11 +775,11 @@ __device__ void run_stack(const MineCtx& cx, int32_t root, int32_t* suffix, Fram
         const TreeView t = F.t;
         const int32_t depth = F.depth;
         __syncthreads();
-        // TODO 2.13: saída estourada numa tentativa abortável: para também no
+        // Saída estourada numa tentativa abortável: para também no
         // meio da tarefa (uma subárvore inteira num bloco só, com os outros
         // blocos já parados, serializava o resto: chess 0,35 2,9 s). A leitura
         // global fica a cada 64 quadros: a cada quadro, a latência dela deixava
-        // a estática 2–3 % mais lenta, e a cada 8 ainda ~1 % (NOTES, 2026-11-07).
+        // a estática 2–3 % mais lenta, e a cada 8 ainda ~1 %.
         const bool check = cx.abort_ovf && (++iter & 63) == 0;
         if (threadIdx.x == 0) {
             F.next = next + 1;
@@ -902,7 +902,7 @@ __global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
         busy += clock64() - tb;
         __syncthreads();
         if (threadIdx.x == 0) {
-            // Etapa 4.3: a árvore e o sufixo da tarefa voltam ao pool.
+            // A árvore e o sufixo da tarefa voltam ao pool.
             if (task.kind == kSubtree)
                 task_pool_free(cx, pool_class(pool_task_bytes(task.t.n_nodes, task.t.n_items, task.depth)),
                           (unsigned long long)(reinterpret_cast<const char*>(task.t.item) - cx.pool));
@@ -1024,7 +1024,7 @@ __global__ void text_write_kernel(const int32_t* out_items, const int64_t* start
     }
 }
 
-// Saída canônica (etapa 3.2, passo 1): a mesma linha, com os ids em ordem
+// Saída canônica: a mesma linha, com os ids em ordem
 // crescente (seleção do menor ainda não usado; os itemsets são curtos). O
 // tamanho é o mesmo de text_len_kernel, que não depende da ordem dos itens.
 __global__ void canon_write_kernel(const int32_t* out_items, const int64_t* start, const int32_t* len,
@@ -1070,7 +1070,7 @@ struct TextKey {
     }
 };
 
-// TODO 2.9: saída canônica pequena ordenada por um bloco só. A ordem é a de
+// Saída canônica pequena ordenada por um bloco só. A ordem é a de
 // TextKey/refine_sort: bytes da linha (com o '\n'), zeros depois do fim. Com
 // poucas linhas, as ~15 chamadas do Thrust/CUB do caminho geral (sequência,
 // rodadas do radix, scan, gather) custavam ~0,3–0,7 ms fixos.
@@ -1189,7 +1189,7 @@ struct RootJob {
 // exclude: itens que não viram raízes do kernel (tratados à parte); sup_out
 // recebe o suporte de cada item, se não for nulo.
 // ---------------------------------------------------------------------------
-// Etapa 4.2: árvores condicionais de primeiro nível das raízes gigantes,
+// Árvores condicionais de primeiro nível das raízes gigantes,
 // construídas juntas pela grade inteira (Miner::prebuild).
 
 // Bases condicionais: para cada nó v da lista (do item raiz seg[j]), sobe pelos
@@ -1210,7 +1210,7 @@ __global__ void gather_roots_kernel(const int32_t* hdr_nodes, const int64_t* fir
     }
 }
 
-// TODO 2.3: base filtrada (P2) das raízes candidatas estimada por amostragem
+// Base filtrada (P2) das raízes candidatas estimada por amostragem
 // sistemática dos nós do cabeçalho: a amostra j da raiz k é o nó
 // first[k] + j * stride[k], j < ns[k] (so = offsets das amostras). Passada 1:
 // histograma ponderado dos itens dos caminhos amostrados (hist[k * Y + x]),
@@ -1260,7 +1260,7 @@ __global__ void sample_filt_kernel(const int32_t* hdr_nodes, const int64_t* firs
 // por trecho) e, se o histograma dessas raízes couber, acumula em memória
 // compartilhada antes de somar no global: com um histograma pequeno (Y itens
 // por raiz) e centenas de milhões de itens, os atômicos globais disputavam as
-// mesmas posições (TODO 2.13: 110 ms por lote no webdocs 0,08).
+// mesmas posições (110 ms por lote no webdocs 0,08).
 constexpr int kPreSmem = 12 * 1024;  // inteiros do histograma em memória compartilhada
 
 __global__ void pre_extract_kernel(const int32_t* nodes, const int32_t* seg, int64_t m, const int32_t* item,
@@ -1291,7 +1291,7 @@ __global__ void pre_extract_kernel(const int32_t* nodes, const int32_t* seg, int
             if (sh[i]) atomicAdd(&cnt[int64_t(k0) * Y + i], sh[i]);
 }
 
-// TODO 2.13 (estouros em lote): base de um conjunto X a partir da árvore
+// Base de um conjunto X a partir da árvore
 // global, para cada nó v do maior item de X. O caminho de v contém X se, subindo,
 // aparecem todos os outros itens de X (os ranks decrescem para cima); a base é
 // o que fica acima do nó do menor item de X. start[j] = pai desse nó (onde a
@@ -1498,7 +1498,7 @@ struct TextChunks {
     std::vector<dvec<int64_t>> off;
 };
 
-// Texto pronto da saída, que fica na GPU até a escrita (etapa 3.3): write o
+// Texto pronto da saída, que fica na GPU até a escrita: write o
 // copia em pedaços de 8 MB e grava cada um, sem trazer o texto inteiro para o
 // host (um buffer novo do tamanho da saída custava as faltas de página: 3,2 GB
 // a ~2,7 GB/s). Dois buffers pagináveis reaproveitados (~17 GB/s; com
@@ -1691,7 +1691,7 @@ public:
                                                   thrust::maximum<int32_t>()) + 1
                                  : 0;
         const size_t stack_bytes = (size_t(max_path_) + 2) * (sizeof(Frame) + sizeof(int32_t)) + 64;
-        // Etapa 4.2: as raízes gigantes têm a árvore de primeiro nível construída
+        // As raízes gigantes têm a árvore de primeiro nível construída
         // antes do kernel; a arena passa a ser dimensionada pelas outras raízes e
         // pela maior construção dentro das árvores pré-construídas.
         stack_bytes_ = stack_bytes;
@@ -1732,7 +1732,7 @@ public:
         if (opt.out_text && n_items > 0 && opt.rank_to_id.empty())
             throw std::invalid_argument("out_text exige rank_to_id (o texto usa os ids originais)");
         if (!opt.rank_to_id.empty()) rank_to_id_.assign(opt.rank_to_id.begin(), opt.rank_to_id.end());
-        // Etapa 4.3: grain auto = grain mínimo pequeno + publicação sob demanda
+        // Grain auto = grain mínimo pequeno + publicação sob demanda
         // (só com menos de fila_demanda x blocos tarefas esperando na fila).
         grain_ = opt.grain >= 0 ? opt.grain : opt.grain_min;
         if (opt.grain < 0 && opt.fila_demanda > 0)
@@ -1742,7 +1742,7 @@ public:
         stats_.peak_bytes = arena_bytes_ * n_slots_ + pool_bytes_;
     }
 
-    // Etapa 4.2 e TODO 2.3: raízes a pré-construir. Candidatas: base >=
+    // Raízes a pré-construir. Candidatas: base >=
     // prebuild_min. (1) Tempo (time_pick): o prefixo em ordem de base que
     // minimiza o tempo estimado (pré-construção + caminho crítico + reserva das
     // arenas). (2) Arena: das que não caberiam na maior arena possível pela
@@ -1753,8 +1753,7 @@ public:
     // As outras voltam ao modelo de tempo. A regra antiga (base >= soma das
     // bases / blocos, ou build_need > arena) pré-construía 115 raízes no kosarak
     // 0,005 (de ~2,5 ms cada, para um kernel de 2,6 ms) e 429 no T10I4D10M 0,001
-    // (nenhuma estourava; árvores condicionais com ~0,4 % de P2 em nós; NOTES,
-    // 2026-11-07).
+    // (nenhuma estourava; árvores condicionais com ~0,4 % de P2 em nós).
     std::vector<int32_t> pick_prebuild(const DeviceTree& tree, int32_t n_items) {
         std::vector<char> pick(n_items, 0);
         p2_.clear();
@@ -1801,7 +1800,7 @@ public:
         return ys;
     }
 
-    // TODO 2.3: marca em pick o prefixo de cand (em ordem de base decrescente)
+    // Marca em pick o prefixo de cand (em ordem de base decrescente)
     // de menor tempo estimado, com as raízes já marcadas em pick como forçadas:
     // pré-construção (fixo + por item) + caminho crítico (a maior construção que
     // fica num bloco, ou a parte média por bloco do que fica no kernel) + reserva
@@ -1851,15 +1850,15 @@ public:
         for (size_t k = 0; k < best_k; ++k) pick[cand[k]] = 1;
     }
 
-    // Constantes do modelo de custo (TODO 2.3), das construções de primeiro
-    // nível medidas com --task-log em 29 configurações (NOTES, 2026-11-07).
+    // Constantes do modelo de custo, das construções de primeiro
+    // nível medidas com --task-log em 29 configurações.
     // Construção num bloco: 13–107 ns por item da base nas raízes grandes
     // (usamos o lado baixo: subestimar o ganho evita pré-construir à toa; as
     // escolhas não mudam de 13 a 40 ns); pré-construção pela grade: ~1,3 ms
     // fixos + ~0,2 ns por item; reserva das arenas: ~1 ms por GB.
     static constexpr double kPreBlkNs = 20.0, kPreGridNs = 0.2, kPreFixMs = 1.3, kPreArenaMsPorGB = 1.0;
 
-    // TODO 2.3: base filtrada (P2) estimada por amostragem das raízes ys, em
+    // Base filtrada (P2) estimada por amostragem das raízes ys, em
     // p2_[y]. Os nós de cada raiz são amostrados com passo fixo (~kAmostraItens
     // itens da base por raiz, ou passo opt_.prebuild_amostra), a frequência de
     // cada item na base é estimada pela razão de pesos na amostra e a base
@@ -1932,18 +1931,18 @@ public:
         return 4 * (9 * p + (13 + lv) * m + 5 * size_t(y)) + 64 * 16;
     }
 
-    // TODO 2.3 (c): memória de build_conditional com m nós do item, base de p
+    // Memória de build_conditional com m nós do item, base de p
     // itens e no máximo nb nós na árvore condicional. Pela contagem das reservas
     // de build_conditional: P + 2 P2 + 3 m + (9 + lv) n2 + 6 N + 4 y inteiros,
     // com P2 <= P, n2 <= m e N <= min(P2, nb). build_need é o caso nb = P (N <=
     // P2 <= P), ~4x conservador no accidents, onde a árvore condicional tem
-    // N / P2 ~0,001–0,01 (NOTES, 2026-11-07).
+    // N / P2 ~0,001–0,01.
     static size_t bounded_need(size_t m, size_t p, size_t nb, int32_t y) {
         const size_t lv = size_t(sparse_levels(int32_t(std::min<size_t>(std::max<size_t>(m, 1), INT32_MAX))));
         return 4 * (3 * p + (12 + lv) * m + 6 * std::min(p, nb) + 5 * size_t(y)) + 64 * 16;
     }
 
-    // Etapa 4.2: constrói juntas, pela grade inteira, as árvores condicionais de
+    // Constrói juntas, pela grade inteira, as árvores condicionais de
     // primeiro nível dos itens raiz ys (crescentes) da árvore global t. Cada
     // caminho da base condicional de ys[k] começa com o marcador k (os itens
     // reais viram rank + K), então uma única construção ponderada (build_tree)
@@ -1951,7 +1950,7 @@ public:
     // a árvore condicional de ys[k], com ids de nó contíguos (a ordenação põe o
     // marcador primeiro). As subárvores são separadas em TreeViews em pre_data_.
     // Devolve em needs a memória da maior construção dentro de cada uma.
-    // Com sets (TODO 2.13, estouros em lote), a árvore k é a de X = sets[k]
+    // Com sets (estouros em lote), a árvore k é a de X = sets[k]
     // (itens crescentes) com prefixo X: os caminhos da árvore global t que
     // contêm X, cortados acima do menor item de X (o mesmo que projetar a base
     // pré-processada por X). Então ys[k] = menor item de X (os itens da árvore
@@ -2179,7 +2178,7 @@ public:
                 V.parent = d + L.parent;
                 V.depth = d + L.depth;
                 V.hdr_nodes = d + L.hdr_nodes;
-                // TODO 2.3 (c): a árvore condicional de i tem no máximo tantos nós
+                // A árvore condicional de i tem no máximo tantos nós
                 // quantos os nós da árvore pronta com itens menores que i (cada nó
                 // dela vem de um ancestral distinto de um nó de i).
                 int64_t below = 0;  // nós da árvore pronta com item < i
@@ -2236,7 +2235,7 @@ public:
             const size_t m = size_t(off[y + 1] - off[y]), p = size_t(hp[y]);
             const size_t need = build_need(m, p, y);
             root_need_[y] = need;
-            // A arena usa o limite mais justo (TODO 2.3 c): os nós com item < y
+            // A arena usa o limite mais justo: os nós com item < y
             // da árvore são off[y] (cabeçalho agrupado por item crescente).
             root_need_arena_[y] = std::min(need, bounded_need(m, p, size_t(off[y]), y));
             task_need = std::max(task_need, root_need_arena_[y]);
@@ -2280,7 +2279,7 @@ public:
                     overflow.push_back({y});
                     ++stats_.n_split;
                 }
-            // TODO 2.13: a árvore projetada de um estouro tem as mesmas raízes
+            // A árvore projetada de um estouro tem as mesmas raízes
             // gigantes (no webdocs, construções de ~60–200 ms num bloco só, que
             // estouravam de novo); a mesma pré-construção vale para ela.
             if (!global_job) {
@@ -2337,7 +2336,7 @@ public:
     }
 
 private:
-    // TODO 2.13: os estouros em lote. Antes, cada conjunto estourado X virava,
+    // Os estouros em lote. Antes, cada conjunto estourado X virava,
     // em série, uma projeção sobre a base inteira, uma construção de grade e um
     // lançamento próprio (~10 ms fixos cada; 265 no webdocs 0,08). Agora as
     // árvores de todos os X de um lote são construídas juntas a partir da árvore
@@ -2565,7 +2564,7 @@ private:
         if (dynamic_) {
             // Fila inicial: uma tarefa por item raiz.
             unsigned long long cap = std::max<unsigned long long>(opt_.queue_capacity, 2ull * n);
-            // Raízes pré-construídas (etapa 4.2, só na árvore global): uma tarefa
+            // Raízes pré-construídas (só na árvore global): uma tarefa
             // por filho, as de base maior primeiro, e uma que emite {y}; depois
             // as outras raízes.
             std::vector<Task> init;
@@ -2655,7 +2654,7 @@ private:
     }
 
     // --task-log: grandezas do cabeçalho de cada item raiz da árvore global
-    // (TODO 2.3: modelo do tempo das construções de primeiro nível).
+    // (modelo do tempo das construções de primeiro nível).
     void write_root_stats(const DeviceTree& t) const {
         std::vector<int32_t> sup(t.item_support.size());
         thrust::copy(t.item_support.begin(), t.item_support.end(), sup.begin());
@@ -2720,7 +2719,7 @@ private:
             // Passada única otimista. Os contadores globais continuam somando depois
             // que o buffer enche, então uma tentativa que estoura sai com o tamanho
             // exato da saída e faz o papel da passada de contagem.
-            // TODO 2.13: uma tentativa que estoura a capacidade é abortada (os
+            // Uma tentativa que estoura a capacidade é abortada (os
             // blocos param de pegar trabalho) e repetida com 8x a capacidade, até
             // o orçamento. Antes ela minerava até o fim só para contar o tamanho
             // exato, e a retentativa refazia tudo (chess 0,35: 144 de 296 ms;
@@ -2986,8 +2985,8 @@ private:
     std::vector<size_t> root_need_;    // memória da construção de primeiro nível de cada item
     std::vector<size_t> root_need_arena_;  // o mesmo com o limite de nós (bounded_need), para dimensionar a arena
     std::vector<int64_t> p2_;          // base filtrada estimada por amostragem (sample_p2), -1 = não estimada
-    std::vector<char> root_pre_;       // raízes pré-construídas pela etapa 4.2 (para o --task-log)
-    // Etapa 4.2: árvores pré-construídas, por item raiz da árvore global.
+    std::vector<char> root_pre_;       // raízes pré-construídas (para o --task-log)
+    // Árvores pré-construídas, por item raiz da árvore global.
     dvec<int32_t> pre_data_;
     std::vector<TreeView> pre_view_;
     std::vector<char> pre_has_;

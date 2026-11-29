@@ -5,7 +5,7 @@
 // original separados por espaço, seguidos de " (suporte)". As linhas são
 // ordenadas lexicograficamente (ordem de bytes, igual a `LC_ALL=C sort`).
 //
-// Saída em qualquer ordem (--out-order=any, etapa 3.2 do plano): as mesmas
+// Saída em qualquer ordem (--out-order=any): as mesmas
 // linhas, mas na ordem em que a mineração as produz e com os itens na ordem da
 // busca, como o Borgelt escreve. Valida-se pelo resumo (fpg_canon --summary) ou
 // convertendo para a forma canônica (fpg_canon), fora do tempo medido.

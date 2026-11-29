@@ -1,4 +1,4 @@
-// fpg_read: confere e mede a leitura paralela (etapa 3.1 do plano).
+// fpg_read: confere e mede a leitura paralela.
 // uso: fpg_read <arquivo.dat> [--check] [--bench N]
 //
 //   --check    compara read_fimi (1, 2, 4, 12 e 24 threads) com read_fimi_seq;

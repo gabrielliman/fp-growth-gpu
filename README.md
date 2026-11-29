@@ -1,86 +1,115 @@
-# FP-Growth paralelo em GPU
+# FP-Growth inteiramente em GPU
 
-Implementação do FP-Growth em CUDA em que **todas as fases do núcleo rodam na
-GPU**: contagem de suporte, pré-processamento, construção da FP-tree e
-mineração. Uma versão sequencial em C++ serve de baseline e de oráculo de
-corretude.
+Implementação em CUDA do FP-Growth em que **todas as fases do núcleo rodam na
+GPU**: contagem de suporte, pré-processamento, construção da FP-tree e mineração
+recursiva, incluindo a geração da saída. A saída é idêntica, byte a byte, à de
+um FP-Growth sequencial em C++, que por sua vez é idêntica à referência de
+Christian Borgelt.
 
-- **Construção da FP-tree sem inserções concorrentes.** Depois de ordenar as
-  transações lexicograficamente, os nós da árvore são exatamente os prefixos
-  distintos. Ids, pais e contadores saem de um vetor LCP, de um *prefix sum*
-  e de consultas de mínimo numa *sparse table*.
-- **Mineração em duas variantes.** *Estática* (um bloco de threads por item)
-  e *dinâmica* (fila global de tarefas sem travas, consumida por blocos
-  persistentes). As árvores condicionais são construídas por bloco com o mesmo
-  código da construção global.
-- **Baselines em GPU para comparação:** Apriori no estilo GPApriori e Eclat
-  no estilo Frontier Expansion, com bitsets verticais.
+Autores: Gabriel Lima Nunes e Matheus Batista Pederzini de Oliveira.
 
-Toda saída da GPU é comparada byte a byte com a do sequencial, que por sua
-vez é idêntica à referência de Christian Borgelt.
+## Ideias principais
+
+- **Construção da FP-tree sem inserções.** Com as transações ordenadas
+  lexicograficamente, os nós da árvore são exatamente os prefixos distintos.
+  Identificadores, pais e contadores saem do vetor de maiores prefixos comuns
+  (LCP), de uma soma de prefixos e de consultas de mínimo numa *sparse table*,
+  sem atômicos. A mesma rotina constrói a árvore global (grade inteira) e cada
+  árvore condicional (um bloco de threads).
+- **Mineração com blocos persistentes.** Uma fila global de tarefas sem travas
+  distribui os subproblemas; cada bloco guarda a pilha da recursão e as árvores
+  condicionais numa arena de duas pontas; uma regra adaptativa decide quando
+  uma subárvore vira tarefa nova. Árvores condicionais gigantes são
+  pré-construídas pela grade inteira, e estouros de arena são refeitos em lote.
+- **Saída na GPU.** Uma passada otimista única grava os conjuntos, que são
+  formatados e ordenados na GPU numa forma canônica antes de voltar ao host.
+
+## Resultados
+
+RTX 4090, 69 configurações de 12 bases em três regimes (médias geométricas;
+mediana de 5 execuções por configuração):
+
+| | Suporte padrão (24) | Suporte baixo (24) | Bases grandes (21) |
+| --- | ---: | ---: | ---: |
+| Núcleo vs. sequencial | 12,5× | 25,8× | 55,9× |
+| Ponta a ponta vs. melhor CPU (sequencial, Borgelt, OpenMP 24 threads) | 2,8× | 3,5× | 11,0× |
+| Núcleo vs. melhor base em GPU (Apriori, Eclat) | 7,3× | 32,5× | 11,2× |
+
+Todas as 2.415 execuções do benchmark principal produziram saída idêntica à do
+sequencial. Os dados brutos estão em `results/` (seção [Resultados
+incluídos](#resultados-incluídos)).
+
+## Requisitos
+
+- GPU NVIDIA e CUDA 12 (testado com 12.4; o nvcc 12.4 exige g++ ≤ 13 como
+  compilador do host, que o CMake escolhe sozinho se `g++-13` existir);
+- CMake ≥ 3.24;
+- Python 3 com os pacotes de `requirements.txt` (pandas, matplotlib, cmake).
 
 ## Começando
 
 ```bash
-python3 -m venv ../.venv && ../.venv/bin/pip install -r requirements.txt
-export PATH=$PWD/../.venv/bin:$PATH
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+export PATH=$PWD/.venv/bin:$PATH PY=$PWD/.venv/bin/python3
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
-./scripts/download_data.sh
-./build/tests
+./scripts/download_data.sh                 # bases do FIMI e webdocs em data/
+./build/tests                              # suíte de testes (código != 0 em falha)
 ./build/fpg_seq data/chess.dat --minsup 0.6 --out seq.txt
 ./build/fpg_gpu data/chess.dat --minsup 0.6 --mine=dynamic --out gpu.txt
 cmp seq.txt gpu.txt && echo "saídas idênticas"
 ```
 
-Requisitos: GPU NVIDIA, CUDA 12 (testado com 12.4), g++ ≤ 13 para o nvcc 12.4,
-CMake ≥ 3.24 e Python 3 com pandas e matplotlib.
+## Reproduzindo os experimentos
 
-**O guia completo, com cada parte separadamente, está em [TUTORIAL.md](TUTORIAL.md).**
+```bash
+# Bases grandes (geradas, não versionadas)
+./scripts/build_ibmgen.sh                                  # T10I4D10M e T40I10D1M
+for k in 2 4 8; do $PY scripts/replicate.py data/kosarak.dat $k data/kosarak_x$k.dat; done
 
-## Estado atual
+# Corretude, validação contra Borgelt, benchmarks, figuras e tabelas
+PY=$PY ./scripts/run_all.sh                                # suportes padrão  -> results/
+STEPS="bench report" FPG_SET=low   PY=$PY ./scripts/run_all.sh   # suporte baixo -> results/low_support/
+STEPS="bench"        FPG_SET=large PY=$PY ./scripts/run_all.sh   # bases grandes -> results/large/
 
-| Parte | Estado |
+# Experimentos complementares
+for s in common low large; do FPG_SET=$s $PY scripts/bench.py escala; done   # número de blocos
+FPG_SET=common $PY scripts/bench.py threads                # OpenMP com 1 a 24 threads
+$PY scripts/bench_grain.py                                 # sensibilidade ao grain
+FPG_SET=no_output $PY scripts/bench.py main                # só mineração, sem gravar a saída
+```
+
+Toda execução de benchmark compara o hash da sua saída com o do sequencial e é
+marcada como inválida (`valido=0`) se houver diferença. As medições usam uma
+única GPU, escolhida por `FPG_GPU_BUS`; o [TUTORIAL.md](TUTORIAL.md) descreve
+cada programa, opção, experimento e o esquema dos CSVs.
+
+## Resultados incluídos
+
+| Caminho | Conteúdo |
 | --- | --- |
-| Sequencial, GPU estática, GPU dinâmica | completos e validados (suíte com 6.168 verificações; benchmarks com hash de saída) |
-| Benchmarks com os suportes padrão (`results/`) | completos, com a correção da mineração |
-| Benchmarks com os suportes reduzidos (`results/low_support/`) | a refazer (TODO 1.1) |
-| Apriori e Eclat em GPU | implementados e validados; no benchmark dos suportes padrão (falta o reduzido, junto com o TODO 1.1) |
-
-O que falta, com contexto e comandos: [TODO.md](TODO.md).
-
-## Resultados (suportes padrão)
-
-Resumo de [reports/relatorio_fases_suporte_padrao.md](reports/relatorio_fases_suporte_padrao.md)
-(RTX 4090, 6 datasets × 4 suportes, mediana de 5 execuções):
-
-- **Construção:** ganha nas árvores com 100 mil nós ou mais e perde nas
-  árvores pequenas de chess e mushroom, por custo fixo (~2–3 ms) da ordenação.
-- **Mineração dinâmica:** perde da CPU onde a mineração inteira leva poucos ms
-  e chega a dezenas de vezes mais rápida onde há carga grande e desigual.
-- **Ponta a ponta:** limitado pela leitura e pela escrita, que continuam na CPU.
-
-Os números exatos estão no relatório e em `results/tables.md`.
-
-## Documentação
-
-| Arquivo | Para quê |
-| --- | --- |
-| [TUTORIAL.md](TUTORIAL.md) | instalar, compilar, rodar cada programa, testar, medir, gerar gráficos e relatórios |
-| [TODO.md](TODO.md) | pendências priorizadas |
-| [NOTES.md](NOTES.md) | diário técnico: decisões, problemas encontrados e correções |
-| [docs/plano_original.md](docs/plano_original.md) | o plano em fases que guiou a implementação |
-| [reports/](reports/) | relatórios por fase (o atual e os históricos) |
+| `results/raw.csv`, `runs.csv` | tempo por etapa e resumo de cada execução, suportes padrão |
+| `results/low_support/`, `results/large/` | o mesmo para suporte baixo e bases grandes |
+| `*/ablacao.csv` | ablação: cada otimização desligada no código final |
+| `*/memoria.csv` | memória de pico no host e na GPU |
+| `*/escala_blocos.csv` | escalabilidade com o número de blocos persistentes |
+| `results/grain.csv`, `results/grain_auto/` | sensibilidade ao *grain* |
+| `results/threads.csv` | escalabilidade do OpenMP |
+| `results/blocks/`, `results/low_support/blocks/` | tempo ocupado por bloco, mapeamentos estático e dinâmico |
+| `results/no_output/` | modo só-mineração |
+| `results/micro/` | limites de hardware e estatísticas das configurações |
+| `results/tests.txt`, `stress_dynamic.txt` | resultado da suíte de testes e do teste de estresse |
+| `results/fig_*.png`, `tables.md` | figuras e tabelas geradas por `scripts/plots.py` |
 
 ## Estrutura
 
 ```
-src/common/    leitura FIMI → CSR, saída canônica, timers, argumentos, CUDA_CHECK
-src/seq/       FP-Growth sequencial
-src/gpu/       preprocess.cu, build_tree.cu + tree_core.cuh, mine.cu, main_gpu.cu
-src/baselines/ Apriori e Eclat em GPU
-tests/         suíte de testes, microbenchmark e bases minúsculas
-scripts/       download, validação, benchmarks, gráficos, relatórios
-results/       CSVs, gráficos e tabelas dos benchmarks
-reports/       relatórios
-docs/          plano original
+src/common/     leitura FIMI → CSR, saída canônica, timers, argumentos
+src/seq/        FP-Growth sequencial (oráculo de corretude) e versão OpenMP
+src/gpu/        preprocess.cu, build_tree.cu + tree_core.cuh, mine.cu, main_gpu.cu
+src/baselines/  Apriori e Eclat em GPU com bitsets verticais
+src/tools/      ferramentas auxiliares (leitura paralela, canonização)
+tests/          suíte de testes, microbenchmark e bases minúsculas com saída esperada
+scripts/        dados, validação, benchmarks, figuras e relatório
+results/        medições usadas na publicação
+third_party/    fpgrowth de C. Borgelt (referência)
 ```
