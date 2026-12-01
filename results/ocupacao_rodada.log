@@ -1,0 +1,536 @@
+== common 2026-12-01T17:29:37Z
+ocupacao chess       0.6      t512_s40    rep=1 blocos= 128 mine=       9.1 ms OK
+ocupacao chess       0.6      t512_s40    rep=2 blocos= 128 mine=       9.1 ms OK
+ocupacao chess       0.6      t512_s40    rep=3 blocos= 128 mine=       9.1 ms OK
+ocupacao chess       0.6      t256_s40    rep=1 blocos= 256 mine=       4.9 ms OK
+ocupacao chess       0.6      t256_s40    rep=2 blocos= 256 mine=       4.8 ms OK
+ocupacao chess       0.6      t256_s40    rep=3 blocos= 256 mine=       4.8 ms OK
+ocupacao chess       0.6      t256_s22    rep=1 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s22    rep=2 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s22    rep=3 blocos= 256 mine=       4.9 ms OK
+ocupacao chess       0.6      t256m3_s30  rep=1 blocos= 384 mine=       5.1 ms OK
+ocupacao chess       0.6      t256m3_s30  rep=2 blocos= 384 mine=       5.0 ms OK
+ocupacao chess       0.6      t256m3_s30  rep=3 blocos= 384 mine=       5.1 ms OK
+ocupacao chess       0.6      t256m4_s22  rep=1 blocos= 512 mine=       7.0 ms OK
+ocupacao chess       0.6      t256m4_s22  rep=2 blocos= 512 mine=       6.8 ms OK
+ocupacao chess       0.6      t256m4_s22  rep=3 blocos= 512 mine=       6.9 ms OK
+ocupacao chess       0.6      t128_s22    rep=1 blocos= 512 mine=       5.0 ms OK
+ocupacao chess       0.6      t128_s22    rep=2 blocos= 512 mine=       8.1 ms OK
+ocupacao chess       0.6      t128_s22    rep=3 blocos= 512 mine=       5.2 ms OK
+ocupacao chess       0.6      t128m8_s10  rep=1 blocos=1024 mine=      10.3 ms OK
+ocupacao chess       0.6      t128m8_s10  rep=2 blocos=1024 mine=       9.5 ms OK
+ocupacao chess       0.6      t128m8_s10  rep=3 blocos=1024 mine=       9.4 ms OK
+ocupacao mushroom    0.1      t512_s40    rep=1 blocos= 128 mine=       3.0 ms OK
+ocupacao mushroom    0.1      t512_s40    rep=2 blocos= 128 mine=       3.2 ms OK
+ocupacao mushroom    0.1      t512_s40    rep=3 blocos= 128 mine=       3.2 ms OK
+ocupacao mushroom    0.1      t256_s40    rep=1 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s40    rep=2 blocos= 256 mine=       2.3 ms OK
+ocupacao mushroom    0.1      t256_s40    rep=3 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s22    rep=1 blocos= 256 mine=       2.1 ms OK
+ocupacao mushroom    0.1      t256_s22    rep=2 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s22    rep=3 blocos= 256 mine=       2.0 ms OK
+ocupacao mushroom    0.1      t256m3_s30  rep=1 blocos= 384 mine=       2.6 ms OK
+ocupacao mushroom    0.1      t256m3_s30  rep=2 blocos= 384 mine=       2.8 ms OK
+ocupacao mushroom    0.1      t256m3_s30  rep=3 blocos= 384 mine=       2.5 ms OK
+ocupacao mushroom    0.1      t256m4_s22  rep=1 blocos= 512 mine=       3.1 ms OK
+ocupacao mushroom    0.1      t256m4_s22  rep=2 blocos= 512 mine=       3.2 ms OK
+ocupacao mushroom    0.1      t256m4_s22  rep=3 blocos= 512 mine=       3.2 ms OK
+ocupacao mushroom    0.1      t128_s22    rep=1 blocos= 512 mine=       3.0 ms OK
+ocupacao mushroom    0.1      t128_s22    rep=2 blocos= 512 mine=       2.9 ms OK
+ocupacao mushroom    0.1      t128_s22    rep=3 blocos= 512 mine=       2.9 ms OK
+ocupacao mushroom    0.1      t128m8_s10  rep=1 blocos=1024 mine=       4.3 ms OK
+ocupacao mushroom    0.1      t128m8_s10  rep=2 blocos=1024 mine=       4.2 ms OK
+ocupacao mushroom    0.1      t128m8_s10  rep=3 blocos=1024 mine=       5.5 ms OK
+ocupacao accidents   0.4      t512_s40    rep=1 blocos= 128 mine=       5.8 ms OK
+ocupacao accidents   0.4      t512_s40    rep=2 blocos= 128 mine=       5.7 ms OK
+ocupacao accidents   0.4      t512_s40    rep=3 blocos= 128 mine=       5.8 ms OK
+ocupacao accidents   0.4      t256_s40    rep=1 blocos= 256 mine=       7.7 ms OK
+ocupacao accidents   0.4      t256_s40    rep=2 blocos= 256 mine=       7.6 ms OK
+ocupacao accidents   0.4      t256_s40    rep=3 blocos= 256 mine=       7.7 ms OK
+ocupacao accidents   0.4      t256_s22    rep=1 blocos= 256 mine=       7.3 ms OK
+ocupacao accidents   0.4      t256_s22    rep=2 blocos= 256 mine=       7.3 ms OK
+ocupacao accidents   0.4      t256_s22    rep=3 blocos= 256 mine=       7.1 ms OK
+ocupacao accidents   0.4      t256m3_s30  rep=1 blocos= 384 mine=       8.6 ms OK
+ocupacao accidents   0.4      t256m3_s30  rep=2 blocos= 384 mine=       8.7 ms OK
+ocupacao accidents   0.4      t256m3_s30  rep=3 blocos= 384 mine=       8.7 ms OK
+ocupacao accidents   0.4      t256m4_s22  rep=1 blocos= 512 mine=       9.1 ms OK
+ocupacao accidents   0.4      t256m4_s22  rep=2 blocos= 512 mine=       9.7 ms OK
+ocupacao accidents   0.4      t256m4_s22  rep=3 blocos= 512 mine=       9.6 ms OK
+ocupacao accidents   0.4      t128_s22    rep=1 blocos= 512 mine=      10.9 ms OK
+ocupacao accidents   0.4      t128_s22    rep=2 blocos= 512 mine=      10.8 ms OK
+ocupacao accidents   0.4      t128_s22    rep=3 blocos= 512 mine=      10.7 ms OK
+ocupacao accidents   0.4      t128m8_s10  rep=1 blocos=1024 mine=      13.5 ms OK
+ocupacao accidents   0.4      t128m8_s10  rep=2 blocos=1024 mine=      14.0 ms OK
+ocupacao accidents   0.4      t128m8_s10  rep=3 blocos=1024 mine=      13.7 ms OK
+ocupacao T10I4D100K  0.002    t512_s40    rep=1 blocos= 128 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t512_s40    rep=2 blocos= 128 mine=       2.0 ms OK
+ocupacao T10I4D100K  0.002    t512_s40    rep=3 blocos= 128 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s40    rep=1 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s40    rep=2 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s40    rep=3 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s22    rep=1 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s22    rep=2 blocos= 256 mine=       1.8 ms OK
+ocupacao T10I4D100K  0.002    t256_s22    rep=3 blocos= 256 mine=       2.0 ms OK
+ocupacao T10I4D100K  0.002    t256m3_s30  rep=1 blocos= 384 mine=       2.1 ms OK
+ocupacao T10I4D100K  0.002    t256m3_s30  rep=2 blocos= 384 mine=       2.1 ms OK
+ocupacao T10I4D100K  0.002    t256m3_s30  rep=3 blocos= 384 mine=       2.1 ms OK
+ocupacao T10I4D100K  0.002    t256m4_s22  rep=1 blocos= 512 mine=       2.4 ms OK
+ocupacao T10I4D100K  0.002    t256m4_s22  rep=2 blocos= 512 mine=       2.4 ms OK
+ocupacao T10I4D100K  0.002    t256m4_s22  rep=3 blocos= 512 mine=       2.4 ms OK
+ocupacao T10I4D100K  0.002    t128_s22    rep=1 blocos= 512 mine=       2.6 ms OK
+ocupacao T10I4D100K  0.002    t128_s22    rep=2 blocos= 512 mine=       2.5 ms OK
+ocupacao T10I4D100K  0.002    t128_s22    rep=3 blocos= 512 mine=       2.4 ms OK
+ocupacao T10I4D100K  0.002    t128m8_s10  rep=1 blocos=1024 mine=       3.9 ms OK
+ocupacao T10I4D100K  0.002    t128m8_s10  rep=2 blocos=1024 mine=       3.7 ms OK
+ocupacao T10I4D100K  0.002    t128m8_s10  rep=3 blocos=1024 mine=       3.6 ms OK
+ocupacao retail      0.002    t512_s40    rep=1 blocos= 128 mine=       1.3 ms OK
+ocupacao retail      0.002    t512_s40    rep=2 blocos= 128 mine=       1.3 ms OK
+ocupacao retail      0.002    t512_s40    rep=3 blocos= 128 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s40    rep=1 blocos= 256 mine=       1.3 ms OK
+ocupacao retail      0.002    t256_s40    rep=2 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s40    rep=3 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s22    rep=1 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s22    rep=2 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s22    rep=3 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256m3_s30  rep=1 blocos= 384 mine=       1.3 ms OK
+ocupacao retail      0.002    t256m3_s30  rep=2 blocos= 384 mine=       1.4 ms OK
+ocupacao retail      0.002    t256m3_s30  rep=3 blocos= 384 mine=       1.3 ms OK
+ocupacao retail      0.002    t256m4_s22  rep=1 blocos= 512 mine=       1.7 ms OK
+ocupacao retail      0.002    t256m4_s22  rep=2 blocos= 512 mine=       1.6 ms OK
+ocupacao retail      0.002    t256m4_s22  rep=3 blocos= 512 mine=       1.7 ms OK
+ocupacao retail      0.002    t128_s22    rep=1 blocos= 512 mine=       1.6 ms OK
+ocupacao retail      0.002    t128_s22    rep=2 blocos= 512 mine=       1.6 ms OK
+ocupacao retail      0.002    t128_s22    rep=3 blocos= 512 mine=       1.6 ms OK
+ocupacao retail      0.002    t128m8_s10  rep=1 blocos=1024 mine=       2.6 ms OK
+ocupacao retail      0.002    t128m8_s10  rep=2 blocos=1024 mine=       2.6 ms OK
+ocupacao retail      0.002    t128m8_s10  rep=3 blocos=1024 mine=       2.6 ms OK
+ocupacao kosarak     0.002    t512_s40    rep=1 blocos= 128 mine=      10.4 ms OK
+ocupacao kosarak     0.002    t512_s40    rep=2 blocos= 128 mine=      10.2 ms OK
+ocupacao kosarak     0.002    t512_s40    rep=3 blocos= 128 mine=      10.2 ms OK
+ocupacao kosarak     0.002    t256_s40    rep=1 blocos= 256 mine=      14.7 ms OK
+ocupacao kosarak     0.002    t256_s40    rep=2 blocos= 256 mine=      15.3 ms OK
+ocupacao kosarak     0.002    t256_s40    rep=3 blocos= 256 mine=      14.2 ms OK
+ocupacao kosarak     0.002    t256_s22    rep=1 blocos= 256 mine=      12.8 ms OK
+ocupacao kosarak     0.002    t256_s22    rep=2 blocos= 256 mine=      13.1 ms OK
+ocupacao kosarak     0.002    t256_s22    rep=3 blocos= 256 mine=      12.7 ms OK
+ocupacao kosarak     0.002    t256m3_s30  rep=1 blocos= 384 mine=      17.6 ms OK
+ocupacao kosarak     0.002    t256m3_s30  rep=2 blocos= 384 mine=      16.6 ms OK
+ocupacao kosarak     0.002    t256m3_s30  rep=3 blocos= 384 mine=      16.2 ms OK
+ocupacao kosarak     0.002    t256m4_s22  rep=1 blocos= 512 mine=      17.8 ms OK
+ocupacao kosarak     0.002    t256m4_s22  rep=2 blocos= 512 mine=      18.3 ms OK
+ocupacao kosarak     0.002    t256m4_s22  rep=3 blocos= 512 mine=      17.9 ms OK
+ocupacao kosarak     0.002    t128_s22    rep=1 blocos= 512 mine=      20.7 ms OK
+ocupacao kosarak     0.002    t128_s22    rep=2 blocos= 512 mine=      20.5 ms OK
+ocupacao kosarak     0.002    t128_s22    rep=3 blocos= 512 mine=      21.7 ms OK
+ocupacao kosarak     0.002    t128m8_s10  rep=1 blocos=1024 mine=      30.0 ms OK
+ocupacao kosarak     0.002    t128m8_s10  rep=2 blocos=1024 mine=      24.3 ms OK
+ocupacao kosarak     0.002    t128m8_s10  rep=3 blocos=1024 mine=      25.2 ms OK
+== low 2026-12-01T17:30:43Z
+ocupacao chess       0.45     t512_s40    rep=1 blocos= 128 mine=      73.3 ms OK
+ocupacao chess       0.45     t512_s40    rep=2 blocos= 128 mine=      73.4 ms OK
+ocupacao chess       0.45     t512_s40    rep=3 blocos= 128 mine=      73.4 ms OK
+ocupacao chess       0.45     t256_s40    rep=1 blocos= 256 mine=      32.0 ms OK
+ocupacao chess       0.45     t256_s40    rep=2 blocos= 256 mine=      32.1 ms OK
+ocupacao chess       0.45     t256_s40    rep=3 blocos= 256 mine=      34.0 ms OK
+ocupacao chess       0.45     t256_s22    rep=1 blocos= 256 mine=      33.6 ms OK
+ocupacao chess       0.45     t256_s22    rep=2 blocos= 256 mine=      33.6 ms OK
+ocupacao chess       0.45     t256_s22    rep=3 blocos= 256 mine=      33.4 ms OK
+ocupacao chess       0.45     t256m3_s30  rep=1 blocos= 384 mine=      31.2 ms OK
+ocupacao chess       0.45     t256m3_s30  rep=2 blocos= 384 mine=      31.4 ms OK
+ocupacao chess       0.45     t256m3_s30  rep=3 blocos= 384 mine=      31.3 ms OK
+ocupacao chess       0.45     t256m4_s22  rep=1 blocos= 512 mine=      43.9 ms OK
+ocupacao chess       0.45     t256m4_s22  rep=2 blocos= 512 mine=      44.0 ms OK
+ocupacao chess       0.45     t256m4_s22  rep=3 blocos= 512 mine=      43.7 ms OK
+ocupacao chess       0.45     t128_s22    rep=1 blocos= 512 mine=      24.0 ms OK
+ocupacao chess       0.45     t128_s22    rep=2 blocos= 512 mine=      24.6 ms OK
+ocupacao chess       0.45     t128_s22    rep=3 blocos= 512 mine=      23.9 ms OK
+ocupacao chess       0.45     t128m8_s10  rep=1 blocos=1024 mine=      40.2 ms OK
+ocupacao chess       0.45     t128m8_s10  rep=2 blocos=1024 mine=      40.2 ms OK
+ocupacao chess       0.45     t128m8_s10  rep=3 blocos=1024 mine=      40.6 ms OK
+ocupacao mushroom    0.03     t512_s40    rep=1 blocos= 128 mine=      26.0 ms OK
+ocupacao mushroom    0.03     t512_s40    rep=2 blocos= 128 mine=      25.7 ms OK
+ocupacao mushroom    0.03     t512_s40    rep=3 blocos= 128 mine=      25.0 ms OK
+ocupacao mushroom    0.03     t256_s40    rep=1 blocos= 256 mine=      13.2 ms OK
+ocupacao mushroom    0.03     t256_s40    rep=2 blocos= 256 mine=      13.4 ms OK
+ocupacao mushroom    0.03     t256_s40    rep=3 blocos= 256 mine=      13.6 ms OK
+ocupacao mushroom    0.03     t256_s22    rep=1 blocos= 256 mine=      13.0 ms OK
+ocupacao mushroom    0.03     t256_s22    rep=2 blocos= 256 mine=      12.9 ms OK
+ocupacao mushroom    0.03     t256_s22    rep=3 blocos= 256 mine=      13.2 ms OK
+ocupacao mushroom    0.03     t256m3_s30  rep=1 blocos= 384 mine=      15.2 ms OK
+ocupacao mushroom    0.03     t256m3_s30  rep=2 blocos= 384 mine=      14.3 ms OK
+ocupacao mushroom    0.03     t256m3_s30  rep=3 blocos= 384 mine=      14.6 ms OK
+ocupacao mushroom    0.03     t256m4_s22  rep=1 blocos= 512 mine=      20.3 ms OK
+ocupacao mushroom    0.03     t256m4_s22  rep=2 blocos= 512 mine=      19.8 ms OK
+ocupacao mushroom    0.03     t256m4_s22  rep=3 blocos= 512 mine=      19.8 ms OK
+ocupacao mushroom    0.03     t128_s22    rep=1 blocos= 512 mine=      13.2 ms OK
+ocupacao mushroom    0.03     t128_s22    rep=2 blocos= 512 mine=      13.6 ms OK
+ocupacao mushroom    0.03     t128_s22    rep=3 blocos= 512 mine=      13.2 ms OK
+ocupacao mushroom    0.03     t128m8_s10  rep=1 blocos=1024 mine=      21.6 ms OK
+ocupacao mushroom    0.03     t128m8_s10  rep=2 blocos=1024 mine=      21.4 ms OK
+ocupacao mushroom    0.03     t128m8_s10  rep=3 blocos=1024 mine=      22.9 ms OK
+ocupacao accidents   0.2      t512_s40    rep=1 blocos= 128 mine=      49.4 ms OK
+ocupacao accidents   0.2      t512_s40    rep=2 blocos= 128 mine=      49.4 ms OK
+ocupacao accidents   0.2      t512_s40    rep=3 blocos= 128 mine=      49.4 ms OK
+ocupacao accidents   0.2      t256_s40    rep=1 blocos= 256 mine=      39.2 ms OK
+ocupacao accidents   0.2      t256_s40    rep=2 blocos= 256 mine=      40.7 ms OK
+ocupacao accidents   0.2      t256_s40    rep=3 blocos= 256 mine=      40.0 ms OK
+ocupacao accidents   0.2      t256_s22    rep=1 blocos= 256 mine=      32.7 ms OK
+ocupacao accidents   0.2      t256_s22    rep=2 blocos= 256 mine=      33.2 ms OK
+ocupacao accidents   0.2      t256_s22    rep=3 blocos= 256 mine=      33.3 ms OK
+ocupacao accidents   0.2      t256m3_s30  rep=1 blocos= 384 mine=      44.8 ms OK
+ocupacao accidents   0.2      t256m3_s30  rep=2 blocos= 384 mine=      43.4 ms OK
+ocupacao accidents   0.2      t256m3_s30  rep=3 blocos= 384 mine=      46.6 ms OK
+ocupacao accidents   0.2      t256m4_s22  rep=1 blocos= 512 mine=      63.8 ms OK
+ocupacao accidents   0.2      t256m4_s22  rep=2 blocos= 512 mine=      52.6 ms OK
+ocupacao accidents   0.2      t256m4_s22  rep=3 blocos= 512 mine=      56.7 ms OK
+ocupacao accidents   0.2      t128_s22    rep=1 blocos= 512 mine=      56.8 ms OK
+ocupacao accidents   0.2      t128_s22    rep=2 blocos= 512 mine=      54.8 ms OK
+ocupacao accidents   0.2      t128_s22    rep=3 blocos= 512 mine=      53.7 ms OK
+ocupacao accidents   0.2      t128m8_s10  rep=1 blocos=1024 mine=      65.0 ms OK
+ocupacao accidents   0.2      t128m8_s10  rep=2 blocos=1024 mine=      66.7 ms OK
+ocupacao accidents   0.2      t128m8_s10  rep=3 blocos=1024 mine=      62.0 ms OK
+ocupacao T10I4D100K  0.0001   t512_s40    rep=1 blocos= 128 mine=      17.7 ms OK
+ocupacao T10I4D100K  0.0001   t512_s40    rep=2 blocos= 128 mine=      17.2 ms OK
+ocupacao T10I4D100K  0.0001   t512_s40    rep=3 blocos= 128 mine=      17.2 ms OK
+ocupacao T10I4D100K  0.0001   t256_s40    rep=1 blocos= 256 mine=      11.9 ms OK
+ocupacao T10I4D100K  0.0001   t256_s40    rep=2 blocos= 256 mine=      12.0 ms OK
+ocupacao T10I4D100K  0.0001   t256_s40    rep=3 blocos= 256 mine=      12.3 ms OK
+ocupacao T10I4D100K  0.0001   t256_s22    rep=1 blocos= 256 mine=      11.6 ms OK
+ocupacao T10I4D100K  0.0001   t256_s22    rep=2 blocos= 256 mine=      11.5 ms OK
+ocupacao T10I4D100K  0.0001   t256_s22    rep=3 blocos= 256 mine=      11.6 ms OK
+ocupacao T10I4D100K  0.0001   t256m3_s30  rep=1 blocos= 384 mine=      12.8 ms OK
+ocupacao T10I4D100K  0.0001   t256m3_s30  rep=2 blocos= 384 mine=      13.0 ms OK
+ocupacao T10I4D100K  0.0001   t256m3_s30  rep=3 blocos= 384 mine=      13.3 ms OK
+ocupacao T10I4D100K  0.0001   t256m4_s22  rep=1 blocos= 512 mine=      15.7 ms OK
+ocupacao T10I4D100K  0.0001   t256m4_s22  rep=2 blocos= 512 mine=      15.9 ms OK
+ocupacao T10I4D100K  0.0001   t256m4_s22  rep=3 blocos= 512 mine=      15.8 ms OK
+ocupacao T10I4D100K  0.0001   t128_s22    rep=1 blocos= 512 mine=      10.0 ms OK
+ocupacao T10I4D100K  0.0001   t128_s22    rep=2 blocos= 512 mine=      11.0 ms OK
+ocupacao T10I4D100K  0.0001   t128_s22    rep=3 blocos= 512 mine=      11.8 ms OK
+ocupacao T10I4D100K  0.0001   t128m8_s10  rep=1 blocos=1024 mine=      15.2 ms OK
+ocupacao T10I4D100K  0.0001   t128m8_s10  rep=2 blocos=1024 mine=      15.1 ms OK
+ocupacao T10I4D100K  0.0001   t128m8_s10  rep=3 blocos=1024 mine=      14.2 ms OK
+ocupacao retail      0.0001   t512_s40    rep=1 blocos= 128 mine=      14.2 ms OK
+ocupacao retail      0.0001   t512_s40    rep=2 blocos= 128 mine=      14.3 ms OK
+ocupacao retail      0.0001   t512_s40    rep=3 blocos= 128 mine=      14.0 ms OK
+ocupacao retail      0.0001   t256_s40    rep=1 blocos= 256 mine=       8.9 ms OK
+ocupacao retail      0.0001   t256_s40    rep=2 blocos= 256 mine=      13.6 ms OK
+ocupacao retail      0.0001   t256_s40    rep=3 blocos= 256 mine=       9.1 ms OK
+ocupacao retail      0.0001   t256_s22    rep=1 blocos= 256 mine=       8.7 ms OK
+ocupacao retail      0.0001   t256_s22    rep=2 blocos= 256 mine=       8.7 ms OK
+ocupacao retail      0.0001   t256_s22    rep=3 blocos= 256 mine=       8.6 ms OK
+ocupacao retail      0.0001   t256m3_s30  rep=1 blocos= 384 mine=       8.8 ms OK
+ocupacao retail      0.0001   t256m3_s30  rep=2 blocos= 384 mine=       8.6 ms OK
+ocupacao retail      0.0001   t256m3_s30  rep=3 blocos= 384 mine=       9.3 ms OK
+ocupacao retail      0.0001   t256m4_s22  rep=1 blocos= 512 mine=      10.4 ms OK
+ocupacao retail      0.0001   t256m4_s22  rep=2 blocos= 512 mine=      10.3 ms OK
+ocupacao retail      0.0001   t256m4_s22  rep=3 blocos= 512 mine=      10.5 ms OK
+ocupacao retail      0.0001   t128_s22    rep=1 blocos= 512 mine=       8.0 ms OK
+ocupacao retail      0.0001   t128_s22    rep=2 blocos= 512 mine=       8.3 ms OK
+ocupacao retail      0.0001   t128_s22    rep=3 blocos= 512 mine=       8.0 ms OK
+ocupacao retail      0.0001   t128m8_s10  rep=1 blocos=1024 mine=      19.3 ms OK
+ocupacao retail      0.0001   t128m8_s10  rep=2 blocos=1024 mine=      18.7 ms OK
+ocupacao retail      0.0001   t128m8_s10  rep=3 blocos=1024 mine=      18.7 ms OK
+ocupacao kosarak     0.001    t512_s40    rep=1 blocos= 128 mine=      38.5 ms OK
+ocupacao kosarak     0.001    t512_s40    rep=2 blocos= 128 mine=      37.8 ms OK
+ocupacao kosarak     0.001    t512_s40    rep=3 blocos= 128 mine=      37.7 ms OK
+ocupacao kosarak     0.001    t256_s40    rep=1 blocos= 256 mine=      27.9 ms OK
+ocupacao kosarak     0.001    t256_s40    rep=2 blocos= 256 mine=      28.0 ms OK
+ocupacao kosarak     0.001    t256_s40    rep=3 blocos= 256 mine=      28.3 ms OK
+ocupacao kosarak     0.001    t256_s22    rep=1 blocos= 256 mine=      26.3 ms OK
+ocupacao kosarak     0.001    t256_s22    rep=2 blocos= 256 mine=      25.7 ms OK
+ocupacao kosarak     0.001    t256_s22    rep=3 blocos= 256 mine=      25.8 ms OK
+ocupacao kosarak     0.001    t256m3_s30  rep=1 blocos= 384 mine=      30.0 ms OK
+ocupacao kosarak     0.001    t256m3_s30  rep=2 blocos= 384 mine=      29.8 ms OK
+ocupacao kosarak     0.001    t256m3_s30  rep=3 blocos= 384 mine=      31.3 ms OK
+ocupacao kosarak     0.001    t256m4_s22  rep=1 blocos= 512 mine=      36.1 ms OK
+ocupacao kosarak     0.001    t256m4_s22  rep=2 blocos= 512 mine=      37.4 ms OK
+ocupacao kosarak     0.001    t256m4_s22  rep=3 blocos= 512 mine=      36.1 ms OK
+ocupacao kosarak     0.001    t128_s22    rep=1 blocos= 512 mine=      38.6 ms OK
+ocupacao kosarak     0.001    t128_s22    rep=2 blocos= 512 mine=      38.7 ms OK
+ocupacao kosarak     0.001    t128_s22    rep=3 blocos= 512 mine=      37.5 ms OK
+ocupacao kosarak     0.001    t128m8_s10  rep=1 blocos=1024 mine=      48.2 ms OK
+ocupacao kosarak     0.001    t128m8_s10  rep=2 blocos=1024 mine=      47.2 ms OK
+ocupacao kosarak     0.001    t128m8_s10  rep=3 blocos=1024 mine=      47.3 ms OK
+== large 2026-12-01T17:32:09Z
+ocupacao webdocs     0.1      t512_s40    rep=1 blocos= 128 mine=     598.0 ms OK
+ocupacao webdocs     0.1      t512_s40    rep=2 blocos= 128 mine=     609.6 ms OK
+ocupacao webdocs     0.1      t512_s40    rep=3 blocos= 128 mine=     605.6 ms OK
+ocupacao webdocs     0.1      t256_s40    rep=1 blocos= 256 mine=     627.7 ms OK
+ocupacao webdocs     0.1      t256_s40    rep=2 blocos= 256 mine=     635.0 ms OK
+ocupacao webdocs     0.1      t256_s40    rep=3 blocos= 256 mine=     650.7 ms OK
+ocupacao webdocs     0.1      t256_s22    rep=1 blocos= 256 mine=     571.7 ms OK
+ocupacao webdocs     0.1      t256_s22    rep=2 blocos= 256 mine=     564.7 ms OK
+ocupacao webdocs     0.1      t256_s22    rep=3 blocos= 256 mine=     568.4 ms OK
+ocupacao webdocs     0.1      t256m3_s30  rep=1 blocos= 384 mine=     703.8 ms OK
+ocupacao webdocs     0.1      t256m3_s30  rep=2 blocos= 384 mine=     658.3 ms OK
+ocupacao webdocs     0.1      t256m3_s30  rep=3 blocos= 384 mine=     677.6 ms OK
+ocupacao webdocs     0.1      t256m4_s22  rep=1 blocos= 512 mine=     707.2 ms OK
+ocupacao webdocs     0.1      t256m4_s22  rep=2 blocos= 512 mine=     669.1 ms OK
+ocupacao webdocs     0.1      t256m4_s22  rep=3 blocos= 512 mine=     701.9 ms OK
+ocupacao webdocs     0.1      t128_s22    rep=1 blocos= 512 mine=     741.4 ms OK
+ocupacao webdocs     0.1      t128_s22    rep=2 blocos= 512 mine=     761.6 ms OK
+ocupacao webdocs     0.1      t128_s22    rep=3 blocos= 512 mine=     755.7 ms OK
+ocupacao webdocs     0.1      t128m8_s10  rep=1 blocos=1024 mine=     770.3 ms OK
+ocupacao webdocs     0.1      t128m8_s10  rep=2 blocos=1024 mine=     784.2 ms OK
+ocupacao webdocs     0.1      t128m8_s10  rep=3 blocos=1024 mine=     762.6 ms OK
+ocupacao T10I4D10M   0.0002   t512_s40    rep=1 blocos= 128 mine=     180.2 ms OK
+ocupacao T10I4D10M   0.0002   t512_s40    rep=2 blocos= 128 mine=     180.8 ms OK
+ocupacao T10I4D10M   0.0002   t512_s40    rep=3 blocos= 128 mine=     183.1 ms OK
+ocupacao T10I4D10M   0.0002   t256_s40    rep=1 blocos= 256 mine=     274.1 ms OK
+ocupacao T10I4D10M   0.0002   t256_s40    rep=2 blocos= 256 mine=     274.4 ms OK
+ocupacao T10I4D10M   0.0002   t256_s40    rep=3 blocos= 256 mine=     274.4 ms OK
+ocupacao T10I4D10M   0.0002   t256_s22    rep=1 blocos= 256 mine=     269.5 ms OK
+ocupacao T10I4D10M   0.0002   t256_s22    rep=2 blocos= 256 mine=     267.4 ms OK
+ocupacao T10I4D10M   0.0002   t256_s22    rep=3 blocos= 256 mine=     266.0 ms OK
+ocupacao T10I4D10M   0.0002   t256m3_s30  rep=1 blocos= 384 mine=     271.5 ms OK
+ocupacao T10I4D10M   0.0002   t256m3_s30  rep=2 blocos= 384 mine=     273.0 ms OK
+ocupacao T10I4D10M   0.0002   t256m3_s30  rep=3 blocos= 384 mine=     270.6 ms OK
+ocupacao T10I4D10M   0.0002   t256m4_s22  rep=1 blocos= 512 mine=     276.8 ms OK
+ocupacao T10I4D10M   0.0002   t256m4_s22  rep=2 blocos= 512 mine=     281.4 ms OK
+ocupacao T10I4D10M   0.0002   t256m4_s22  rep=3 blocos= 512 mine=     278.7 ms OK
+ocupacao T10I4D10M   0.0002   t128_s22    rep=1 blocos= 512 mine=     291.7 ms OK
+ocupacao T10I4D10M   0.0002   t128_s22    rep=2 blocos= 512 mine=     290.6 ms OK
+ocupacao T10I4D10M   0.0002   t128_s22    rep=3 blocos= 512 mine=     292.0 ms OK
+ocupacao T10I4D10M   0.0002   t128m8_s10  rep=1 blocos=1024 mine=     300.8 ms OK
+ocupacao T10I4D10M   0.0002   t128m8_s10  rep=2 blocos=1024 mine=     314.5 ms OK
+ocupacao T10I4D10M   0.0002   t128m8_s10  rep=3 blocos=1024 mine=     303.6 ms OK
+ocupacao T40I10D1M   0.005    t512_s40    rep=1 blocos= 128 mine=     511.6 ms OK
+ocupacao T40I10D1M   0.005    t512_s40    rep=2 blocos= 128 mine=     512.3 ms OK
+ocupacao T40I10D1M   0.005    t512_s40    rep=3 blocos= 128 mine=     511.0 ms OK
+ocupacao T40I10D1M   0.005    t256_s40    rep=1 blocos= 256 mine=     554.6 ms OK
+ocupacao T40I10D1M   0.005    t256_s40    rep=2 blocos= 256 mine=     553.5 ms OK
+ocupacao T40I10D1M   0.005    t256_s40    rep=3 blocos= 256 mine=     556.3 ms OK
+ocupacao T40I10D1M   0.005    t256_s22    rep=1 blocos= 256 mine=     522.5 ms OK
+ocupacao T40I10D1M   0.005    t256_s22    rep=2 blocos= 256 mine=     525.2 ms OK
+ocupacao T40I10D1M   0.005    t256_s22    rep=3 blocos= 256 mine=     523.0 ms OK
+ocupacao T40I10D1M   0.005    t256m3_s30  rep=1 blocos= 384 mine=     547.3 ms OK
+ocupacao T40I10D1M   0.005    t256m3_s30  rep=2 blocos= 384 mine=     547.9 ms OK
+ocupacao T40I10D1M   0.005    t256m3_s30  rep=3 blocos= 384 mine=     549.8 ms OK
+ocupacao T40I10D1M   0.005    t256m4_s22  rep=1 blocos= 512 mine=     559.1 ms OK
+ocupacao T40I10D1M   0.005    t256m4_s22  rep=2 blocos= 512 mine=     559.2 ms OK
+ocupacao T40I10D1M   0.005    t256m4_s22  rep=3 blocos= 512 mine=     558.8 ms OK
+ocupacao T40I10D1M   0.005    t128_s22    rep=1 blocos= 512 mine=     552.6 ms OK
+ocupacao T40I10D1M   0.005    t128_s22    rep=2 blocos= 512 mine=     551.8 ms OK
+ocupacao T40I10D1M   0.005    t128_s22    rep=3 blocos= 512 mine=     552.2 ms OK
+ocupacao T40I10D1M   0.005    t128m8_s10  rep=1 blocos=1024 mine=     576.6 ms OK
+ocupacao T40I10D1M   0.005    t128m8_s10  rep=2 blocos=1024 mine=     577.5 ms OK
+ocupacao T40I10D1M   0.005    t128m8_s10  rep=3 blocos=1024 mine=     579.2 ms OK
+ocupacao kosarak_x8  0.001    t512_s40    rep=1 blocos= 128 mine=      36.9 ms OK
+ocupacao kosarak_x8  0.001    t512_s40    rep=2 blocos= 128 mine=      36.8 ms OK
+ocupacao kosarak_x8  0.001    t512_s40    rep=3 blocos= 128 mine=      36.8 ms OK
+ocupacao kosarak_x8  0.001    t256_s40    rep=1 blocos= 256 mine=      27.0 ms OK
+ocupacao kosarak_x8  0.001    t256_s40    rep=2 blocos= 256 mine=      27.0 ms OK
+ocupacao kosarak_x8  0.001    t256_s40    rep=3 blocos= 256 mine=      26.9 ms OK
+ocupacao kosarak_x8  0.001    t256_s22    rep=1 blocos= 256 mine=      25.2 ms OK
+ocupacao kosarak_x8  0.001    t256_s22    rep=2 blocos= 256 mine=      24.6 ms OK
+ocupacao kosarak_x8  0.001    t256_s22    rep=3 blocos= 256 mine=      25.1 ms OK
+ocupacao kosarak_x8  0.001    t256m3_s30  rep=1 blocos= 384 mine=      29.3 ms OK
+ocupacao kosarak_x8  0.001    t256m3_s30  rep=2 blocos= 384 mine=      29.0 ms OK
+ocupacao kosarak_x8  0.001    t256m3_s30  rep=3 blocos= 384 mine=      29.6 ms OK
+ocupacao kosarak_x8  0.001    t256m4_s22  rep=1 blocos= 512 mine=      34.8 ms OK
+ocupacao kosarak_x8  0.001    t256m4_s22  rep=2 blocos= 512 mine=      35.3 ms OK
+ocupacao kosarak_x8  0.001    t256m4_s22  rep=3 blocos= 512 mine=      34.9 ms OK
+ocupacao kosarak_x8  0.001    t128_s22    rep=1 blocos= 512 mine=      37.2 ms OK
+ocupacao kosarak_x8  0.001    t128_s22    rep=2 blocos= 512 mine=      37.0 ms OK
+ocupacao kosarak_x8  0.001    t128_s22    rep=3 blocos= 512 mine=      37.0 ms OK
+ocupacao kosarak_x8  0.001    t128m8_s10  rep=1 blocos=1024 mine=      46.6 ms OK
+ocupacao kosarak_x8  0.001    t128m8_s10  rep=2 blocos=1024 mine=      46.2 ms OK
+ocupacao kosarak_x8  0.001    t128m8_s10  rep=3 blocos=1024 mine=      47.8 ms OK
+== fim 2026-12-01T17:36:55Z
+== common 2026-12-01T17:37:27Z
+ocupacao chess       0.6      t256_s32    rep=1 blocos= 256 mine=       4.9 ms OK
+ocupacao chess       0.6      t256_s32    rep=2 blocos= 256 mine=       4.8 ms OK
+ocupacao chess       0.6      t256_s32    rep=3 blocos= 256 mine=       4.8 ms OK
+ocupacao chess       0.6      t256_s16    rep=1 blocos= 256 mine=       4.8 ms OK
+ocupacao chess       0.6      t256_s16    rep=2 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s16    rep=3 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s8     rep=1 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s8     rep=2 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s8     rep=3 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s4     rep=1 blocos= 256 mine=       4.7 ms OK
+ocupacao chess       0.6      t256_s4     rep=2 blocos= 256 mine=       4.9 ms OK
+ocupacao chess       0.6      t256_s4     rep=3 blocos= 256 mine=       4.8 ms OK
+ocupacao mushroom    0.1      t256_s32    rep=1 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s32    rep=2 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s32    rep=3 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s16    rep=1 blocos= 256 mine=       2.0 ms OK
+ocupacao mushroom    0.1      t256_s16    rep=2 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s16    rep=3 blocos= 256 mine=       2.1 ms OK
+ocupacao mushroom    0.1      t256_s8     rep=1 blocos= 256 mine=       2.2 ms OK
+ocupacao mushroom    0.1      t256_s8     rep=2 blocos= 256 mine=       2.1 ms OK
+ocupacao mushroom    0.1      t256_s8     rep=3 blocos= 256 mine=       2.0 ms OK
+ocupacao mushroom    0.1      t256_s4     rep=1 blocos= 256 mine=       2.1 ms OK
+ocupacao mushroom    0.1      t256_s4     rep=2 blocos= 256 mine=       2.1 ms OK
+ocupacao mushroom    0.1      t256_s4     rep=3 blocos= 256 mine=       2.0 ms OK
+ocupacao accidents   0.4      t256_s32    rep=1 blocos= 256 mine=       7.9 ms OK
+ocupacao accidents   0.4      t256_s32    rep=2 blocos= 256 mine=       7.7 ms OK
+ocupacao accidents   0.4      t256_s32    rep=3 blocos= 256 mine=       7.8 ms OK
+ocupacao accidents   0.4      t256_s16    rep=1 blocos= 256 mine=       7.1 ms OK
+ocupacao accidents   0.4      t256_s16    rep=2 blocos= 256 mine=       7.1 ms OK
+ocupacao accidents   0.4      t256_s16    rep=3 blocos= 256 mine=       7.1 ms OK
+ocupacao accidents   0.4      t256_s8     rep=1 blocos= 256 mine=       7.2 ms OK
+ocupacao accidents   0.4      t256_s8     rep=2 blocos= 256 mine=       7.1 ms OK
+ocupacao accidents   0.4      t256_s8     rep=3 blocos= 256 mine=       7.3 ms OK
+ocupacao accidents   0.4      t256_s4     rep=1 blocos= 256 mine=       7.2 ms OK
+ocupacao accidents   0.4      t256_s4     rep=2 blocos= 256 mine=       7.0 ms OK
+ocupacao accidents   0.4      t256_s4     rep=3 blocos= 256 mine=       7.2 ms OK
+ocupacao T10I4D100K  0.002    t256_s32    rep=1 blocos= 256 mine=       2.0 ms OK
+ocupacao T10I4D100K  0.002    t256_s32    rep=2 blocos= 256 mine=       4.5 ms OK
+ocupacao T10I4D100K  0.002    t256_s32    rep=3 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s16    rep=1 blocos= 256 mine=       1.8 ms OK
+ocupacao T10I4D100K  0.002    t256_s16    rep=2 blocos= 256 mine=       2.0 ms OK
+ocupacao T10I4D100K  0.002    t256_s16    rep=3 blocos= 256 mine=       1.8 ms OK
+ocupacao T10I4D100K  0.002    t256_s8     rep=1 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s8     rep=2 blocos= 256 mine=       2.0 ms OK
+ocupacao T10I4D100K  0.002    t256_s8     rep=3 blocos= 256 mine=       1.9 ms OK
+ocupacao T10I4D100K  0.002    t256_s4     rep=1 blocos= 256 mine=       1.8 ms OK
+ocupacao T10I4D100K  0.002    t256_s4     rep=2 blocos= 256 mine=       1.8 ms OK
+ocupacao T10I4D100K  0.002    t256_s4     rep=3 blocos= 256 mine=       1.8 ms OK
+ocupacao retail      0.002    t256_s32    rep=1 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s32    rep=2 blocos= 256 mine=       1.2 ms OK
+ocupacao retail      0.002    t256_s32    rep=3 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s16    rep=1 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s16    rep=2 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s16    rep=3 blocos= 256 mine=       1.2 ms OK
+ocupacao retail      0.002    t256_s8     rep=1 blocos= 256 mine=       1.3 ms OK
+ocupacao retail      0.002    t256_s8     rep=2 blocos= 256 mine=       1.2 ms OK
+ocupacao retail      0.002    t256_s8     rep=3 blocos= 256 mine=       1.2 ms OK
+ocupacao retail      0.002    t256_s4     rep=1 blocos= 256 mine=       1.1 ms OK
+ocupacao retail      0.002    t256_s4     rep=2 blocos= 256 mine=       1.2 ms OK
+ocupacao retail      0.002    t256_s4     rep=3 blocos= 256 mine=       1.3 ms OK
+ocupacao kosarak     0.002    t256_s32    rep=1 blocos= 256 mine=      14.5 ms OK
+ocupacao kosarak     0.002    t256_s32    rep=2 blocos= 256 mine=      14.7 ms OK
+ocupacao kosarak     0.002    t256_s32    rep=3 blocos= 256 mine=      14.2 ms OK
+ocupacao kosarak     0.002    t256_s16    rep=1 blocos= 256 mine=      12.7 ms OK
+ocupacao kosarak     0.002    t256_s16    rep=2 blocos= 256 mine=      12.7 ms OK
+ocupacao kosarak     0.002    t256_s16    rep=3 blocos= 256 mine=      12.9 ms OK
+ocupacao kosarak     0.002    t256_s8     rep=1 blocos= 256 mine=      13.1 ms OK
+ocupacao kosarak     0.002    t256_s8     rep=2 blocos= 256 mine=      12.8 ms OK
+ocupacao kosarak     0.002    t256_s8     rep=3 blocos= 256 mine=      13.2 ms OK
+ocupacao kosarak     0.002    t256_s4     rep=1 blocos= 256 mine=      12.4 ms OK
+ocupacao kosarak     0.002    t256_s4     rep=2 blocos= 256 mine=      12.7 ms OK
+ocupacao kosarak     0.002    t256_s4     rep=3 blocos= 256 mine=      12.5 ms OK
+== low 2026-12-01T17:38:05Z
+ocupacao chess       0.45     t256_s32    rep=1 blocos= 256 mine=      31.6 ms OK
+ocupacao chess       0.45     t256_s32    rep=2 blocos= 256 mine=      34.0 ms OK
+ocupacao chess       0.45     t256_s32    rep=3 blocos= 256 mine=      34.1 ms OK
+ocupacao chess       0.45     t256_s16    rep=1 blocos= 256 mine=      33.8 ms OK
+ocupacao chess       0.45     t256_s16    rep=2 blocos= 256 mine=      33.6 ms OK
+ocupacao chess       0.45     t256_s16    rep=3 blocos= 256 mine=      33.5 ms OK
+ocupacao chess       0.45     t256_s8     rep=1 blocos= 256 mine=      33.5 ms OK
+ocupacao chess       0.45     t256_s8     rep=2 blocos= 256 mine=      33.5 ms OK
+ocupacao chess       0.45     t256_s8     rep=3 blocos= 256 mine=      33.5 ms OK
+ocupacao chess       0.45     t256_s4     rep=1 blocos= 256 mine=      33.4 ms OK
+ocupacao chess       0.45     t256_s4     rep=2 blocos= 256 mine=      33.4 ms OK
+ocupacao chess       0.45     t256_s4     rep=3 blocos= 256 mine=      33.5 ms OK
+ocupacao mushroom    0.03     t256_s32    rep=1 blocos= 256 mine=      13.7 ms OK
+ocupacao mushroom    0.03     t256_s32    rep=2 blocos= 256 mine=      13.7 ms OK
+ocupacao mushroom    0.03     t256_s32    rep=3 blocos= 256 mine=      13.5 ms OK
+ocupacao mushroom    0.03     t256_s16    rep=1 blocos= 256 mine=      13.0 ms OK
+ocupacao mushroom    0.03     t256_s16    rep=2 blocos= 256 mine=      13.0 ms OK
+ocupacao mushroom    0.03     t256_s16    rep=3 blocos= 256 mine=      13.1 ms OK
+ocupacao mushroom    0.03     t256_s8     rep=1 blocos= 256 mine=      13.0 ms OK
+ocupacao mushroom    0.03     t256_s8     rep=2 blocos= 256 mine=      13.0 ms OK
+ocupacao mushroom    0.03     t256_s8     rep=3 blocos= 256 mine=      13.0 ms OK
+ocupacao mushroom    0.03     t256_s4     rep=1 blocos= 256 mine=      13.2 ms OK
+ocupacao mushroom    0.03     t256_s4     rep=2 blocos= 256 mine=      12.9 ms OK
+ocupacao mushroom    0.03     t256_s4     rep=3 blocos= 256 mine=      13.0 ms OK
+ocupacao accidents   0.2      t256_s32    rep=1 blocos= 256 mine=      40.1 ms OK
+ocupacao accidents   0.2      t256_s32    rep=2 blocos= 256 mine=      40.0 ms OK
+ocupacao accidents   0.2      t256_s32    rep=3 blocos= 256 mine=      40.2 ms OK
+ocupacao accidents   0.2      t256_s16    rep=1 blocos= 256 mine=      32.8 ms OK
+ocupacao accidents   0.2      t256_s16    rep=2 blocos= 256 mine=      44.3 ms OK
+ocupacao accidents   0.2      t256_s16    rep=3 blocos= 256 mine=      33.0 ms OK
+ocupacao accidents   0.2      t256_s8     rep=1 blocos= 256 mine=      33.1 ms OK
+ocupacao accidents   0.2      t256_s8     rep=2 blocos= 256 mine=      32.7 ms OK
+ocupacao accidents   0.2      t256_s8     rep=3 blocos= 256 mine=      33.1 ms OK
+ocupacao accidents   0.2      t256_s4     rep=1 blocos= 256 mine=      32.4 ms OK
+ocupacao accidents   0.2      t256_s4     rep=2 blocos= 256 mine=      32.6 ms OK
+ocupacao accidents   0.2      t256_s4     rep=3 blocos= 256 mine=      32.5 ms OK
+ocupacao T10I4D100K  0.0001   t256_s32    rep=1 blocos= 256 mine=      11.7 ms OK
+ocupacao T10I4D100K  0.0001   t256_s32    rep=2 blocos= 256 mine=      11.4 ms OK
+ocupacao T10I4D100K  0.0001   t256_s32    rep=3 blocos= 256 mine=      11.3 ms OK
+ocupacao T10I4D100K  0.0001   t256_s16    rep=1 blocos= 256 mine=      11.5 ms OK
+ocupacao T10I4D100K  0.0001   t256_s16    rep=2 blocos= 256 mine=      11.5 ms OK
+ocupacao T10I4D100K  0.0001   t256_s16    rep=3 blocos= 256 mine=      15.1 ms OK
+ocupacao T10I4D100K  0.0001   t256_s8     rep=1 blocos= 256 mine=      11.8 ms OK
+ocupacao T10I4D100K  0.0001   t256_s8     rep=2 blocos= 256 mine=      11.7 ms OK
+ocupacao T10I4D100K  0.0001   t256_s8     rep=3 blocos= 256 mine=      11.3 ms OK
+ocupacao T10I4D100K  0.0001   t256_s4     rep=1 blocos= 256 mine=      11.7 ms OK
+ocupacao T10I4D100K  0.0001   t256_s4     rep=2 blocos= 256 mine=      11.2 ms OK
+ocupacao T10I4D100K  0.0001   t256_s4     rep=3 blocos= 256 mine=      11.4 ms OK
+ocupacao retail      0.0001   t256_s32    rep=1 blocos= 256 mine=       8.8 ms OK
+ocupacao retail      0.0001   t256_s32    rep=2 blocos= 256 mine=       9.0 ms OK
+ocupacao retail      0.0001   t256_s32    rep=3 blocos= 256 mine=       9.1 ms OK
+ocupacao retail      0.0001   t256_s16    rep=1 blocos= 256 mine=       9.1 ms OK
+ocupacao retail      0.0001   t256_s16    rep=2 blocos= 256 mine=       8.8 ms OK
+ocupacao retail      0.0001   t256_s16    rep=3 blocos= 256 mine=       8.9 ms OK
+ocupacao retail      0.0001   t256_s8     rep=1 blocos= 256 mine=       8.8 ms OK
+ocupacao retail      0.0001   t256_s8     rep=2 blocos= 256 mine=       8.8 ms OK
+ocupacao retail      0.0001   t256_s8     rep=3 blocos= 256 mine=       8.9 ms OK
+ocupacao retail      0.0001   t256_s4     rep=1 blocos= 256 mine=       8.9 ms OK
+ocupacao retail      0.0001   t256_s4     rep=2 blocos= 256 mine=       8.9 ms OK
+ocupacao retail      0.0001   t256_s4     rep=3 blocos= 256 mine=       8.8 ms OK
+ocupacao kosarak     0.001    t256_s32    rep=1 blocos= 256 mine=      27.3 ms OK
+ocupacao kosarak     0.001    t256_s32    rep=2 blocos= 256 mine=      28.1 ms OK
+ocupacao kosarak     0.001    t256_s32    rep=3 blocos= 256 mine=      28.0 ms OK
+ocupacao kosarak     0.001    t256_s16    rep=1 blocos= 256 mine=      25.7 ms OK
+ocupacao kosarak     0.001    t256_s16    rep=2 blocos= 256 mine=      26.2 ms OK
+ocupacao kosarak     0.001    t256_s16    rep=3 blocos= 256 mine=      25.7 ms OK
+ocupacao kosarak     0.001    t256_s8     rep=1 blocos= 256 mine=      26.2 ms OK
+ocupacao kosarak     0.001    t256_s8     rep=2 blocos= 256 mine=      25.4 ms OK
+ocupacao kosarak     0.001    t256_s8     rep=3 blocos= 256 mine=      26.2 ms OK
+ocupacao kosarak     0.001    t256_s4     rep=1 blocos= 256 mine=      25.4 ms OK
+ocupacao kosarak     0.001    t256_s4     rep=2 blocos= 256 mine=      25.6 ms OK
+ocupacao kosarak     0.001    t256_s4     rep=3 blocos= 256 mine=      30.1 ms OK
+== large 2026-12-01T17:38:57Z
+ocupacao webdocs     0.1      t256_s32    rep=1 blocos= 256 mine=     626.9 ms OK
+ocupacao webdocs     0.1      t256_s32    rep=2 blocos= 256 mine=     640.5 ms OK
+ocupacao webdocs     0.1      t256_s32    rep=3 blocos= 256 mine=     627.4 ms OK
+ocupacao webdocs     0.1      t256_s16    rep=1 blocos= 256 mine=     580.0 ms OK
+ocupacao webdocs     0.1      t256_s16    rep=2 blocos= 256 mine=     568.8 ms OK
+ocupacao webdocs     0.1      t256_s16    rep=3 blocos= 256 mine=     565.2 ms OK
+ocupacao webdocs     0.1      t256_s8     rep=1 blocos= 256 mine=     564.8 ms OK
+ocupacao webdocs     0.1      t256_s8     rep=2 blocos= 256 mine=     565.2 ms OK
+ocupacao webdocs     0.1      t256_s8     rep=3 blocos= 256 mine=     564.9 ms OK
+ocupacao webdocs     0.1      t256_s4     rep=1 blocos= 256 mine=     556.9 ms OK
+ocupacao webdocs     0.1      t256_s4     rep=2 blocos= 256 mine=     557.0 ms OK
+ocupacao webdocs     0.1      t256_s4     rep=3 blocos= 256 mine=     557.3 ms OK
+ocupacao T10I4D10M   0.0002   t256_s32    rep=1 blocos= 256 mine=     274.7 ms OK
+ocupacao T10I4D10M   0.0002   t256_s32    rep=2 blocos= 256 mine=     274.9 ms OK
+ocupacao T10I4D10M   0.0002   t256_s32    rep=3 blocos= 256 mine=     281.6 ms OK
+ocupacao T10I4D10M   0.0002   t256_s16    rep=1 blocos= 256 mine=     266.5 ms OK
+ocupacao T10I4D10M   0.0002   t256_s16    rep=2 blocos= 256 mine=     265.6 ms OK
+ocupacao T10I4D10M   0.0002   t256_s16    rep=3 blocos= 256 mine=     266.6 ms OK
+ocupacao T10I4D10M   0.0002   t256_s8     rep=1 blocos= 256 mine=     266.4 ms OK
+ocupacao T10I4D10M   0.0002   t256_s8     rep=2 blocos= 256 mine=     266.0 ms OK
+ocupacao T10I4D10M   0.0002   t256_s8     rep=3 blocos= 256 mine=     267.1 ms OK
+ocupacao T10I4D10M   0.0002   t256_s4     rep=1 blocos= 256 mine=     274.3 ms OK
+ocupacao T10I4D10M   0.0002   t256_s4     rep=2 blocos= 256 mine=     266.3 ms OK
+ocupacao T10I4D10M   0.0002   t256_s4     rep=3 blocos= 256 mine=     266.9 ms OK
+ocupacao T40I10D1M   0.005    t256_s32    rep=1 blocos= 256 mine=     552.7 ms OK
+ocupacao T40I10D1M   0.005    t256_s32    rep=2 blocos= 256 mine=     558.4 ms OK
+ocupacao T40I10D1M   0.005    t256_s32    rep=3 blocos= 256 mine=     558.9 ms OK
+ocupacao T40I10D1M   0.005    t256_s16    rep=1 blocos= 256 mine=     522.0 ms OK
+ocupacao T40I10D1M   0.005    t256_s16    rep=2 blocos= 256 mine=     524.5 ms OK
+ocupacao T40I10D1M   0.005    t256_s16    rep=3 blocos= 256 mine=     529.0 ms OK
+ocupacao T40I10D1M   0.005    t256_s8     rep=1 blocos= 256 mine=     524.5 ms OK
+ocupacao T40I10D1M   0.005    t256_s8     rep=2 blocos= 256 mine=     522.2 ms OK
+ocupacao T40I10D1M   0.005    t256_s8     rep=3 blocos= 256 mine=     524.0 ms OK
+ocupacao T40I10D1M   0.005    t256_s4     rep=1 blocos= 256 mine=     523.1 ms OK
+ocupacao T40I10D1M   0.005    t256_s4     rep=2 blocos= 256 mine=     522.0 ms OK
+ocupacao T40I10D1M   0.005    t256_s4     rep=3 blocos= 256 mine=     522.4 ms OK
+ocupacao kosarak_x8  0.001    t256_s32    rep=1 blocos= 256 mine=      27.5 ms OK
+ocupacao kosarak_x8  0.001    t256_s32    rep=2 blocos= 256 mine=      27.7 ms OK
+ocupacao kosarak_x8  0.001    t256_s32    rep=3 blocos= 256 mine=      27.6 ms OK
+ocupacao kosarak_x8  0.001    t256_s16    rep=1 blocos= 256 mine=      25.3 ms OK
+ocupacao kosarak_x8  0.001    t256_s16    rep=2 blocos= 256 mine=      25.0 ms OK
+ocupacao kosarak_x8  0.001    t256_s16    rep=3 blocos= 256 mine=      25.4 ms OK
+ocupacao kosarak_x8  0.001    t256_s8     rep=1 blocos= 256 mine=      25.2 ms OK
+ocupacao kosarak_x8  0.001    t256_s8     rep=2 blocos= 256 mine=      25.5 ms OK
+ocupacao kosarak_x8  0.001    t256_s8     rep=3 blocos= 256 mine=      25.6 ms OK
+ocupacao kosarak_x8  0.001    t256_s4     rep=1 blocos= 256 mine=      24.4 ms OK
+ocupacao kosarak_x8  0.001    t256_s4     rep=2 blocos= 256 mine=      25.0 ms OK
+ocupacao kosarak_x8  0.001    t256_s4     rep=3 blocos= 256 mine=      24.6 ms OK
+== fim 2026-12-01T17:42:50Z

@@ -92,6 +92,7 @@ cada programa, opção, experimento e o esquema dos CSVs.
 | `*/ablacao.csv` | ablação: cada otimização desligada no código final |
 | `*/memoria.csv` | memória de pico no host e na GPU |
 | `*/escala_blocos.csv` | escalabilidade com o número de blocos persistentes |
+| `*/ocupacao.csv` | threads por bloco, blocos por SM e memória compartilhada da mineração (`ocupacao_relatorio.md`) |
 | `results/grain.csv`, `results/grain_auto/` | sensibilidade ao *grain* |
 | `results/threads.csv` | escalabilidade do OpenMP |
 | `results/blocks/`, `results/low_support/blocks/` | tempo ocupado por bloco, mapeamentos estático e dinâmico |

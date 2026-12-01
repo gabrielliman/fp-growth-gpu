@@ -280,6 +280,13 @@ struct MineOptions {
     // (T10I4D10M 0,001: ~2,3 itens, N/P2 ~0,004).
     double prebuild_lmin = 4.0;
     int max_blocks = 0;               // limita os blocos (arenas) da mineração; 0 = máximo residente
+    // Memória compartilhada dinâmica por bloco da mineração (histograma condicional),
+    // em KB. Com 256 threads cabem 2 blocos por SM de qualquer forma (registradores);
+    // com 2 x 22 KB o driver escolhe a divisão de 64 KB de memória compartilhada por
+    // SM em vez da de 100 KB, o que deixa ~64 KB de L1 em vez de ~28 KB, e a
+    // mineração fica 5,5% mais rápida em média (bench.py ocupacao,
+    // results/*/ocupacao.csv). Era 40 KB nos resultados do artigo.
+    int smem_kb = 22;
     // Dinâmica: estouros tratados em lote (árvores de todos os conjuntos
     // estourados de um lançamento construídas juntas a partir da árvore global e
     // mineradas num lançamento só); false = um job por estouro, em série.

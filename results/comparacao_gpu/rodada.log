@@ -1,0 +1,1580 @@
+== common (gpu_dynamic,gpu_gfpg,gpu_gfpg_orig,gpu_nusy) 2026-12-01T13:34:07Z
+gpu_dynamic  chess       0.8      rep=1 total=       5.4 ms OK
+gpu_dynamic  chess       0.8      rep=2 total=       4.7 ms OK
+gpu_dynamic  chess       0.8      rep=3 total=       4.8 ms OK
+gpu_dynamic  chess       0.8      rep=4 total=       4.7 ms OK
+gpu_dynamic  chess       0.8      rep=5 total=       4.9 ms OK
+gpu_gfpg     chess       0.8      rep=1 total=       5.6 ms OK
+gpu_gfpg     chess       0.8      rep=2 total=       5.3 ms OK
+gpu_gfpg     chess       0.8      rep=3 total=       5.5 ms OK
+gpu_gfpg     chess       0.8      rep=4 total=       5.8 ms OK
+gpu_gfpg     chess       0.8      rep=5 total=       5.2 ms OK
+gpu_gfpg_orig chess       0.8      rep=0 total=       5.3 ms DIFERENTE c0e5f5dbade29f668f9e1b51a8f402f3c5b7ad4804bb8ee227db7448ebd3f9a1
+gpu_gfpg_orig chess       0.8      rep=1 total=       5.6 ms DIFERENTE fd89402f6e76dd929837098c2b6e38ca24996a3c6613e46a82adfef5b7b95c65
+gpu_gfpg_orig chess       0.8      rep=2 total=       5.3 ms DIFERENTE b7cd41649c2363d82e15c63361d2f84a6f06346d5157c75d8a6cfa6058a68081
+gpu_gfpg_orig chess       0.8      rep=3 total=       5.3 ms DIFERENTE 5d81b118b0fa120e37b342f98d0344e508c5f860766a1f19f8e97ab185d3a55c
+gpu_gfpg_orig chess       0.8      rep=4 total=       5.2 ms DIFERENTE 937e37f3643c9914837bc571b2ac9a97f6bd6f628b02cce581d54fc8663e38b6
+gpu_gfpg_orig chess       0.8      rep=5 total=       5.3 ms DIFERENTE 5e14a49493e234659b2136ab1ece7e259eaf2bfeda891313b4bf2f70ddf82fe0
+gpu_nusy     chess       0.8      rep=1 total=      22.3 ms OK
+gpu_nusy     chess       0.8      rep=2 total=       7.6 ms OK
+gpu_nusy     chess       0.8      rep=3 total=       7.0 ms OK
+gpu_nusy     chess       0.8      rep=4 total=       7.0 ms OK
+gpu_nusy     chess       0.8      rep=5 total=      20.2 ms OK
+gpu_dynamic  chess       0.7      rep=1 total=       6.8 ms OK
+gpu_dynamic  chess       0.7      rep=2 total=       6.8 ms OK
+gpu_dynamic  chess       0.7      rep=3 total=       6.9 ms OK
+gpu_dynamic  chess       0.7      rep=4 total=       6.8 ms OK
+gpu_dynamic  chess       0.7      rep=5 total=       7.4 ms OK
+gpu_gfpg     chess       0.7      rep=1 total=       6.0 ms OK
+gpu_gfpg     chess       0.7      rep=2 total=       5.9 ms OK
+gpu_gfpg     chess       0.7      rep=3 total=       5.9 ms OK
+gpu_gfpg     chess       0.7      rep=4 total=       6.1 ms OK
+gpu_gfpg     chess       0.7      rep=5 total=       6.2 ms OK
+gpu_gfpg_orig chess       0.7      rep=0 total=       5.9 ms DIFERENTE d6ab9f2fe8af930de89d8cd6c020cf0181ed857202e4d41eade2ea590682fcc6
+gpu_gfpg_orig chess       0.7      rep=1 total=       6.1 ms DIFERENTE 10881ab79f46b3915d092a3bf7408c93bc1a61098dc54b93fee05bae806cb446
+gpu_gfpg_orig chess       0.7      rep=2 total=       6.0 ms DIFERENTE 5d10219fd7e78cf0a9b1d7c29cd467ecfb499509156bf2ec3c1bdde93dd9dc74
+gpu_gfpg_orig chess       0.7      rep=3 total=       6.2 ms DIFERENTE 4f74843c261fda4cf53eebc945b85ac9841d66d1f3107908c9263ca532604a55
+gpu_gfpg_orig chess       0.7      rep=4 total=       5.8 ms DIFERENTE fd8b40561f71b044fb27c5007d285a583287fe44ed75032c1a305fbacd7ba656
+gpu_gfpg_orig chess       0.7      rep=5 total=       6.1 ms DIFERENTE 8adefe0bb320263d62f27d95211e02925274753458acf880d3796e07543d7ab3
+gpu_nusy     chess       0.7      rep=1 total=      35.4 ms OK
+gpu_nusy     chess       0.7      rep=2 total=      19.7 ms OK
+gpu_nusy     chess       0.7      rep=3 total=      20.3 ms OK
+gpu_nusy     chess       0.7      rep=4 total=      28.5 ms OK
+gpu_nusy     chess       0.7      rep=5 total=      20.3 ms OK
+gpu_dynamic  chess       0.6      rep=1 total=      14.8 ms OK
+gpu_dynamic  chess       0.6      rep=2 total=      15.1 ms OK
+gpu_dynamic  chess       0.6      rep=3 total=      14.8 ms OK
+gpu_dynamic  chess       0.6      rep=4 total=      14.8 ms OK
+gpu_dynamic  chess       0.6      rep=5 total=      14.9 ms OK
+gpu_gfpg     chess       0.6      rep=1 total=       8.6 ms OK
+gpu_gfpg     chess       0.6      rep=2 total=       8.9 ms OK
+gpu_gfpg     chess       0.6      rep=3 total=       8.6 ms OK
+gpu_gfpg     chess       0.6      rep=4 total=       8.7 ms OK
+gpu_gfpg     chess       0.6      rep=5 total=       8.7 ms OK
+gpu_gfpg_orig chess       0.6      rep=0 total=       8.3 ms DIFERENTE 787a05f23df454286efa11d4c76111692abc0199352bfb6cf1c4f747693f6862
+gpu_gfpg_orig chess       0.6      rep=1 total=       8.6 ms DIFERENTE 882ba984202a9b826a29647aaaa39ccebd710d88528a28900ee01fca0e328e32
+gpu_gfpg_orig chess       0.6      rep=2 total=       8.1 ms DIFERENTE 9eaa54fd1c8666110fc67b1a27b41d1286194b84067ed733cb3b925afededbd7
+gpu_gfpg_orig chess       0.6      rep=3 total=       8.0 ms DIFERENTE d9ecab00fec7c6639c29dbe606871324c6a428ba4b3442f4041bca073f93a498
+gpu_gfpg_orig chess       0.6      rep=4 total=       8.4 ms DIFERENTE 0f8a2ecc3b4dadf68f0a4f8aba24fbef382e0b09e9a0e08219310b8a1260d4d6
+gpu_gfpg_orig chess       0.6      rep=5 total=       8.2 ms DIFERENTE 04b87520f77a20247e8eed80cb8aded90a676bcaed18021262f8228acc75c742
+gpu_nusy     chess       0.6      rep=1 total=      82.3 ms OK
+gpu_nusy     chess       0.6      rep=2 total=      79.9 ms OK
+gpu_nusy     chess       0.6      rep=3 total=      88.1 ms OK
+gpu_nusy     chess       0.6      rep=4 total=      89.7 ms OK
+gpu_nusy     chess       0.6      rep=5 total=      86.6 ms OK
+gpu_dynamic  chess       0.5      rep=1 total=      33.6 ms OK
+gpu_dynamic  chess       0.5      rep=2 total=      33.7 ms OK
+gpu_dynamic  chess       0.5      rep=3 total=      33.3 ms OK
+gpu_dynamic  chess       0.5      rep=4 total=      33.4 ms OK
+gpu_dynamic  chess       0.5      rep=5 total=      33.9 ms OK
+gpu_gfpg     chess       0.5      rep=1 total=      15.2 ms OK
+gpu_gfpg     chess       0.5      rep=2 total=      15.2 ms OK
+gpu_gfpg     chess       0.5      rep=3 total=      15.1 ms OK
+gpu_gfpg     chess       0.5      rep=4 total=      14.8 ms OK
+gpu_gfpg     chess       0.5      rep=5 total=      14.8 ms OK
+gpu_gfpg_orig chess       0.5      rep=0 total=      14.1 ms DIFERENTE 3ac4b595d0e10ed6570d5581cfbd425c78c39174eaf6039ae6a06bd88736771d
+gpu_gfpg_orig chess       0.5      rep=1 total=      14.3 ms DIFERENTE 762e76f94ed8a75c7b37c77cd11ba8dd7061ea26e8bbbb60c4da60b764d50015
+gpu_gfpg_orig chess       0.5      rep=2 total=      14.0 ms DIFERENTE 7e8b5298d559f2547c6e4d2650a8d8847106026d0c17406573d3812a8176d973
+gpu_gfpg_orig chess       0.5      rep=3 total=      14.3 ms DIFERENTE bc78840b21bb2b364ef8db7a3ee50341286c554cba305530a4a0aeb430760099
+gpu_gfpg_orig chess       0.5      rep=4 total=      14.3 ms DIFERENTE 8d985f41dfc1fe2c342e6d0d7c32b874e680357be5fab3e36799d3155725a3bf
+gpu_gfpg_orig chess       0.5      rep=5 total=      14.0 ms DIFERENTE dc998be02e023a310e2f5a2e781b582be02556130ae8d1db818770e8904f1024
+gpu_nusy     chess       0.5      rep=1 total=     417.2 ms OK
+gpu_nusy     chess       0.5      rep=2 total=     410.6 ms OK
+gpu_nusy     chess       0.5      rep=3 total=     414.9 ms OK
+gpu_nusy     chess       0.5      rep=4 total=     427.2 ms OK
+gpu_nusy     chess       0.5      rep=5 total=     417.4 ms OK
+gpu_dynamic  mushroom    0.3      rep=1 total=       4.5 ms OK
+gpu_dynamic  mushroom    0.3      rep=2 total=       4.5 ms OK
+gpu_dynamic  mushroom    0.3      rep=3 total=       4.5 ms OK
+gpu_dynamic  mushroom    0.3      rep=4 total=       4.5 ms OK
+gpu_dynamic  mushroom    0.3      rep=5 total=       4.7 ms OK
+gpu_gfpg     mushroom    0.3      rep=1 total=       7.0 ms OK
+gpu_gfpg     mushroom    0.3      rep=2 total=       7.2 ms OK
+gpu_gfpg     mushroom    0.3      rep=3 total=       6.7 ms OK
+gpu_gfpg     mushroom    0.3      rep=4 total=       7.1 ms OK
+gpu_gfpg     mushroom    0.3      rep=5 total=       7.4 ms OK
+gpu_gfpg_orig mushroom    0.3      rep=0 total=       6.7 ms DIFERENTE e24b47b646ad1c3374970089c4016d24ff720762b361072e36afcb5ddd2422db
+gpu_gfpg_orig mushroom    0.3      rep=1 total=       6.8 ms DIFERENTE 2eb43b34bb19f382f6f0f3d8b43e33fa7664d8907f8c4bde589953f8f5062758
+gpu_gfpg_orig mushroom    0.3      rep=2 total=       7.3 ms DIFERENTE 99278497df094283aed9297a654cc6321e7113405628b73a9b8158bc05b02fd2
+gpu_gfpg_orig mushroom    0.3      rep=3 total=       7.2 ms DIFERENTE 2d32aba88e489a2c3c9675c22bb3ac14615bc874d67a30643c425f2f25ad053d
+gpu_gfpg_orig mushroom    0.3      rep=4 total=       7.1 ms DIFERENTE 024467e8cc2ddfc6d103f8b44d4b2ee62d29c5ca3d5f1c2bfc24790fabcb2e60
+gpu_gfpg_orig mushroom    0.3      rep=5 total=       7.1 ms DIFERENTE e24b47b646ad1c3374970089c4016d24ff720762b361072e36afcb5ddd2422db
+gpu_nusy     mushroom    0.3      rep=1 total=       6.6 ms OK
+gpu_nusy     mushroom    0.3      rep=2 total=       7.0 ms OK
+gpu_nusy     mushroom    0.3      rep=3 total=       6.8 ms OK
+gpu_nusy     mushroom    0.3      rep=4 total=       6.8 ms OK
+gpu_nusy     mushroom    0.3      rep=5 total=       6.6 ms OK
+gpu_dynamic  mushroom    0.2      rep=1 total=       6.9 ms OK
+gpu_dynamic  mushroom    0.2      rep=2 total=       7.1 ms OK
+gpu_dynamic  mushroom    0.2      rep=3 total=       7.1 ms OK
+gpu_dynamic  mushroom    0.2      rep=4 total=       7.2 ms OK
+gpu_dynamic  mushroom    0.2      rep=5 total=       7.4 ms OK
+gpu_gfpg     mushroom    0.2      rep=1 total=       8.8 ms OK
+gpu_gfpg     mushroom    0.2      rep=2 total=       8.3 ms OK
+gpu_gfpg     mushroom    0.2      rep=3 total=       8.1 ms OK
+gpu_gfpg     mushroom    0.2      rep=4 total=       8.4 ms OK
+gpu_gfpg     mushroom    0.2      rep=5 total=       9.0 ms OK
+gpu_gfpg_orig mushroom    0.2      rep=0 total=       8.5 ms DIFERENTE 7ff375c36c28610ee4dbe074e5a329c6f72f17cab3d95ac639bf62f46cbfcbc6
+gpu_gfpg_orig mushroom    0.2      rep=1 total=       8.8 ms DIFERENTE 6a16438b6128a5a43201c0d4407d03734ddcdb9811887e87e5b72a4fa0b1697e
+gpu_gfpg_orig mushroom    0.2      rep=2 total=       8.6 ms DIFERENTE 32d9905c51dc4634cffed532cc9c015dd3fe1000f3c75f367bf515f11c7a9b70
+gpu_gfpg_orig mushroom    0.2      rep=3 total=       8.4 ms DIFERENTE 9b0c497ced197a0a5a85c058fe14b751128536cc490fcba7b7fab6552709ddff
+gpu_gfpg_orig mushroom    0.2      rep=4 total=       8.5 ms DIFERENTE 9f4406d34b0d772b9f599f062ea73aca0edd320e95bd1ed1f5195a41ba2db6ad
+gpu_gfpg_orig mushroom    0.2      rep=5 total=       8.5 ms DIFERENTE cbf287a22d6c6a5fb38cbbb322a103c9b84dbebc263fb06862a9b2cf957a099c
+gpu_nusy     mushroom    0.2      rep=1 total=      35.5 ms OK
+gpu_nusy     mushroom    0.2      rep=2 total=      23.0 ms OK
+gpu_nusy     mushroom    0.2      rep=3 total=      24.6 ms OK
+gpu_nusy     mushroom    0.2      rep=4 total=      35.8 ms OK
+gpu_nusy     mushroom    0.2      rep=5 total=      32.2 ms OK
+gpu_dynamic  mushroom    0.1      rep=1 total=      13.2 ms OK
+gpu_dynamic  mushroom    0.1      rep=2 total=      13.2 ms OK
+gpu_dynamic  mushroom    0.1      rep=3 total=      13.3 ms OK
+gpu_dynamic  mushroom    0.1      rep=4 total=      13.1 ms OK
+gpu_dynamic  mushroom    0.1      rep=5 total=      13.3 ms OK
+gpu_gfpg     mushroom    0.1      rep=1 total=      12.2 ms OK
+gpu_gfpg     mushroom    0.1      rep=2 total=      12.1 ms OK
+gpu_gfpg     mushroom    0.1      rep=3 total=      12.2 ms OK
+gpu_gfpg     mushroom    0.1      rep=4 total=      11.9 ms OK
+gpu_gfpg     mushroom    0.1      rep=5 total=      12.4 ms OK
+gpu_gfpg_orig mushroom    0.1      rep=0 total=      12.1 ms DIFERENTE 7d886f750fcef1bc8eca2039195950d50228cc896ad40032d64472770df1942f
+gpu_gfpg_orig mushroom    0.1      rep=1 total=      12.1 ms DIFERENTE 61b9507a7778951402f0b7ea4692cc65493cde315682886e4e5e905b25dd1540
+gpu_gfpg_orig mushroom    0.1      rep=2 total=      12.2 ms DIFERENTE f574051e07ffb34efe86452503c2ebd650809e3f3eacfba61cf70addcfdcbb95
+gpu_gfpg_orig mushroom    0.1      rep=3 total=      11.9 ms DIFERENTE 4b4f86f584011b1619e9577b715b1857b3fb0f085a2be7518696d276dc6b0285
+gpu_gfpg_orig mushroom    0.1      rep=4 total=      12.1 ms DIFERENTE 6a1370224294752bce0c9a47af8e2e7c77c307c1c2bb153201c7d6a876333223
+gpu_gfpg_orig mushroom    0.1      rep=5 total=      12.0 ms DIFERENTE 5734af995e83d0c7a0c6743e53330e31a39a9546a045d337916ce16138e4efb4
+gpu_nusy     mushroom    0.1      rep=1 total=     167.1 ms OK
+gpu_nusy     mushroom    0.1      rep=2 total=     175.2 ms OK
+gpu_nusy     mushroom    0.1      rep=3 total=     172.9 ms OK
+gpu_nusy     mushroom    0.1      rep=4 total=     170.2 ms OK
+gpu_nusy     mushroom    0.1      rep=5 total=     181.4 ms OK
+gpu_dynamic  mushroom    0.05     rep=1 total=      51.3 ms OK
+gpu_dynamic  mushroom    0.05     rep=2 total=      51.0 ms OK
+gpu_dynamic  mushroom    0.05     rep=3 total=      50.8 ms OK
+gpu_dynamic  mushroom    0.05     rep=4 total=      51.0 ms OK
+gpu_dynamic  mushroom    0.05     rep=5 total=      49.9 ms OK
+gpu_gfpg     mushroom    0.05     rep=1 total=      33.7 ms OK
+gpu_gfpg     mushroom    0.05     rep=2 total=      33.8 ms OK
+gpu_gfpg     mushroom    0.05     rep=3 total=      33.6 ms OK
+gpu_gfpg     mushroom    0.05     rep=4 total=      33.6 ms OK
+gpu_gfpg     mushroom    0.05     rep=5 total=      33.7 ms OK
+gpu_gfpg_orig mushroom    0.05     rep=0 total=      30.3 ms DIFERENTE debbc4dacd367f67913f23da902b647d03f538884e77b369b18709b78a0fafb2
+gpu_gfpg_orig mushroom    0.05     rep=1 total=      31.1 ms DIFERENTE 6634c7491166f0cb64d05e44b034dfeddb04f3871e85f486cd8cd0d26fdc6582
+gpu_gfpg_orig mushroom    0.05     rep=2 total=      31.2 ms DIFERENTE e71f55d7cea79f8d3b77cd21a67427836e4756d6f4bcd9c3e6160826b850b85a
+gpu_gfpg_orig mushroom    0.05     rep=3 total=      30.5 ms DIFERENTE 44cd07730fe5ef61cbc5930493395b2e873d246e4161a8509cc48d7a85c48395
+gpu_gfpg_orig mushroom    0.05     rep=4 total=      30.9 ms DIFERENTE 06898a106c71cd3fd839ee5ebe4c35e10c22f89df3ecc12fffb50d3b1b86815a
+gpu_gfpg_orig mushroom    0.05     rep=5 total=      30.4 ms DIFERENTE 00c0bb40be703d38f54f55ba7d3b4492808589b6ecacc8a63e2486614d196f22
+gpu_nusy     mushroom    0.05     rep=1 total=    1105.3 ms OK
+gpu_nusy     mushroom    0.05     rep=2 total=    1125.4 ms OK
+gpu_nusy     mushroom    0.05     rep=3 total=    1101.9 ms OK
+gpu_nusy     mushroom    0.05     rep=4 total=    1121.5 ms OK
+gpu_nusy     mushroom    0.05     rep=5 total=    1109.3 ms OK
+gpu_dynamic  accidents   0.8      rep=1 total=      17.6 ms OK
+gpu_dynamic  accidents   0.8      rep=2 total=      16.8 ms OK
+gpu_dynamic  accidents   0.8      rep=3 total=      16.5 ms OK
+gpu_dynamic  accidents   0.8      rep=4 total=      17.2 ms OK
+gpu_dynamic  accidents   0.8      rep=5 total=      17.6 ms OK
+gpu_gfpg     accidents   0.8      rep=1 total=     250.0 ms OK
+gpu_gfpg     accidents   0.8      rep=2 total=     259.0 ms OK
+gpu_gfpg     accidents   0.8      rep=3 total=     247.9 ms OK
+gpu_gfpg     accidents   0.8      rep=4 total=     251.7 ms OK
+gpu_gfpg     accidents   0.8      rep=5 total=     255.0 ms OK
+gpu_gfpg_orig accidents   0.8      rep=1 total=     250.5 ms OK
+gpu_gfpg_orig accidents   0.8      rep=2 total=     253.6 ms OK
+gpu_gfpg_orig accidents   0.8      rep=3 total=     269.3 ms OK
+gpu_gfpg_orig accidents   0.8      rep=4 total=     249.6 ms OK
+gpu_gfpg_orig accidents   0.8      rep=5 total=     253.5 ms OK
+gpu_nusy     accidents   0.8      rep=1 total=     203.6 ms OK
+gpu_nusy     accidents   0.8      rep=2 total=     214.5 ms OK
+gpu_nusy     accidents   0.8      rep=3 total=     211.5 ms OK
+gpu_nusy     accidents   0.8      rep=4 total=     198.3 ms OK
+gpu_nusy     accidents   0.8      rep=5 total=     201.8 ms OK
+gpu_dynamic  accidents   0.6      rep=1 total=      20.5 ms OK
+gpu_dynamic  accidents   0.6      rep=2 total=      20.9 ms OK
+gpu_dynamic  accidents   0.6      rep=3 total=      21.0 ms OK
+gpu_dynamic  accidents   0.6      rep=4 total=      22.0 ms OK
+gpu_dynamic  accidents   0.6      rep=5 total=      20.0 ms OK
+gpu_gfpg     accidents   0.6      rep=1 total=     298.2 ms OK
+gpu_gfpg     accidents   0.6      rep=2 total=     302.7 ms OK
+gpu_gfpg     accidents   0.6      rep=3 total=     301.5 ms OK
+gpu_gfpg     accidents   0.6      rep=4 total=     301.8 ms OK
+gpu_gfpg     accidents   0.6      rep=5 total=     303.9 ms OK
+gpu_gfpg_orig accidents   0.6      rep=0 total=     297.3 ms DIFERENTE b53c8323c27bddd085a0afdb44f606b739a9922427493d77f58fa91d12b8514f
+gpu_gfpg_orig accidents   0.6      rep=1 total=     300.7 ms DIFERENTE 007a0515b64858baee82e9188bfa35c5b400a2960bc7824a01d04a65f9a0e1b8
+gpu_gfpg_orig accidents   0.6      rep=2 total=     296.8 ms DIFERENTE a1dc85a892a4eb5397871e12c4c2fb455c181b664c6cfea95df6e94f0376bfdf
+gpu_gfpg_orig accidents   0.6      rep=3 total=     304.9 ms DIFERENTE 7e1e8a258b40761ad8aa2d7b1e933444c4c6ced62977e1c7f44ebfbd8b2c1b3e
+gpu_gfpg_orig accidents   0.6      rep=4 total=     303.0 ms DIFERENTE 7e1e8a258b40761ad8aa2d7b1e933444c4c6ced62977e1c7f44ebfbd8b2c1b3e
+gpu_gfpg_orig accidents   0.6      rep=5 total=     306.4 ms DIFERENTE 0bc39f120aa0ead1e0d3f2a01387122a902989a5932b18fedd46d00972faa0ce
+gpu_nusy     accidents   0.6      rep=1 total=     260.3 ms OK
+gpu_nusy     accidents   0.6      rep=2 total=     264.3 ms OK
+gpu_nusy     accidents   0.6      rep=3 total=     260.2 ms OK
+gpu_nusy     accidents   0.6      rep=4 total=     272.5 ms OK
+gpu_nusy     accidents   0.6      rep=5 total=     259.1 ms OK
+gpu_dynamic  accidents   0.4      rep=1 total=      27.4 ms OK
+gpu_dynamic  accidents   0.4      rep=2 total=      28.3 ms OK
+gpu_dynamic  accidents   0.4      rep=3 total=      27.4 ms OK
+gpu_dynamic  accidents   0.4      rep=4 total=      27.1 ms OK
+gpu_dynamic  accidents   0.4      rep=5 total=      27.4 ms OK
+gpu_gfpg     accidents   0.4      rep=1 total=     378.3 ms OK
+gpu_gfpg     accidents   0.4      rep=2 total=     396.3 ms OK
+gpu_gfpg     accidents   0.4      rep=3 total=     381.8 ms OK
+gpu_gfpg     accidents   0.4      rep=4 total=     386.1 ms OK
+gpu_gfpg     accidents   0.4      rep=5 total=     378.6 ms OK
+gpu_gfpg_orig accidents   0.4      rep=0 total=     384.8 ms DIFERENTE 7ccc4be1e4855a1fc2b2918337ae2f4a124a24cdbabe9a225e238fbf77deaa11
+gpu_gfpg_orig accidents   0.4      rep=1 total=     379.4 ms DIFERENTE 120ea1546f8a8df5d08bbf9cb5816a7f57ab11a84d6cd6cae5aea9b7e444aff5
+gpu_gfpg_orig accidents   0.4      rep=2 total=     378.5 ms DIFERENTE 7bedc399d35a19a9f1a6118a35b370b4ecd472842fd11d7c6e8cac28c708eb3f
+gpu_gfpg_orig accidents   0.4      rep=3 total=     377.7 ms DIFERENTE 6da45cedd6a2530d48d82d54945bb021378020f19767a4580723293632862bf7
+gpu_gfpg_orig accidents   0.4      rep=4 total=     392.8 ms DIFERENTE 275616b833efda2af2504e5c1201b700d6c754645d9670d98ae6ecae6a138799
+gpu_gfpg_orig accidents   0.4      rep=5 total=     387.7 ms DIFERENTE 2793306a250366a096919915019a785862545e7b884bb68c84248b47ea9fc6b9
+gpu_nusy     accidents   0.4      rep=1 total=     404.7 ms OK
+gpu_nusy     accidents   0.4      rep=2 total=     422.3 ms OK
+gpu_nusy     accidents   0.4      rep=3 total=     404.6 ms OK
+gpu_nusy     accidents   0.4      rep=4 total=     407.0 ms OK
+gpu_nusy     accidents   0.4      rep=5 total=     422.8 ms OK
+gpu_dynamic  accidents   0.3      rep=1 total=      33.7 ms OK
+gpu_dynamic  accidents   0.3      rep=2 total=      33.8 ms OK
+gpu_dynamic  accidents   0.3      rep=3 total=      33.0 ms OK
+gpu_dynamic  accidents   0.3      rep=4 total=      33.1 ms OK
+gpu_dynamic  accidents   0.3      rep=5 total=      33.2 ms OK
+gpu_gfpg     accidents   0.3      rep=1 total=     393.6 ms OK
+gpu_gfpg     accidents   0.3      rep=2 total=     399.4 ms OK
+gpu_gfpg     accidents   0.3      rep=3 total=     401.3 ms OK
+gpu_gfpg     accidents   0.3      rep=4 total=     398.2 ms OK
+gpu_gfpg     accidents   0.3      rep=5 total=     398.8 ms OK
+gpu_gfpg_orig accidents   0.3      rep=0 total=     395.2 ms DIFERENTE 3cd0b9c1e10b423497003016d632d211f224bda66d268c9cb45588f24db7b9be
+gpu_gfpg_orig accidents   0.3      rep=1 total=     398.9 ms DIFERENTE d134e7b6cb4210a0024b88f42f6fb146cba1223af246e1775db2266b97b4474a
+gpu_gfpg_orig accidents   0.3      rep=2 total=     402.9 ms DIFERENTE 5413c91f67df8e772f82a72a535c814bc90d36c4a789db10fe1ee160de5cf296
+gpu_gfpg_orig accidents   0.3      rep=3 total=     395.9 ms DIFERENTE 353e33d6c299b0ddb381141517d13aa498c00a3965b0152b983042b7c1e947ea
+gpu_gfpg_orig accidents   0.3      rep=4 total=     397.5 ms DIFERENTE bc37f932e22227fa74c24b70cfaf67f0bb901d3fd436282b46b2ab68d04609ef
+gpu_gfpg_orig accidents   0.3      rep=5 total=     396.4 ms DIFERENTE 8ba57a4efd2a693412596543f1add37d385096f3bbebfbd798a9e7016ce47025
+gpu_nusy     accidents   0.3      rep=1 total=     499.1 ms OK
+gpu_nusy     accidents   0.3      rep=2 total=     494.2 ms OK
+gpu_nusy     accidents   0.3      rep=3 total=     482.1 ms OK
+gpu_nusy     accidents   0.3      rep=4 total=     489.3 ms OK
+gpu_nusy     accidents   0.3      rep=5 total=     488.1 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=1 total=       9.9 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=2 total=      10.0 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=3 total=      10.2 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=4 total=       8.1 ms OK
+gpu_dynamic  T10I4D100K  0.01     rep=5 total=      10.5 ms OK
+gpu_gfpg     T10I4D100K  0.01     rep=1 total=      87.7 ms OK
+gpu_gfpg     T10I4D100K  0.01     rep=2 total=      83.7 ms OK
+gpu_gfpg     T10I4D100K  0.01     rep=3 total=      87.6 ms OK
+gpu_gfpg     T10I4D100K  0.01     rep=4 total=      90.0 ms OK
+gpu_gfpg     T10I4D100K  0.01     rep=5 total=      85.5 ms OK
+gpu_gfpg_orig T10I4D100K  0.01     rep=0 total=      88.1 ms DIFERENTE 3170fb231d69dbca18ff666f84a037bd777753d98fac2d4ae0785f2bbef08c2f
+gpu_gfpg_orig T10I4D100K  0.01     rep=1 total=      84.5 ms DIFERENTE 821eaea63660939fa757a2fb0179517b6863db888c19ed93e40cf237a61ded41
+gpu_gfpg_orig T10I4D100K  0.01     rep=2 total=      84.7 ms DIFERENTE 3170fb231d69dbca18ff666f84a037bd777753d98fac2d4ae0785f2bbef08c2f
+gpu_gfpg_orig T10I4D100K  0.01     rep=3 total=      88.2 ms DIFERENTE 3170fb231d69dbca18ff666f84a037bd777753d98fac2d4ae0785f2bbef08c2f
+gpu_gfpg_orig T10I4D100K  0.01     rep=4 total=      87.5 ms DIFERENTE 3170fb231d69dbca18ff666f84a037bd777753d98fac2d4ae0785f2bbef08c2f
+gpu_gfpg_orig T10I4D100K  0.01     rep=5 total=      86.7 ms DIFERENTE ff7c0dbb11e30e533f27c052311430a6eb70925d1665be6f01de62048f4ada6a
+gpu_nusy     T10I4D100K  0.01     rep=1 total=      91.2 ms OK
+gpu_nusy     T10I4D100K  0.01     rep=2 total=      91.8 ms OK
+gpu_nusy     T10I4D100K  0.01     rep=3 total=      92.8 ms OK
+gpu_nusy     T10I4D100K  0.01     rep=4 total=      92.6 ms OK
+gpu_nusy     T10I4D100K  0.01     rep=5 total=     100.0 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=1 total=       9.2 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=2 total=      10.8 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=3 total=      10.8 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=4 total=       9.1 ms OK
+gpu_dynamic  T10I4D100K  0.005    rep=5 total=       9.1 ms OK
+gpu_gfpg     T10I4D100K  0.005    rep=1 total=     107.0 ms OK
+gpu_gfpg     T10I4D100K  0.005    rep=2 total=     106.6 ms OK
+gpu_gfpg     T10I4D100K  0.005    rep=3 total=     105.9 ms OK
+gpu_gfpg     T10I4D100K  0.005    rep=4 total=     104.2 ms OK
+gpu_gfpg     T10I4D100K  0.005    rep=5 total=     104.8 ms OK
+gpu_gfpg_orig T10I4D100K  0.005    rep=0 total=     101.4 ms DIFERENTE 014e0692bd21ff0054fe763549393ed4a411ccdbcc996e028ed2618fd542105f
+gpu_gfpg_orig T10I4D100K  0.005    rep=1 total=     104.5 ms DIFERENTE 8d36d30af0b56ed7b80cf8e050705c23d621797037a5195215c3e7adb4d1e4a7
+gpu_gfpg_orig T10I4D100K  0.005    rep=2 total=     100.8 ms DIFERENTE a538eb3913856e9dd64db23b45e72552df4b3d91a1e9734b3096afd816fff7b3
+gpu_gfpg_orig T10I4D100K  0.005    rep=3 total=     103.4 ms DIFERENTE 231029bc010f64955fc423bffa2319babbdc12f5d13199f1928fab5612217c56
+gpu_gfpg_orig T10I4D100K  0.005    rep=4 total=     100.7 ms DIFERENTE f9bd5409fea99c7006a390e09b61b5947f1688270b85c35be292c8e539ee1974
+gpu_gfpg_orig T10I4D100K  0.005    rep=5 total=     106.1 ms DIFERENTE 7b6459d8cf8b38ffa42677cd78b884a4c14d00dd18b5edf032034c87e1fb90c2
+gpu_nusy     T10I4D100K  0.005    rep=1 total=     138.0 ms OK
+gpu_nusy     T10I4D100K  0.005    rep=2 total=     138.6 ms OK
+gpu_nusy     T10I4D100K  0.005    rep=3 total=     138.6 ms OK
+gpu_nusy     T10I4D100K  0.005    rep=4 total=     134.5 ms OK
+gpu_nusy     T10I4D100K  0.005    rep=5 total=     140.2 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=1 total=      11.6 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=2 total=      12.2 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=3 total=      12.3 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=4 total=      11.9 ms OK
+gpu_dynamic  T10I4D100K  0.002    rep=5 total=      10.6 ms OK
+gpu_gfpg     T10I4D100K  0.002    rep=1 total=     119.8 ms OK
+gpu_gfpg     T10I4D100K  0.002    rep=2 total=     117.9 ms OK
+gpu_gfpg     T10I4D100K  0.002    rep=3 total=     118.1 ms OK
+gpu_gfpg     T10I4D100K  0.002    rep=4 total=     119.0 ms OK
+gpu_gfpg     T10I4D100K  0.002    rep=5 total=     116.1 ms OK
+gpu_gfpg_orig T10I4D100K  0.002    rep=0 total=     112.6 ms DIFERENTE 8df9729db2a7b10fd32ebe78ebafed1296676211ef5997b692399bc20c7da919
+gpu_gfpg_orig T10I4D100K  0.002    rep=1 total=     112.6 ms DIFERENTE a1d9410d2d6e4ea5ab8acc3d2bde0bf253da4ac97d12abb184ae71aea1fcd662
+gpu_gfpg_orig T10I4D100K  0.002    rep=2 total=     112.6 ms DIFERENTE 96e00458f5f21c68ab017cdfc7b507370dfa42fc72965bbd7b25a4895d3d0b50
+gpu_gfpg_orig T10I4D100K  0.002    rep=3 total=     112.3 ms DIFERENTE af2c26573607b2d6d0591aa5816b7b028fc532539ba7f778a8a5a854c8d46e34
+gpu_gfpg_orig T10I4D100K  0.002    rep=4 total=     112.5 ms DIFERENTE e21d4e039a0cf528b74ce4b915831156df7fc02cca3f6eab2039d6fdace7c5a1
+gpu_gfpg_orig T10I4D100K  0.002    rep=5 total=     113.8 ms DIFERENTE e58d6db7055a6b81e5522c40f4f7ab444840abd9520f2573c43cc6702fc5e8aa
+gpu_nusy     T10I4D100K  0.002    rep=1 total=     139.2 ms OK
+gpu_nusy     T10I4D100K  0.002    rep=2 total=     140.7 ms OK
+gpu_nusy     T10I4D100K  0.002    rep=3 total=     142.4 ms OK
+gpu_nusy     T10I4D100K  0.002    rep=4 total=     155.3 ms OK
+gpu_nusy     T10I4D100K  0.002    rep=5 total=     150.0 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=1 total=      11.1 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=2 total=      10.7 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=3 total=      13.0 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=4 total=      13.4 ms OK
+gpu_dynamic  T10I4D100K  0.001    rep=5 total=      13.2 ms OK
+gpu_gfpg     T10I4D100K  0.001    rep=1 total=     131.0 ms OK
+gpu_gfpg     T10I4D100K  0.001    rep=2 total=     125.7 ms OK
+gpu_gfpg     T10I4D100K  0.001    rep=3 total=     120.7 ms OK
+gpu_gfpg     T10I4D100K  0.001    rep=4 total=     121.2 ms OK
+gpu_gfpg     T10I4D100K  0.001    rep=5 total=     130.0 ms OK
+gpu_gfpg_orig T10I4D100K  0.001    rep=0 total=     126.4 ms DIFERENTE 9df7d6aebe4ce9e6feffdae2dd8d5cc2bb4ecd264884caf0d92054c5648d6d7b
+gpu_gfpg_orig T10I4D100K  0.001    rep=1 total=     122.7 ms DIFERENTE 9f9cc25f2fd976a7d7aff2c8ec0071678f9830b7821673c0de6ff3c5c74be963
+gpu_gfpg_orig T10I4D100K  0.001    rep=2 total=     120.3 ms DIFERENTE 85c034bbfedd78536ce3bf91a11db39f6dadb55fdadd798a8d6218f0f54ec6b6
+gpu_gfpg_orig T10I4D100K  0.001    rep=3 total=     126.1 ms DIFERENTE 1c64ef470050f22a7040f81117539ad759c6a8a8f413e9c4b55fe96c59ced235
+gpu_gfpg_orig T10I4D100K  0.001    rep=4 total=     119.7 ms DIFERENTE bff826b2bd11f794806d2da246be36b83c66bfe607bcaabc34b8e28aae766841
+gpu_gfpg_orig T10I4D100K  0.001    rep=5 total=     117.7 ms DIFERENTE a287dc53b3ca87badb64f4e46b056ac53b091f680fdeaba7ab2c62146d05b9bf
+gpu_nusy     T10I4D100K  0.001    rep=1 total=     159.4 ms OK
+gpu_nusy     T10I4D100K  0.001    rep=2 total=     139.4 ms OK
+gpu_nusy     T10I4D100K  0.001    rep=3 total=     148.4 ms OK
+gpu_nusy     T10I4D100K  0.001    rep=4 total=     150.6 ms OK
+gpu_nusy     T10I4D100K  0.001    rep=5 total=     148.3 ms OK
+gpu_dynamic  retail      0.01     rep=1 total=       8.3 ms OK
+gpu_dynamic  retail      0.01     rep=2 total=       8.2 ms OK
+gpu_dynamic  retail      0.01     rep=3 total=       8.6 ms OK
+gpu_dynamic  retail      0.01     rep=4 total=       8.3 ms OK
+gpu_dynamic  retail      0.01     rep=5 total=       9.3 ms OK
+gpu_gfpg     retail      0.01     rep=1 total=      45.3 ms OK
+gpu_gfpg     retail      0.01     rep=2 total=      44.2 ms OK
+gpu_gfpg     retail      0.01     rep=3 total=      43.4 ms OK
+gpu_gfpg     retail      0.01     rep=4 total=      44.5 ms OK
+gpu_gfpg     retail      0.01     rep=5 total=      44.7 ms OK
+gpu_gfpg_orig retail      0.01     rep=1 total=      41.7 ms OK
+gpu_gfpg_orig retail      0.01     rep=2 total=      42.3 ms OK
+gpu_gfpg_orig retail      0.01     rep=3 total=      42.7 ms OK
+gpu_gfpg_orig retail      0.01     rep=4 total=      45.1 ms OK
+gpu_gfpg_orig retail      0.01     rep=5 total=      43.5 ms OK
+gpu_nusy     retail      0.01     rep=1 total=      25.9 ms OK
+gpu_nusy     retail      0.01     rep=2 total=      37.1 ms OK
+gpu_nusy     retail      0.01     rep=3 total=      38.5 ms OK
+gpu_nusy     retail      0.01     rep=4 total=      25.3 ms OK
+gpu_nusy     retail      0.01     rep=5 total=      24.6 ms OK
+gpu_dynamic  retail      0.005    rep=1 total=      10.4 ms OK
+gpu_dynamic  retail      0.005    rep=2 total=       8.0 ms OK
+gpu_dynamic  retail      0.005    rep=3 total=       9.3 ms OK
+gpu_dynamic  retail      0.005    rep=4 total=       8.4 ms OK
+gpu_dynamic  retail      0.005    rep=5 total=       8.7 ms OK
+gpu_gfpg     retail      0.005    rep=1 total=      53.0 ms OK
+gpu_gfpg     retail      0.005    rep=2 total=      52.6 ms OK
+gpu_gfpg     retail      0.005    rep=3 total=      51.2 ms OK
+gpu_gfpg     retail      0.005    rep=4 total=      51.7 ms OK
+gpu_gfpg     retail      0.005    rep=5 total=      49.4 ms OK
+gpu_gfpg_orig retail      0.005    rep=1 total=      50.7 ms OK
+gpu_gfpg_orig retail      0.005    rep=2 total=      49.5 ms OK
+gpu_gfpg_orig retail      0.005    rep=3 total=      51.9 ms OK
+gpu_gfpg_orig retail      0.005    rep=4 total=      48.6 ms OK
+gpu_gfpg_orig retail      0.005    rep=5 total=      52.5 ms OK
+gpu_nusy     retail      0.005    rep=1 total=      34.0 ms OK
+gpu_nusy     retail      0.005    rep=2 total=      38.2 ms OK
+gpu_nusy     retail      0.005    rep=3 total=      33.8 ms OK
+gpu_nusy     retail      0.005    rep=4 total=      34.2 ms OK
+gpu_nusy     retail      0.005    rep=5 total=      34.3 ms OK
+gpu_dynamic  retail      0.002    rep=1 total=      11.3 ms OK
+gpu_dynamic  retail      0.002    rep=2 total=      11.1 ms OK
+gpu_dynamic  retail      0.002    rep=3 total=       9.9 ms OK
+gpu_dynamic  retail      0.002    rep=4 total=      11.5 ms OK
+gpu_dynamic  retail      0.002    rep=5 total=      10.4 ms OK
+gpu_gfpg     retail      0.002    rep=1 total=      72.6 ms OK
+gpu_gfpg     retail      0.002    rep=2 total=      72.2 ms OK
+gpu_gfpg     retail      0.002    rep=3 total=      73.2 ms OK
+gpu_gfpg     retail      0.002    rep=4 total=      74.2 ms OK
+gpu_gfpg     retail      0.002    rep=5 total=      72.5 ms OK
+gpu_gfpg_orig retail      0.002    rep=1 total=      69.6 ms OK
+gpu_gfpg_orig retail      0.002    rep=2 total=      74.2 ms OK
+gpu_gfpg_orig retail      0.002    rep=3 total=      75.3 ms OK
+gpu_gfpg_orig retail      0.002    rep=4 total=      71.4 ms OK
+gpu_gfpg_orig retail      0.002    rep=5 total=      71.7 ms OK
+gpu_nusy     retail      0.002    rep=1 total=      60.4 ms OK
+gpu_nusy     retail      0.002    rep=2 total=      76.9 ms OK
+gpu_nusy     retail      0.002    rep=3 total=      60.3 ms OK
+gpu_nusy     retail      0.002    rep=4 total=      61.4 ms OK
+gpu_nusy     retail      0.002    rep=5 total=      60.4 ms OK
+gpu_dynamic  retail      0.001    rep=1 total=      12.0 ms OK
+gpu_dynamic  retail      0.001    rep=2 total=       9.8 ms OK
+gpu_dynamic  retail      0.001    rep=3 total=      12.4 ms OK
+gpu_dynamic  retail      0.001    rep=4 total=      11.3 ms OK
+gpu_dynamic  retail      0.001    rep=5 total=       9.2 ms OK
+gpu_gfpg     retail      0.001    rep=1 total=      97.9 ms OK
+gpu_gfpg     retail      0.001    rep=2 total=     104.0 ms OK
+gpu_gfpg     retail      0.001    rep=3 total=     104.3 ms OK
+gpu_gfpg     retail      0.001    rep=4 total=      99.4 ms OK
+gpu_gfpg     retail      0.001    rep=5 total=      96.0 ms OK
+gpu_gfpg_orig retail      0.001    rep=0 total=      91.6 ms DIFERENTE b2bbb197bd60caee7e24b0fd121c1cd3bad4b52698b9aeba24a517047f4b57fa
+gpu_gfpg_orig retail      0.001    rep=1 total=      97.9 ms DIFERENTE b2bbb197bd60caee7e24b0fd121c1cd3bad4b52698b9aeba24a517047f4b57fa
+gpu_gfpg_orig retail      0.001    rep=2 total=      92.0 ms DIFERENTE b2bbb197bd60caee7e24b0fd121c1cd3bad4b52698b9aeba24a517047f4b57fa
+gpu_gfpg_orig retail      0.001    rep=3 total=      95.5 ms DIFERENTE b2bbb197bd60caee7e24b0fd121c1cd3bad4b52698b9aeba24a517047f4b57fa
+gpu_gfpg_orig retail      0.001    rep=4 total=      91.8 ms DIFERENTE b2bbb197bd60caee7e24b0fd121c1cd3bad4b52698b9aeba24a517047f4b57fa
+gpu_gfpg_orig retail      0.001    rep=5 total=      94.9 ms DIFERENTE b2bbb197bd60caee7e24b0fd121c1cd3bad4b52698b9aeba24a517047f4b57fa
+gpu_nusy     retail      0.001    rep=1 total=      86.8 ms OK
+gpu_nusy     retail      0.001    rep=2 total=      97.8 ms OK
+gpu_nusy     retail      0.001    rep=3 total=      86.5 ms OK
+gpu_nusy     retail      0.001    rep=4 total=      97.2 ms OK
+gpu_nusy     retail      0.001    rep=5 total=      97.8 ms OK
+gpu_dynamic  kosarak     0.01     rep=1 total=      26.8 ms OK
+gpu_dynamic  kosarak     0.01     rep=2 total=      27.2 ms OK
+gpu_dynamic  kosarak     0.01     rep=3 total=      26.9 ms OK
+gpu_dynamic  kosarak     0.01     rep=4 total=      26.6 ms OK
+gpu_dynamic  kosarak     0.01     rep=5 total=      27.2 ms OK
+gpu_gfpg     kosarak     0.01     rep=1 total=     430.8 ms OK
+gpu_gfpg     kosarak     0.01     rep=2 total=     433.7 ms OK
+gpu_gfpg     kosarak     0.01     rep=3 total=     435.3 ms OK
+gpu_gfpg     kosarak     0.01     rep=4 total=     429.9 ms OK
+gpu_gfpg     kosarak     0.01     rep=5 total=     430.5 ms OK
+gpu_gfpg_orig kosarak     0.01     rep=0 total=     430.5 ms DIFERENTE 9c98738827f654eea1348af129d874990319799f7b7196ede0629ba45177cf17
+gpu_gfpg_orig kosarak     0.01     rep=1 total=     431.1 ms DIFERENTE 8c60ab332202dd4fba6119ed8a792ce249512f23f3015158cd31ece8fc75a3db
+gpu_gfpg_orig kosarak     0.01     rep=2 total=     456.0 ms DIFERENTE 9feac26701d9cb8fbf255efd04f28cd7f6562ec5c92f89d9695539a86a63398f
+gpu_gfpg_orig kosarak     0.01     rep=3 total=     434.2 ms DIFERENTE 8ce6fe97c37ed26f32e44b9a48fabd1a3a51f8dd0e6a451be99fad6c98adc87e
+gpu_gfpg_orig kosarak     0.01     rep=4 total=     445.0 ms DIFERENTE b3971aaec4078eb8fe7a6c0084a490a395a62cd7e7efe2eb307c90eb203cee00
+gpu_gfpg_orig kosarak     0.01     rep=5 total=     428.3 ms DIFERENTE 3d623ea4701bf4fc10474979df0720c0b46c25448ac331ab13564f3b319d5407
+gpu_nusy     kosarak     0.01     rep=1 total=     310.6 ms OK
+gpu_nusy     kosarak     0.01     rep=2 total=     314.9 ms OK
+gpu_nusy     kosarak     0.01     rep=3 total=     319.0 ms OK
+gpu_nusy     kosarak     0.01     rep=4 total=     318.9 ms OK
+gpu_nusy     kosarak     0.01     rep=5 total=     308.7 ms OK
+gpu_dynamic  kosarak     0.005    rep=1 total=      29.8 ms OK
+gpu_dynamic  kosarak     0.005    rep=2 total=      28.8 ms OK
+gpu_dynamic  kosarak     0.005    rep=3 total=      29.1 ms OK
+gpu_dynamic  kosarak     0.005    rep=4 total=      28.8 ms OK
+gpu_dynamic  kosarak     0.005    rep=5 total=      30.6 ms OK
+gpu_gfpg     kosarak     0.005    rep=1 total=     518.4 ms OK
+gpu_gfpg     kosarak     0.005    rep=2 total=     516.6 ms OK
+gpu_gfpg     kosarak     0.005    rep=3 total=     513.8 ms OK
+gpu_gfpg     kosarak     0.005    rep=4 total=     517.9 ms OK
+gpu_gfpg     kosarak     0.005    rep=5 total=     513.0 ms OK
+gpu_gfpg_orig kosarak     0.005    rep=0 total=     506.8 ms DIFERENTE f42735b1a5da28001c6bb8f521f5a1a92e5ac36c2c3c09e603fd92f0ef60b013
+gpu_gfpg_orig kosarak     0.005    rep=1 total=     510.9 ms DIFERENTE df92d156a8c5421484629c2ceb1862f04547393cc3bd7c54407379871e8cd5c4
+gpu_gfpg_orig kosarak     0.005    rep=2 total=     509.8 ms DIFERENTE 639840ef57021ad9ae76573b46625210dd6dd6b703e85b43a71b5a9206bab9a8
+gpu_gfpg_orig kosarak     0.005    rep=3 total=     513.3 ms DIFERENTE 4e001518cb24d61fae33e297269ab75b0b1fa0cff76d8a5eca5e4ad5f0cdbb7f
+gpu_gfpg_orig kosarak     0.005    rep=4 total=     513.7 ms DIFERENTE 37f516c189d32a9a93c68ab2f7565db1c9b832022ec9fae4549f90f8aeb13c6a
+gpu_gfpg_orig kosarak     0.005    rep=5 total=     518.8 ms DIFERENTE 431a3aa9ce3066252bd9b84295841fb7179860bfae7518dbce5ee7e9c5e6223d
+gpu_nusy     kosarak     0.005    rep=1 total=     450.1 ms OK
+gpu_nusy     kosarak     0.005    rep=2 total=     446.7 ms OK
+gpu_nusy     kosarak     0.005    rep=3 total=     462.6 ms OK
+gpu_nusy     kosarak     0.005    rep=4 total=     445.4 ms OK
+gpu_nusy     kosarak     0.005    rep=5 total=     454.5 ms OK
+gpu_dynamic  kosarak     0.002    rep=1 total=      39.8 ms OK
+gpu_dynamic  kosarak     0.002    rep=2 total=      40.7 ms OK
+gpu_dynamic  kosarak     0.002    rep=3 total=      39.8 ms OK
+gpu_dynamic  kosarak     0.002    rep=4 total=      40.2 ms OK
+gpu_dynamic  kosarak     0.002    rep=5 total=      40.4 ms OK
+gpu_gfpg     kosarak     0.002    rep=1 total=    1133.0 ms OK
+gpu_gfpg     kosarak     0.002    rep=2 total=    1135.8 ms OK
+gpu_gfpg     kosarak     0.002    rep=3 total=    1145.8 ms OK
+gpu_gfpg     kosarak     0.002    rep=4 total=    1149.7 ms OK
+gpu_gfpg     kosarak     0.002    rep=5 total=    1135.3 ms OK
+gpu_gfpg_orig kosarak     0.002    rep=0 total=    1108.4 ms DIFERENTE 95a5b98e38f59e770edceed114aed8b3ba87c431bfa32074e860a00d5947ad68
+gpu_gfpg_orig kosarak     0.002    rep=1 total=    1117.2 ms DIFERENTE 499b77c2dbf42e39fec1a1c29d5c3dbdee41a1cfe5c8a212bbd04dec4e76c3c8
+gpu_gfpg_orig kosarak     0.002    rep=2 total=    1117.4 ms DIFERENTE 4fa02712322f6069ed4f822f33febcce6a07850141ce38854216f4b22b2d20b8
+gpu_gfpg_orig kosarak     0.002    rep=3 total=    1110.3 ms DIFERENTE fd3fd08ead19d3b396f075773315fed06e72293da0cd1e8042e15560b491f1f4
+gpu_gfpg_orig kosarak     0.002    rep=4 total=    1124.2 ms DIFERENTE fe2de9bd06e63836db4f9c6786500b1b11bce5db301d9a5399286a56ddbc7587
+gpu_gfpg_orig kosarak     0.002    rep=5 total=    1115.8 ms DIFERENTE 9457180136defeb1dd9c4adfc6cb18218723b3b7bb54c8a1ca47229de94a8600
+gpu_nusy     kosarak     0.002    rep=1 total=     945.8 ms OK
+gpu_nusy     kosarak     0.002    rep=2 total=     962.3 ms OK
+gpu_nusy     kosarak     0.002    rep=3 total=     938.6 ms OK
+gpu_nusy     kosarak     0.002    rep=4 total=     974.1 ms OK
+gpu_nusy     kosarak     0.002    rep=5 total=     944.9 ms OK
+gpu_dynamic  kosarak     0.001    rep=1 total=      63.7 ms OK
+gpu_dynamic  kosarak     0.001    rep=2 total=      64.7 ms OK
+gpu_dynamic  kosarak     0.001    rep=3 total=      63.7 ms OK
+gpu_dynamic  kosarak     0.001    rep=4 total=      65.0 ms OK
+gpu_dynamic  kosarak     0.001    rep=5 total=      64.5 ms OK
+gpu_gfpg     kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg_orig kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg_orig kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg_orig kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg_orig kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg_orig kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg_orig kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak     0.001    rep=1 total=    1624.0 ms OK
+gpu_nusy     kosarak     0.001    rep=2 total=    1625.9 ms OK
+gpu_nusy     kosarak     0.001    rep=3 total=    1610.8 ms OK
+gpu_nusy     kosarak     0.001    rep=4 total=    1614.2 ms OK
+gpu_nusy     kosarak     0.001    rep=5 total=    1646.5 ms OK
+== low (gpu_dynamic,gpu_gfpg,gpu_nusy) 2026-12-01T13:40:42Z
+gpu_dynamic  chess       0.5      rep=1 total=      33.4 ms OK
+gpu_dynamic  chess       0.5      rep=2 total=      33.5 ms OK
+gpu_dynamic  chess       0.5      rep=3 total=      33.7 ms OK
+gpu_dynamic  chess       0.5      rep=4 total=      33.5 ms OK
+gpu_dynamic  chess       0.5      rep=5 total=      33.5 ms OK
+gpu_gfpg     chess       0.5      rep=1 total=      14.9 ms OK
+gpu_gfpg     chess       0.5      rep=2 total=      15.1 ms OK
+gpu_gfpg     chess       0.5      rep=3 total=      15.2 ms OK
+gpu_gfpg     chess       0.5      rep=4 total=      14.7 ms OK
+gpu_gfpg     chess       0.5      rep=5 total=      15.4 ms OK
+gpu_nusy     chess       0.5      rep=1 total=     431.7 ms OK
+gpu_nusy     chess       0.5      rep=2 total=     421.4 ms OK
+gpu_nusy     chess       0.5      rep=3 total=     405.4 ms OK
+gpu_nusy     chess       0.5      rep=4 total=     408.2 ms OK
+gpu_nusy     chess       0.5      rep=5 total=     411.1 ms OK
+gpu_dynamic  chess       0.45     rep=1 total=      63.7 ms OK
+gpu_dynamic  chess       0.45     rep=2 total=      63.8 ms OK
+gpu_dynamic  chess       0.45     rep=3 total=      65.0 ms OK
+gpu_dynamic  chess       0.45     rep=4 total=      64.1 ms OK
+gpu_dynamic  chess       0.45     rep=5 total=      63.6 ms OK
+gpu_gfpg     chess       0.45     rep=1 total=      26.3 ms OK
+gpu_gfpg     chess       0.45     rep=2 total=      26.8 ms OK
+gpu_gfpg     chess       0.45     rep=3 total=      26.5 ms OK
+gpu_gfpg     chess       0.45     rep=4 total=      26.6 ms OK
+gpu_gfpg     chess       0.45     rep=5 total=      26.7 ms OK
+gpu_nusy     chess       0.45     rep=1 total=     976.9 ms OK
+gpu_nusy     chess       0.45     rep=2 total=     941.3 ms OK
+gpu_nusy     chess       0.45     rep=3 total=    1054.9 ms OK
+gpu_nusy     chess       0.45     rep=4 total=     940.9 ms OK
+gpu_nusy     chess       0.45     rep=5 total=     978.2 ms OK
+gpu_dynamic  chess       0.4      rep=1 total=     158.4 ms OK
+gpu_dynamic  chess       0.4      rep=2 total=     161.8 ms OK
+gpu_dynamic  chess       0.4      rep=3 total=     161.8 ms OK
+gpu_dynamic  chess       0.4      rep=4 total=     162.9 ms OK
+gpu_dynamic  chess       0.4      rep=5 total=     160.3 ms OK
+gpu_gfpg     chess       0.4      rep=1 total=      58.0 ms OK
+gpu_gfpg     chess       0.4      rep=2 total=      57.9 ms OK
+gpu_gfpg     chess       0.4      rep=3 total=      58.2 ms OK
+gpu_gfpg     chess       0.4      rep=4 total=      58.5 ms OK
+gpu_gfpg     chess       0.4      rep=5 total=      58.4 ms OK
+gpu_nusy     chess       0.4      rep=1 total=    2150.7 ms OK
+gpu_nusy     chess       0.4      rep=2 total=    2184.3 ms OK
+gpu_nusy     chess       0.4      rep=3 total=    2187.8 ms OK
+gpu_nusy     chess       0.4      rep=4 total=    2190.8 ms OK
+gpu_nusy     chess       0.4      rep=5 total=    2160.7 ms OK
+gpu_dynamic  chess       0.35     rep=1 total=     333.0 ms OK
+gpu_dynamic  chess       0.35     rep=2 total=     325.1 ms OK
+gpu_dynamic  chess       0.35     rep=3 total=     326.6 ms OK
+gpu_dynamic  chess       0.35     rep=4 total=     331.6 ms OK
+gpu_dynamic  chess       0.35     rep=5 total=     330.9 ms OK
+gpu_gfpg     chess       0.35     rep=1 total=     125.0 ms OK
+gpu_gfpg     chess       0.35     rep=2 total=     125.7 ms OK
+gpu_gfpg     chess       0.35     rep=3 total=     123.1 ms OK
+gpu_gfpg     chess       0.35     rep=4 total=     125.9 ms OK
+gpu_gfpg     chess       0.35     rep=5 total=     125.6 ms OK
+gpu_nusy     chess       0.35     rep=1 total=    5288.3 ms OK
+gpu_nusy     chess       0.35     rep=2 total=    5227.2 ms OK
+gpu_nusy     chess       0.35     rep=3 total=    5261.1 ms OK
+gpu_nusy     chess       0.35     rep=4 total=    5248.6 ms OK
+gpu_nusy     chess       0.35     rep=5 total=    5409.7 ms OK
+gpu_dynamic  mushroom    0.05     rep=1 total=      50.6 ms OK
+gpu_dynamic  mushroom    0.05     rep=2 total=      50.9 ms OK
+gpu_dynamic  mushroom    0.05     rep=3 total=      52.7 ms OK
+gpu_dynamic  mushroom    0.05     rep=4 total=      50.8 ms OK
+gpu_dynamic  mushroom    0.05     rep=5 total=      50.5 ms OK
+gpu_gfpg     mushroom    0.05     rep=1 total=      33.1 ms OK
+gpu_gfpg     mushroom    0.05     rep=2 total=      33.9 ms OK
+gpu_gfpg     mushroom    0.05     rep=3 total=      34.0 ms OK
+gpu_gfpg     mushroom    0.05     rep=4 total=      33.8 ms OK
+gpu_gfpg     mushroom    0.05     rep=5 total=      33.4 ms OK
+gpu_nusy     mushroom    0.05     rep=1 total=    1111.8 ms OK
+gpu_nusy     mushroom    0.05     rep=2 total=    1120.4 ms OK
+gpu_nusy     mushroom    0.05     rep=3 total=    1106.4 ms OK
+gpu_nusy     mushroom    0.05     rep=4 total=    1082.9 ms OK
+gpu_nusy     mushroom    0.05     rep=5 total=    1100.2 ms OK
+gpu_dynamic  mushroom    0.03     rep=1 total=     112.8 ms OK
+gpu_dynamic  mushroom    0.03     rep=2 total=     114.7 ms OK
+gpu_dynamic  mushroom    0.03     rep=3 total=     113.2 ms OK
+gpu_dynamic  mushroom    0.03     rep=4 total=     111.9 ms OK
+gpu_dynamic  mushroom    0.03     rep=5 total=     116.8 ms OK
+gpu_gfpg     mushroom    0.03     rep=1 total=      90.8 ms OK
+gpu_gfpg     mushroom    0.03     rep=2 total=      89.7 ms OK
+gpu_gfpg     mushroom    0.03     rep=3 total=      89.8 ms OK
+gpu_gfpg     mushroom    0.03     rep=4 total=      90.0 ms OK
+gpu_gfpg     mushroom    0.03     rep=5 total=      90.3 ms OK
+gpu_nusy     mushroom    0.03     rep=1 total=    2902.3 ms OK
+gpu_nusy     mushroom    0.03     rep=2 total=    2899.3 ms OK
+gpu_nusy     mushroom    0.03     rep=3 total=    2882.2 ms OK
+gpu_nusy     mushroom    0.03     rep=4 total=    2888.7 ms OK
+gpu_nusy     mushroom    0.03     rep=5 total=    2882.3 ms OK
+gpu_dynamic  mushroom    0.02     rep=1 total=     244.6 ms OK
+gpu_dynamic  mushroom    0.02     rep=2 total=     244.6 ms OK
+gpu_dynamic  mushroom    0.02     rep=3 total=     243.5 ms OK
+gpu_dynamic  mushroom    0.02     rep=4 total=     244.9 ms OK
+gpu_dynamic  mushroom    0.02     rep=5 total=     244.3 ms OK
+gpu_gfpg     mushroom    0.02     rep=0 total=       nan ms ERRO rc=1: obal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=4)
+gpu_gfpg     mushroom    0.02     rep=1 total=       nan ms ERRO rc=1: obal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=4)
+gpu_gfpg     mushroom    0.02     rep=2 total=       nan ms ERRO rc=1: obal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=4)
+gpu_gfpg     mushroom    0.02     rep=3 total=       nan ms ERRO rc=1: obal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=4)
+gpu_gfpg     mushroom    0.02     rep=4 total=       nan ms ERRO rc=1: obal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=4)
+gpu_gfpg     mushroom    0.02     rep=5 total=       nan ms ERRO rc=1: obal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=4)
+gpu_nusy     mushroom    0.02     rep=1 total=    6999.2 ms OK
+gpu_nusy     mushroom    0.02     rep=2 total=    6725.7 ms OK
+gpu_nusy     mushroom    0.02     rep=3 total=    7192.6 ms OK
+gpu_nusy     mushroom    0.02     rep=4 total=    6795.8 ms OK
+gpu_nusy     mushroom    0.02     rep=5 total=    6753.2 ms OK
+gpu_dynamic  mushroom    0.01     rep=1 total=    1124.6 ms OK
+gpu_dynamic  mushroom    0.01     rep=2 total=    1119.1 ms OK
+gpu_dynamic  mushroom    0.01     rep=3 total=    1119.9 ms OK
+gpu_dynamic  mushroom    0.01     rep=4 total=    1124.1 ms OK
+gpu_dynamic  mushroom    0.01     rep=5 total=    1126.4 ms OK
+gpu_gfpg     mushroom    0.01     rep=0 total=       nan ms ERRO rc=1: bal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=16)
+gpu_gfpg     mushroom    0.01     rep=1 total=       nan ms ERRO rc=1: bal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=16)
+gpu_gfpg     mushroom    0.01     rep=2 total=       nan ms ERRO rc=1: bal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=16)
+gpu_gfpg     mushroom    0.01     rep=3 total=       nan ms ERRO rc=1: bal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=16)
+gpu_gfpg     mushroom    0.01     rep=4 total=       nan ms ERRO rc=1: bal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=16)
+gpu_gfpg     mushroom    0.01     rep=5 total=       nan ms ERRO rc=1: bal_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned an illegal memory access was encountered(700) at gpu_fpg.cu:876
+[gfpg] falha: acesso ilegal à memória na GPU (GFPG_CAP=16)
+gpu_nusy     mushroom    0.01     rep=1 total=   28378.1 ms OK
+gpu_nusy     mushroom    0.01     rep=2 total=   28578.8 ms OK
+gpu_nusy     mushroom    0.01     rep=3 total=   28612.6 ms OK
+gpu_nusy     mushroom    0.01     rep=4 total=   28894.3 ms OK
+gpu_nusy     mushroom    0.01     rep=5 total=   28582.0 ms OK
+gpu_dynamic  accidents   0.3      rep=1 total=      32.4 ms OK
+gpu_dynamic  accidents   0.3      rep=2 total=      32.3 ms OK
+gpu_dynamic  accidents   0.3      rep=3 total=      33.2 ms OK
+gpu_dynamic  accidents   0.3      rep=4 total=      34.1 ms OK
+gpu_dynamic  accidents   0.3      rep=5 total=      34.2 ms OK
+gpu_gfpg     accidents   0.3      rep=1 total=     399.7 ms OK
+gpu_gfpg     accidents   0.3      rep=2 total=     408.7 ms OK
+gpu_gfpg     accidents   0.3      rep=3 total=     401.2 ms OK
+gpu_gfpg     accidents   0.3      rep=4 total=     399.2 ms OK
+gpu_gfpg     accidents   0.3      rep=5 total=     401.4 ms OK
+gpu_nusy     accidents   0.3      rep=1 total=     493.0 ms OK
+gpu_nusy     accidents   0.3      rep=2 total=     498.0 ms OK
+gpu_nusy     accidents   0.3      rep=3 total=     528.6 ms OK
+gpu_nusy     accidents   0.3      rep=4 total=     509.2 ms OK
+gpu_nusy     accidents   0.3      rep=5 total=     509.5 ms OK
+gpu_dynamic  accidents   0.2      rep=1 total=      70.1 ms OK
+gpu_dynamic  accidents   0.2      rep=2 total=      68.7 ms OK
+gpu_dynamic  accidents   0.2      rep=3 total=      66.0 ms OK
+gpu_dynamic  accidents   0.2      rep=4 total=      68.3 ms OK
+gpu_dynamic  accidents   0.2      rep=5 total=      69.5 ms OK
+gpu_gfpg     accidents   0.2      rep=0 total=     601.1 ms DIFERENTE 1d16674f0fc21f4eb9e35155778d32e034ba7e2072a6394bfa5fc68637bfc979
+gpu_gfpg     accidents   0.2      rep=1 total=     583.8 ms DIFERENTE 1d16674f0fc21f4eb9e35155778d32e034ba7e2072a6394bfa5fc68637bfc979
+gpu_gfpg     accidents   0.2      rep=2 total=     583.4 ms DIFERENTE 1d16674f0fc21f4eb9e35155778d32e034ba7e2072a6394bfa5fc68637bfc979
+gpu_gfpg     accidents   0.2      rep=3 total=     579.0 ms DIFERENTE 1d16674f0fc21f4eb9e35155778d32e034ba7e2072a6394bfa5fc68637bfc979
+gpu_gfpg     accidents   0.2      rep=4 total=     587.8 ms DIFERENTE 1d16674f0fc21f4eb9e35155778d32e034ba7e2072a6394bfa5fc68637bfc979
+gpu_gfpg     accidents   0.2      rep=5 total=     607.6 ms DIFERENTE 1d16674f0fc21f4eb9e35155778d32e034ba7e2072a6394bfa5fc68637bfc979
+gpu_nusy     accidents   0.2      rep=1 total=    1373.3 ms OK
+gpu_nusy     accidents   0.2      rep=2 total=    1359.4 ms OK
+gpu_nusy     accidents   0.2      rep=3 total=    1370.8 ms OK
+gpu_nusy     accidents   0.2      rep=4 total=    1359.2 ms OK
+gpu_nusy     accidents   0.2      rep=5 total=    1376.7 ms OK
+gpu_dynamic  accidents   0.15     rep=1 total=     119.9 ms OK
+gpu_dynamic  accidents   0.15     rep=2 total=     119.9 ms OK
+gpu_dynamic  accidents   0.15     rep=3 total=     118.9 ms OK
+gpu_dynamic  accidents   0.15     rep=4 total=     117.9 ms OK
+gpu_dynamic  accidents   0.15     rep=5 total=     116.0 ms OK
+gpu_gfpg     accidents   0.15     rep=0 total=     702.2 ms DIFERENTE ec8104a89afa91ccd3d277ecef4d3e7fdf1ae4ed84609cf48454999caf5201bf
+gpu_gfpg     accidents   0.15     rep=1 total=     694.9 ms DIFERENTE ec8104a89afa91ccd3d277ecef4d3e7fdf1ae4ed84609cf48454999caf5201bf
+gpu_gfpg     accidents   0.15     rep=2 total=     732.4 ms DIFERENTE ec8104a89afa91ccd3d277ecef4d3e7fdf1ae4ed84609cf48454999caf5201bf
+gpu_gfpg     accidents   0.15     rep=3 total=     702.1 ms DIFERENTE ec8104a89afa91ccd3d277ecef4d3e7fdf1ae4ed84609cf48454999caf5201bf
+gpu_gfpg     accidents   0.15     rep=4 total=     689.9 ms DIFERENTE ec8104a89afa91ccd3d277ecef4d3e7fdf1ae4ed84609cf48454999caf5201bf
+gpu_gfpg     accidents   0.15     rep=5 total=     693.9 ms DIFERENTE ec8104a89afa91ccd3d277ecef4d3e7fdf1ae4ed84609cf48454999caf5201bf
+gpu_nusy     accidents   0.15     rep=1 total=    2752.8 ms OK
+gpu_nusy     accidents   0.15     rep=2 total=    2659.0 ms OK
+gpu_nusy     accidents   0.15     rep=3 total=    2434.8 ms OK
+gpu_nusy     accidents   0.15     rep=4 total=    2423.3 ms OK
+gpu_nusy     accidents   0.15     rep=5 total=    2445.6 ms OK
+gpu_dynamic  accidents   0.1      rep=1 total=     437.7 ms OK
+gpu_dynamic  accidents   0.1      rep=2 total=     453.0 ms OK
+gpu_dynamic  accidents   0.1      rep=3 total=     443.4 ms OK
+gpu_dynamic  accidents   0.1      rep=4 total=     452.0 ms OK
+gpu_dynamic  accidents   0.1      rep=5 total=     446.2 ms OK
+gpu_gfpg     accidents   0.1      rep=0 total=       nan ms ERRO rc=1: LL` failed.
+cudaMemcpy(global_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned device-side assert triggered(710) at gpu_fpg.cu:876
+[gfpg] falha: tabela hash cheia (GFPG_CAP=1)
+gpu_gfpg     accidents   0.1      rep=1 total=       nan ms ERRO rc=1: LL` failed.
+cudaMemcpy(global_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned device-side assert triggered(710) at gpu_fpg.cu:876
+[gfpg] falha: tabela hash cheia (GFPG_CAP=1)
+gpu_gfpg     accidents   0.1      rep=2 total=       nan ms ERRO rc=1: LL` failed.
+cudaMemcpy(global_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned device-side assert triggered(710) at gpu_fpg.cu:876
+[gfpg] falha: tabela hash cheia (GFPG_CAP=1)
+gpu_gfpg     accidents   0.1      rep=3 total=       nan ms ERRO rc=1: LL` failed.
+cudaMemcpy(global_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned device-side assert triggered(710) at gpu_fpg.cu:876
+[gfpg] falha: tabela hash cheia (GFPG_CAP=1)
+gpu_gfpg     accidents   0.1      rep=4 total=       nan ms ERRO rc=1: LL` failed.
+cudaMemcpy(global_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned device-side assert triggered(710) at gpu_fpg.cu:876
+[gfpg] falha: tabela hash cheia (GFPG_CAP=1)
+gpu_gfpg     accidents   0.1      rep=5 total=       nan ms ERRO rc=1: LL` failed.
+cudaMemcpy(global_num_fi, d_tab_out, sizeof(unsigned int), cudaMemcpyDeviceToHost) returned device-side assert triggered(710) at gpu_fpg.cu:876
+[gfpg] falha: tabela hash cheia (GFPG_CAP=1)
+gpu_nusy     accidents   0.1      rep=1 total=    7235.1 ms OK
+gpu_nusy     accidents   0.1      rep=2 total=    7442.2 ms OK
+gpu_nusy     accidents   0.1      rep=3 total=    7117.8 ms OK
+gpu_nusy     accidents   0.1      rep=4 total=    7087.1 ms OK
+gpu_nusy     accidents   0.1      rep=5 total=    7097.0 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=1 total=      15.1 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=2 total=      15.4 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=3 total=      17.6 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=4 total=      17.5 ms OK
+gpu_dynamic  T10I4D100K  0.0002   rep=5 total=      16.4 ms OK
+gpu_gfpg     T10I4D100K  0.0002   rep=0 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0002   rep=1 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0002   rep=2 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0002   rep=3 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0002   rep=4 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0002   rep=5 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D100K  0.0002   rep=1 total=     207.8 ms OK
+gpu_nusy     T10I4D100K  0.0002   rep=2 total=     220.4 ms OK
+gpu_nusy     T10I4D100K  0.0002   rep=3 total=     215.5 ms OK
+gpu_nusy     T10I4D100K  0.0002   rep=4 total=     199.1 ms OK
+gpu_nusy     T10I4D100K  0.0002   rep=5 total=     228.3 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=1 total=      28.9 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=2 total=      27.5 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=3 total=      27.5 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=4 total=      29.0 ms OK
+gpu_dynamic  T10I4D100K  0.0001   rep=5 total=      26.9 ms OK
+gpu_gfpg     T10I4D100K  0.0001   rep=0 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0001   rep=1 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0001   rep=2 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0001   rep=3 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0001   rep=4 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  0.0001   rep=5 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D100K  0.0001   rep=1 total=     262.6 ms OK
+gpu_nusy     T10I4D100K  0.0001   rep=2 total=     264.6 ms OK
+gpu_nusy     T10I4D100K  0.0001   rep=3 total=     264.6 ms OK
+gpu_nusy     T10I4D100K  0.0001   rep=4 total=     283.4 ms OK
+gpu_nusy     T10I4D100K  0.0001   rep=5 total=     259.8 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=1 total=      52.9 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=2 total=      56.8 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=3 total=      53.7 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=4 total=      54.2 ms OK
+gpu_dynamic  T10I4D100K  5e-05    rep=5 total=      55.2 ms OK
+gpu_gfpg     T10I4D100K  5e-05    rep=0 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  5e-05    rep=1 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  5e-05    rep=2 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  5e-05    rep=3 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  5e-05    rep=4 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  5e-05    rep=5 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D100K  5e-05    rep=1 total=     638.3 ms OK
+gpu_nusy     T10I4D100K  5e-05    rep=2 total=     633.2 ms OK
+gpu_nusy     T10I4D100K  5e-05    rep=3 total=     640.2 ms OK
+gpu_nusy     T10I4D100K  5e-05    rep=4 total=     633.5 ms OK
+gpu_nusy     T10I4D100K  5e-05    rep=5 total=     630.6 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=1 total=     164.5 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=2 total=     163.9 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=3 total=     163.9 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=4 total=     165.9 ms OK
+gpu_dynamic  T10I4D100K  3e-05    rep=5 total=     164.2 ms OK
+gpu_gfpg     T10I4D100K  3e-05    rep=0 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  3e-05    rep=1 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  3e-05    rep=2 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  3e-05    rep=3 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  3e-05    rep=4 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D100K  3e-05    rep=5 total=       nan ms ERRO rc=1:  ... [89135/100000 transaction(s)] done [0.01s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D100K  3e-05    rep=1 total=    1707.1 ms OK
+gpu_nusy     T10I4D100K  3e-05    rep=2 total=    1716.6 ms OK
+gpu_nusy     T10I4D100K  3e-05    rep=3 total=    1700.1 ms OK
+gpu_nusy     T10I4D100K  3e-05    rep=4 total=    1722.2 ms OK
+gpu_nusy     T10I4D100K  3e-05    rep=5 total=    1714.5 ms OK
+gpu_dynamic  retail      0.0002   rep=1 total=      14.2 ms OK
+gpu_dynamic  retail      0.0002   rep=2 total=      14.3 ms OK
+gpu_dynamic  retail      0.0002   rep=3 total=      15.5 ms OK
+gpu_dynamic  retail      0.0002   rep=4 total=      13.9 ms OK
+gpu_dynamic  retail      0.0002   rep=5 total=      14.3 ms OK
+gpu_gfpg     retail      0.0002   rep=0 total=       nan ms ERRO rc=1: MemcpyToSymbol (c_gtree_item_base, cst->h_gtree_itembase, cst->cnt*sizeof(unsigned int )) returned invalid argument(1) at gpu_fpg.cu:703
+[gfpg] falha: mais de MAX_FI=2200 itens frequentes (GFPG_CAP=1)
+gpu_gfpg     retail      0.0002   rep=1 total=       nan ms ERRO rc=1: MemcpyToSymbol (c_gtree_item_base, cst->h_gtree_itembase, cst->cnt*sizeof(unsigned int )) returned invalid argument(1) at gpu_fpg.cu:703
+[gfpg] falha: mais de MAX_FI=2200 itens frequentes (GFPG_CAP=1)
+gpu_gfpg     retail      0.0002   rep=2 total=       nan ms ERRO rc=1: MemcpyToSymbol (c_gtree_item_base, cst->h_gtree_itembase, cst->cnt*sizeof(unsigned int )) returned invalid argument(1) at gpu_fpg.cu:703
+[gfpg] falha: mais de MAX_FI=2200 itens frequentes (GFPG_CAP=1)
+gpu_gfpg     retail      0.0002   rep=3 total=       nan ms ERRO rc=1: MemcpyToSymbol (c_gtree_item_base, cst->h_gtree_itembase, cst->cnt*sizeof(unsigned int )) returned invalid argument(1) at gpu_fpg.cu:703
+[gfpg] falha: mais de MAX_FI=2200 itens frequentes (GFPG_CAP=1)
+gpu_gfpg     retail      0.0002   rep=4 total=       nan ms ERRO rc=1: MemcpyToSymbol (c_gtree_item_base, cst->h_gtree_itembase, cst->cnt*sizeof(unsigned int )) returned invalid argument(1) at gpu_fpg.cu:703
+[gfpg] falha: mais de MAX_FI=2200 itens frequentes (GFPG_CAP=1)
+gpu_gfpg     retail      0.0002   rep=5 total=       nan ms ERRO rc=1: MemcpyToSymbol (c_gtree_item_base, cst->h_gtree_itembase, cst->cnt*sizeof(unsigned int )) returned invalid argument(1) at gpu_fpg.cu:703
+[gfpg] falha: mais de MAX_FI=2200 itens frequentes (GFPG_CAP=1)
+gpu_nusy     retail      0.0002   rep=1 total=     219.2 ms OK
+gpu_nusy     retail      0.0002   rep=2 total=     228.3 ms OK
+gpu_nusy     retail      0.0002   rep=3 total=     237.7 ms OK
+gpu_nusy     retail      0.0002   rep=4 total=     223.1 ms OK
+gpu_nusy     retail      0.0002   rep=5 total=     221.2 ms OK
+gpu_dynamic  retail      0.0001   rep=1 total=      24.2 ms OK
+gpu_dynamic  retail      0.0001   rep=2 total=      21.0 ms OK
+gpu_dynamic  retail      0.0001   rep=3 total=      21.5 ms OK
+gpu_dynamic  retail      0.0001   rep=4 total=      24.2 ms OK
+gpu_dynamic  retail      0.0001   rep=5 total=      21.2 ms OK
+gpu_gfpg     retail      0.0001   rep=0 total=       nan ms ERRO rc=250: s ... [82744/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      0.0001   rep=1 total=       nan ms ERRO rc=250: s ... [82744/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      0.0001   rep=2 total=       nan ms ERRO rc=250: s ... [82744/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      0.0001   rep=3 total=       nan ms ERRO rc=250: s ... [82744/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      0.0001   rep=4 total=       nan ms ERRO rc=250: s ... [82744/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      0.0001   rep=5 total=       nan ms ERRO rc=250: s ... [82744/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_nusy     retail      0.0001   rep=1 total=     335.4 ms OK
+gpu_nusy     retail      0.0001   rep=2 total=     336.6 ms OK
+gpu_nusy     retail      0.0001   rep=3 total=     362.4 ms OK
+gpu_nusy     retail      0.0001   rep=4 total=     335.9 ms OK
+gpu_nusy     retail      0.0001   rep=5 total=     339.8 ms OK
+gpu_dynamic  retail      5e-05    rep=1 total=      48.6 ms OK
+gpu_dynamic  retail      5e-05    rep=2 total=      49.7 ms OK
+gpu_dynamic  retail      5e-05    rep=3 total=      45.9 ms OK
+gpu_dynamic  retail      5e-05    rep=4 total=      45.8 ms OK
+gpu_dynamic  retail      5e-05    rep=5 total=      44.4 ms OK
+gpu_gfpg     retail      5e-05    rep=0 total=       nan ms ERRO rc=250: s ... [83119/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      5e-05    rep=1 total=       nan ms ERRO rc=250: s ... [83119/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      5e-05    rep=2 total=       nan ms ERRO rc=250: s ... [83119/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      5e-05    rep=3 total=       nan ms ERRO rc=250: s ... [83119/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      5e-05    rep=4 total=       nan ms ERRO rc=250: s ... [83119/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      5e-05    rep=5 total=       nan ms ERRO rc=250: s ... [83119/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_nusy     retail      5e-05    rep=1 total=     825.5 ms OK
+gpu_nusy     retail      5e-05    rep=2 total=     812.6 ms OK
+gpu_nusy     retail      5e-05    rep=3 total=     851.9 ms OK
+gpu_nusy     retail      5e-05    rep=4 total=     806.7 ms OK
+gpu_nusy     retail      5e-05    rep=5 total=     828.4 ms OK
+gpu_dynamic  retail      3e-05    rep=1 total=     380.1 ms OK
+gpu_dynamic  retail      3e-05    rep=2 total=     377.6 ms OK
+gpu_dynamic  retail      3e-05    rep=3 total=     374.7 ms OK
+gpu_dynamic  retail      3e-05    rep=4 total=     374.8 ms OK
+gpu_dynamic  retail      3e-05    rep=5 total=     378.4 ms OK
+gpu_gfpg     retail      3e-05    rep=0 total=       nan ms ERRO rc=250: s ... [83312/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      3e-05    rep=1 total=       nan ms ERRO rc=250: s ... [83312/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      3e-05    rep=2 total=       nan ms ERRO rc=250: s ... [83312/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      3e-05    rep=3 total=       nan ms ERRO rc=250: s ... [83312/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      3e-05    rep=4 total=       nan ms ERRO rc=250: s ... [83312/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_gfpg     retail      3e-05    rep=5 total=       nan ms ERRO rc=250: s ... [83312/88162 transaction(s)] done [0.01s].
+writing <null> ... gfpg_lf1.0_fix: fpgrowth.c:1282: void* cst_to_gputree(CSTREE*): Assertion `pid < ((unsigned long long)1)<<GPUTREE_ITEM_BITS' failed.
+gpu_nusy     retail      3e-05    rep=1 total=    7682.1 ms OK
+gpu_nusy     retail      3e-05    rep=2 total=    7531.1 ms OK
+gpu_nusy     retail      3e-05    rep=3 total=    7440.4 ms OK
+gpu_nusy     retail      3e-05    rep=4 total=    7319.7 ms OK
+gpu_nusy     retail      3e-05    rep=5 total=    7620.1 ms OK
+gpu_dynamic  kosarak     0.002    rep=1 total=      40.5 ms OK
+gpu_dynamic  kosarak     0.002    rep=2 total=      40.3 ms OK
+gpu_dynamic  kosarak     0.002    rep=3 total=      40.5 ms OK
+gpu_dynamic  kosarak     0.002    rep=4 total=      39.5 ms OK
+gpu_dynamic  kosarak     0.002    rep=5 total=      40.3 ms OK
+gpu_gfpg     kosarak     0.002    rep=1 total=    1135.8 ms OK
+gpu_gfpg     kosarak     0.002    rep=2 total=    1136.8 ms OK
+gpu_gfpg     kosarak     0.002    rep=3 total=    1141.0 ms OK
+gpu_gfpg     kosarak     0.002    rep=4 total=    1144.6 ms OK
+gpu_gfpg     kosarak     0.002    rep=5 total=    1144.4 ms OK
+gpu_nusy     kosarak     0.002    rep=1 total=     947.5 ms OK
+gpu_nusy     kosarak     0.002    rep=2 total=     937.2 ms OK
+gpu_nusy     kosarak     0.002    rep=3 total=     933.8 ms OK
+gpu_nusy     kosarak     0.002    rep=4 total=     962.8 ms OK
+gpu_nusy     kosarak     0.002    rep=5 total=     952.1 ms OK
+gpu_dynamic  kosarak     0.001    rep=1 total=      63.5 ms OK
+gpu_dynamic  kosarak     0.001    rep=2 total=      65.1 ms OK
+gpu_dynamic  kosarak     0.001    rep=3 total=      63.5 ms OK
+gpu_dynamic  kosarak     0.001    rep=4 total=      63.4 ms OK
+gpu_dynamic  kosarak     0.001    rep=5 total=      64.1 ms OK
+gpu_gfpg     kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak     0.001    rep=1 total=    1646.6 ms OK
+gpu_nusy     kosarak     0.001    rep=2 total=    1679.1 ms OK
+gpu_nusy     kosarak     0.001    rep=3 total=    1635.5 ms OK
+gpu_nusy     kosarak     0.001    rep=4 total=    1636.7 ms OK
+gpu_nusy     kosarak     0.001    rep=5 total=    1658.8 ms OK
+gpu_dynamic  kosarak     0.0009   rep=1 total=      99.3 ms OK
+gpu_dynamic  kosarak     0.0009   rep=2 total=      99.7 ms OK
+gpu_dynamic  kosarak     0.0009   rep=3 total=      98.8 ms OK
+gpu_dynamic  kosarak     0.0009   rep=4 total=      97.4 ms OK
+gpu_dynamic  kosarak     0.0009   rep=5 total=      98.2 ms OK
+gpu_gfpg     kosarak     0.0009   rep=0 total=       nan ms ERRO rc=1: ... [387895/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.0009   rep=1 total=       nan ms ERRO rc=1: ... [387895/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.0009   rep=2 total=       nan ms ERRO rc=1: ... [387895/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.0009   rep=3 total=       nan ms ERRO rc=1: ... [387895/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.0009   rep=4 total=       nan ms ERRO rc=1: ... [387895/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.0009   rep=5 total=       nan ms ERRO rc=1: ... [387895/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak     0.0009   rep=1 total=    2267.6 ms OK
+gpu_nusy     kosarak     0.0009   rep=2 total=    2272.7 ms OK
+gpu_nusy     kosarak     0.0009   rep=3 total=    2263.7 ms OK
+gpu_nusy     kosarak     0.0009   rep=4 total=    2281.8 ms OK
+gpu_nusy     kosarak     0.0009   rep=5 total=    2300.9 ms OK
+gpu_dynamic  kosarak     0.00085  rep=1 total=     349.5 ms OK
+gpu_dynamic  kosarak     0.00085  rep=2 total=     343.7 ms OK
+gpu_dynamic  kosarak     0.00085  rep=3 total=     348.7 ms OK
+gpu_dynamic  kosarak     0.00085  rep=4 total=     351.8 ms OK
+gpu_dynamic  kosarak     0.00085  rep=5 total=     349.4 ms OK
+gpu_gfpg     kosarak     0.00085  rep=0 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=1 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=2 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=3 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=4 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=5 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak     0.00085  rep=1 total=    4238.7 ms OK
+gpu_nusy     kosarak     0.00085  rep=2 total=    4224.5 ms OK
+gpu_nusy     kosarak     0.00085  rep=3 total=    4252.1 ms OK
+gpu_nusy     kosarak     0.00085  rep=4 total=    4255.2 ms OK
+gpu_nusy     kosarak     0.00085  rep=5 total=    4218.7 ms OK
+== large (gpu_dynamic,gpu_gfpg,gpu_nusy) 2026-12-01T14:06:55Z
+gpu_dynamic  webdocs     0.2      rep=1 total=     368.6 ms OK
+gpu_dynamic  webdocs     0.2      rep=2 total=     389.0 ms OK
+gpu_dynamic  webdocs     0.2      rep=3 total=     389.2 ms OK
+gpu_dynamic  webdocs     0.2      rep=4 total=     392.4 ms OK
+gpu_dynamic  webdocs     0.2      rep=5 total=     392.6 ms OK
+gpu_gfpg     webdocs     0.2      rep=1 total=   16862.9 ms OK
+gpu_gfpg     webdocs     0.2      rep=2 total=   16932.1 ms OK
+gpu_gfpg     webdocs     0.2      rep=3 total=   16859.0 ms OK
+gpu_gfpg     webdocs     0.2      rep=4 total=   17739.3 ms OK
+gpu_gfpg     webdocs     0.2      rep=5 total=   16963.9 ms OK
+gpu_nusy     webdocs     0.2      rep=1 total=   12120.5 ms OK
+gpu_nusy     webdocs     0.2      rep=2 total=   12153.0 ms OK
+gpu_nusy     webdocs     0.2      rep=3 total=   12154.1 ms OK
+gpu_nusy     webdocs     0.2      rep=4 total=   12117.1 ms OK
+gpu_nusy     webdocs     0.2      rep=5 total=   12140.9 ms OK
+gpu_dynamic  webdocs     0.1      rep=1 total=    1038.4 ms OK
+gpu_dynamic  webdocs     0.1      rep=2 total=    1038.3 ms OK
+gpu_dynamic  webdocs     0.1      rep=3 total=    1049.4 ms OK
+gpu_dynamic  webdocs     0.1      rep=4 total=    1037.8 ms OK
+gpu_dynamic  webdocs     0.1      rep=5 total=    1032.2 ms OK
+gpu_gfpg     webdocs     0.1      rep=0 total=       nan ms ERRO rc=1: . [1319600/1692082 transaction(s)] done [1.32s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.1      rep=1 total=       nan ms ERRO rc=1: . [1319600/1692082 transaction(s)] done [1.32s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.1      rep=2 total=       nan ms ERRO rc=1: . [1319600/1692082 transaction(s)] done [1.32s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.1      rep=3 total=       nan ms ERRO rc=1: . [1319600/1692082 transaction(s)] done [1.32s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.1      rep=4 total=       nan ms ERRO rc=1: . [1319600/1692082 transaction(s)] done [1.32s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.1      rep=5 total=       nan ms ERRO rc=1: . [1319600/1692082 transaction(s)] done [1.32s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     webdocs     0.1      rep=1 total=   42028.2 ms OK
+gpu_nusy     webdocs     0.1      rep=2 total=   41924.8 ms OK
+gpu_nusy     webdocs     0.1      rep=3 total=   41758.1 ms OK
+gpu_nusy     webdocs     0.1      rep=4 total=   42648.5 ms OK
+gpu_nusy     webdocs     0.1      rep=5 total=   42636.3 ms OK
+gpu_dynamic  webdocs     0.08     rep=1 total=    2044.4 ms OK
+gpu_dynamic  webdocs     0.08     rep=2 total=    2050.8 ms OK
+gpu_dynamic  webdocs     0.08     rep=3 total=    2030.8 ms OK
+gpu_dynamic  webdocs     0.08     rep=4 total=    2011.7 ms OK
+gpu_dynamic  webdocs     0.08     rep=5 total=    2020.6 ms OK
+gpu_gfpg     webdocs     0.08     rep=0 total=       nan ms ERRO rc=1: . [1348304/1692082 transaction(s)] done [1.54s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.08     rep=1 total=       nan ms ERRO rc=1: . [1348304/1692082 transaction(s)] done [1.55s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.08     rep=2 total=       nan ms ERRO rc=1: . [1348304/1692082 transaction(s)] done [1.55s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.08     rep=3 total=       nan ms ERRO rc=1: . [1348304/1692082 transaction(s)] done [1.54s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.08     rep=4 total=       nan ms ERRO rc=1: . [1348304/1692082 transaction(s)] done [1.54s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     webdocs     0.08     rep=5 total=       nan ms ERRO rc=1: . [1348304/1692082 transaction(s)] done [1.54s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     webdocs     0.08     rep=1 total=   57222.0 ms OK
+gpu_nusy     webdocs     0.08     rep=2 total=   56208.3 ms OK
+gpu_nusy     webdocs     0.08     rep=3 total=   55088.7 ms OK
+gpu_nusy     webdocs     0.08     rep=4 total=   55023.0 ms OK
+gpu_nusy     webdocs     0.08     rep=5 total=   55181.3 ms OK
+gpu_dynamic  T10I4D10M   0.001    rep=1 total=     329.3 ms OK
+gpu_dynamic  T10I4D10M   0.001    rep=2 total=     329.3 ms OK
+gpu_dynamic  T10I4D10M   0.001    rep=3 total=     330.5 ms OK
+gpu_dynamic  T10I4D10M   0.001    rep=4 total=     332.1 ms OK
+gpu_dynamic  T10I4D10M   0.001    rep=5 total=     333.7 ms OK
+gpu_gfpg     T10I4D10M   0.001    rep=0 total=       nan ms ERRO rc=1:  [7018283/10000000 transaction(s)] done [1.64s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.001    rep=1 total=       nan ms ERRO rc=1:  [7018283/10000000 transaction(s)] done [1.65s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.001    rep=2 total=       nan ms ERRO rc=1:  [7018283/10000000 transaction(s)] done [1.64s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.001    rep=3 total=       nan ms ERRO rc=1:  [7018283/10000000 transaction(s)] done [1.65s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.001    rep=4 total=       nan ms ERRO rc=1:  [7018283/10000000 transaction(s)] done [1.64s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.001    rep=5 total=       nan ms ERRO rc=1:  [7018283/10000000 transaction(s)] done [1.64s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D10M   0.001    rep=1 total=   39291.5 ms OK
+gpu_nusy     T10I4D10M   0.001    rep=2 total=   39404.2 ms OK
+gpu_nusy     T10I4D10M   0.001    rep=3 total=   38957.8 ms OK
+gpu_nusy     T10I4D10M   0.001    rep=4 total=   38852.8 ms OK
+gpu_nusy     T10I4D10M   0.001    rep=5 total=   39119.8 ms OK
+gpu_dynamic  T10I4D10M   0.0002   rep=1 total=     482.0 ms OK
+gpu_dynamic  T10I4D10M   0.0002   rep=2 total=     482.3 ms OK
+gpu_dynamic  T10I4D10M   0.0002   rep=3 total=     484.0 ms OK
+gpu_dynamic  T10I4D10M   0.0002   rep=4 total=     468.1 ms OK
+gpu_dynamic  T10I4D10M   0.0002   rep=5 total=     480.7 ms OK
+gpu_gfpg     T10I4D10M   0.0002   rep=0 total=       nan ms ERRO rc=1:  [7023798/10000000 transaction(s)] done [1.66s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0002   rep=1 total=       nan ms ERRO rc=1:  [7023798/10000000 transaction(s)] done [1.66s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0002   rep=2 total=       nan ms ERRO rc=1:  [7023798/10000000 transaction(s)] done [1.67s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0002   rep=3 total=       nan ms ERRO rc=1:  [7023798/10000000 transaction(s)] done [1.65s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0002   rep=4 total=       nan ms ERRO rc=1:  [7023798/10000000 transaction(s)] done [1.67s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0002   rep=5 total=       nan ms ERRO rc=1:  [7023798/10000000 transaction(s)] done [1.65s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D10M   0.0002   rep=1 total=   41382.7 ms OK
+gpu_nusy     T10I4D10M   0.0002   rep=2 total=   41491.0 ms OK
+gpu_nusy     T10I4D10M   0.0002   rep=3 total=   40934.3 ms OK
+gpu_nusy     T10I4D10M   0.0002   rep=4 total=   41065.9 ms OK
+gpu_nusy     T10I4D10M   0.0002   rep=5 total=   40897.6 ms OK
+gpu_dynamic  T10I4D10M   0.0001   rep=1 total=     600.3 ms OK
+gpu_dynamic  T10I4D10M   0.0001   rep=2 total=     602.6 ms OK
+gpu_dynamic  T10I4D10M   0.0001   rep=3 total=     607.0 ms OK
+gpu_dynamic  T10I4D10M   0.0001   rep=4 total=     608.5 ms OK
+gpu_dynamic  T10I4D10M   0.0001   rep=5 total=     606.3 ms OK
+gpu_gfpg     T10I4D10M   0.0001   rep=0 total=       nan ms ERRO rc=1:  [7023929/10000000 transaction(s)] done [1.66s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0001   rep=1 total=       nan ms ERRO rc=1:  [7023929/10000000 transaction(s)] done [1.67s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0001   rep=2 total=       nan ms ERRO rc=1:  [7023929/10000000 transaction(s)] done [1.66s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0001   rep=3 total=       nan ms ERRO rc=1:  [7023929/10000000 transaction(s)] done [1.65s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0001   rep=4 total=       nan ms ERRO rc=1:  [7023929/10000000 transaction(s)] done [1.66s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T10I4D10M   0.0001   rep=5 total=       nan ms ERRO rc=1:  [7023929/10000000 transaction(s)] done [1.65s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T10I4D10M   0.0001   rep=1 total=   43100.8 ms OK
+gpu_nusy     T10I4D10M   0.0001   rep=2 total=   42586.3 ms OK
+gpu_nusy     T10I4D10M   0.0001   rep=3 total=   42771.2 ms OK
+gpu_nusy     T10I4D10M   0.0001   rep=4 total=   42786.5 ms OK
+gpu_nusy     T10I4D10M   0.0001   rep=5 total=   42447.9 ms OK
+gpu_dynamic  T40I10D1M   0.01     rep=1 total=     314.2 ms OK
+gpu_dynamic  T40I10D1M   0.01     rep=2 total=     311.6 ms OK
+gpu_dynamic  T40I10D1M   0.01     rep=3 total=     314.8 ms OK
+gpu_dynamic  T40I10D1M   0.01     rep=4 total=     314.0 ms OK
+gpu_dynamic  T40I10D1M   0.01     rep=5 total=     310.9 ms OK
+gpu_gfpg     T40I10D1M   0.01     rep=0 total=       nan ms ERRO rc=1: .. [997355/1000000 transaction(s)] done [0.47s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.01     rep=1 total=       nan ms ERRO rc=1: .. [997355/1000000 transaction(s)] done [0.47s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.01     rep=2 total=       nan ms ERRO rc=1: .. [997355/1000000 transaction(s)] done [0.47s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.01     rep=3 total=       nan ms ERRO rc=1: .. [997355/1000000 transaction(s)] done [0.47s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.01     rep=4 total=       nan ms ERRO rc=1: .. [997355/1000000 transaction(s)] done [0.47s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.01     rep=5 total=       nan ms ERRO rc=1: .. [997355/1000000 transaction(s)] done [0.47s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T40I10D1M   0.01     rep=1 total=   22986.5 ms OK
+gpu_nusy     T40I10D1M   0.01     rep=2 total=   23153.9 ms OK
+gpu_nusy     T40I10D1M   0.01     rep=3 total=   23071.0 ms OK
+gpu_nusy     T40I10D1M   0.01     rep=4 total=   23080.8 ms OK
+gpu_nusy     T40I10D1M   0.01     rep=5 total=   23047.1 ms OK
+gpu_dynamic  T40I10D1M   0.005    rep=1 total=     653.1 ms OK
+gpu_dynamic  T40I10D1M   0.005    rep=2 total=     657.8 ms OK
+gpu_dynamic  T40I10D1M   0.005    rep=3 total=     655.1 ms OK
+gpu_dynamic  T40I10D1M   0.005    rep=4 total=     654.2 ms OK
+gpu_dynamic  T40I10D1M   0.005    rep=5 total=     654.0 ms OK
+gpu_gfpg     T40I10D1M   0.005    rep=0 total=       nan ms ERRO rc=1: .. [997371/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.005    rep=1 total=       nan ms ERRO rc=1: .. [997371/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.005    rep=2 total=       nan ms ERRO rc=1: .. [997371/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.005    rep=3 total=       nan ms ERRO rc=1: .. [997371/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.005    rep=4 total=       nan ms ERRO rc=1: .. [997371/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.005    rep=5 total=       nan ms ERRO rc=1: .. [997371/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T40I10D1M   0.005    rep=1 total=   29621.0 ms OK
+gpu_nusy     T40I10D1M   0.005    rep=2 total=   29305.4 ms OK
+gpu_nusy     T40I10D1M   0.005    rep=3 total=   29511.5 ms OK
+gpu_nusy     T40I10D1M   0.005    rep=4 total=   29227.8 ms OK
+gpu_nusy     T40I10D1M   0.005    rep=5 total=   29254.9 ms OK
+gpu_dynamic  T40I10D1M   0.0025   rep=1 total=    1676.4 ms OK
+gpu_dynamic  T40I10D1M   0.0025   rep=2 total=    1678.8 ms OK
+gpu_dynamic  T40I10D1M   0.0025   rep=3 total=    1671.2 ms OK
+gpu_dynamic  T40I10D1M   0.0025   rep=4 total=    1658.1 ms OK
+gpu_dynamic  T40I10D1M   0.0025   rep=5 total=    1665.5 ms OK
+gpu_gfpg     T40I10D1M   0.0025   rep=0 total=       nan ms ERRO rc=1: .. [997372/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.0025   rep=1 total=       nan ms ERRO rc=1: .. [997372/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.0025   rep=2 total=       nan ms ERRO rc=1: .. [997372/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.0025   rep=3 total=       nan ms ERRO rc=1: .. [997372/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.0025   rep=4 total=       nan ms ERRO rc=1: .. [997372/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     T40I10D1M   0.0025   rep=5 total=       nan ms ERRO rc=1: .. [997372/1000000 transaction(s)] done [0.48s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     T40I10D1M   0.0025   rep=1 total=   37243.9 ms OK
+gpu_nusy     T40I10D1M   0.0025   rep=2 total=   37100.9 ms OK
+gpu_nusy     T40I10D1M   0.0025   rep=3 total=   37284.9 ms OK
+gpu_nusy     T40I10D1M   0.0025   rep=4 total=   37033.5 ms OK
+gpu_nusy     T40I10D1M   0.0025   rep=5 total=   37228.1 ms OK
+gpu_dynamic  kosarak     0.002    rep=1 total=      38.6 ms OK
+gpu_dynamic  kosarak     0.002    rep=2 total=      39.3 ms OK
+gpu_dynamic  kosarak     0.002    rep=3 total=      39.7 ms OK
+gpu_dynamic  kosarak     0.002    rep=4 total=      39.0 ms OK
+gpu_dynamic  kosarak     0.002    rep=5 total=      38.8 ms OK
+gpu_gfpg     kosarak     0.002    rep=1 total=    1139.1 ms OK
+gpu_gfpg     kosarak     0.002    rep=2 total=    1137.9 ms OK
+gpu_gfpg     kosarak     0.002    rep=3 total=    1141.9 ms OK
+gpu_gfpg     kosarak     0.002    rep=4 total=    1145.1 ms OK
+gpu_gfpg     kosarak     0.002    rep=5 total=    1137.0 ms OK
+gpu_nusy     kosarak     0.002    rep=1 total=     934.1 ms OK
+gpu_nusy     kosarak     0.002    rep=2 total=     939.5 ms OK
+gpu_nusy     kosarak     0.002    rep=3 total=     941.3 ms OK
+gpu_nusy     kosarak     0.002    rep=4 total=     922.2 ms OK
+gpu_nusy     kosarak     0.002    rep=5 total=     970.3 ms OK
+gpu_dynamic  kosarak     0.001    rep=1 total=      63.6 ms OK
+gpu_dynamic  kosarak     0.001    rep=2 total=      64.7 ms OK
+gpu_dynamic  kosarak     0.001    rep=3 total=      64.7 ms OK
+gpu_dynamic  kosarak     0.001    rep=4 total=      63.2 ms OK
+gpu_dynamic  kosarak     0.001    rep=5 total=      65.2 ms OK
+gpu_gfpg     kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: ... [381923/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak     0.001    rep=1 total=    1605.1 ms OK
+gpu_nusy     kosarak     0.001    rep=2 total=    1597.4 ms OK
+gpu_nusy     kosarak     0.001    rep=3 total=    1661.6 ms OK
+gpu_nusy     kosarak     0.001    rep=4 total=    1618.8 ms OK
+gpu_nusy     kosarak     0.001    rep=5 total=    1584.5 ms OK
+gpu_dynamic  kosarak     0.00085  rep=1 total=     342.1 ms OK
+gpu_dynamic  kosarak     0.00085  rep=2 total=     349.1 ms OK
+gpu_dynamic  kosarak     0.00085  rep=3 total=     353.6 ms OK
+gpu_dynamic  kosarak     0.00085  rep=4 total=     348.9 ms OK
+gpu_dynamic  kosarak     0.00085  rep=5 total=     347.4 ms OK
+gpu_gfpg     kosarak     0.00085  rep=0 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=1 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=2 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=3 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=4 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak     0.00085  rep=5 total=       nan ms ERRO rc=1: ... [390771/990002 transaction(s)] done [0.14s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak     0.00085  rep=1 total=    4148.5 ms OK
+gpu_nusy     kosarak     0.00085  rep=2 total=    4208.7 ms OK
+gpu_nusy     kosarak     0.00085  rep=3 total=    4125.7 ms OK
+gpu_nusy     kosarak     0.00085  rep=4 total=    4189.0 ms OK
+gpu_nusy     kosarak     0.00085  rep=5 total=    4240.6 ms OK
+gpu_dynamic  kosarak_x2  0.002    rep=1 total=      62.2 ms OK
+gpu_dynamic  kosarak_x2  0.002    rep=2 total=      61.8 ms OK
+gpu_dynamic  kosarak_x2  0.002    rep=3 total=      63.4 ms OK
+gpu_dynamic  kosarak_x2  0.002    rep=4 total=      63.3 ms OK
+gpu_dynamic  kosarak_x2  0.002    rep=5 total=      63.3 ms OK
+gpu_gfpg     kosarak_x2  0.002    rep=1 total=    1603.9 ms OK
+gpu_gfpg     kosarak_x2  0.002    rep=2 total=    1606.3 ms OK
+gpu_gfpg     kosarak_x2  0.002    rep=3 total=    1618.0 ms OK
+gpu_gfpg     kosarak_x2  0.002    rep=4 total=    1616.5 ms OK
+gpu_gfpg     kosarak_x2  0.002    rep=5 total=    1606.4 ms OK
+gpu_nusy     kosarak_x2  0.002    rep=1 total=    1572.0 ms OK
+gpu_nusy     kosarak_x2  0.002    rep=2 total=    1617.7 ms OK
+gpu_nusy     kosarak_x2  0.002    rep=3 total=    1566.6 ms OK
+gpu_nusy     kosarak_x2  0.002    rep=4 total=    1578.4 ms OK
+gpu_nusy     kosarak_x2  0.002    rep=5 total=    1564.3 ms OK
+gpu_dynamic  kosarak_x2  0.001    rep=1 total=      86.0 ms OK
+gpu_dynamic  kosarak_x2  0.001    rep=2 total=      86.5 ms OK
+gpu_dynamic  kosarak_x2  0.001    rep=3 total=      86.6 ms OK
+gpu_dynamic  kosarak_x2  0.001    rep=4 total=      88.0 ms OK
+gpu_dynamic  kosarak_x2  0.001    rep=5 total=      87.6 ms OK
+gpu_gfpg     kosarak_x2  0.001    rep=0 total=       nan ms ERRO rc=1: .. [381923/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.001    rep=1 total=       nan ms ERRO rc=1: .. [381923/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.001    rep=2 total=       nan ms ERRO rc=1: .. [381923/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.001    rep=3 total=       nan ms ERRO rc=1: .. [381923/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.001    rep=4 total=       nan ms ERRO rc=1: .. [381923/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.001    rep=5 total=       nan ms ERRO rc=1: .. [381923/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak_x2  0.001    rep=1 total=    2466.9 ms OK
+gpu_nusy     kosarak_x2  0.001    rep=2 total=    2493.8 ms OK
+gpu_nusy     kosarak_x2  0.001    rep=3 total=    2479.6 ms OK
+gpu_nusy     kosarak_x2  0.001    rep=4 total=    2524.9 ms OK
+gpu_nusy     kosarak_x2  0.001    rep=5 total=    2468.4 ms OK
+gpu_dynamic  kosarak_x2  0.00085  rep=1 total=     370.4 ms OK
+gpu_dynamic  kosarak_x2  0.00085  rep=2 total=     378.9 ms OK
+gpu_dynamic  kosarak_x2  0.00085  rep=3 total=     374.7 ms OK
+gpu_dynamic  kosarak_x2  0.00085  rep=4 total=     373.3 ms OK
+gpu_dynamic  kosarak_x2  0.00085  rep=5 total=     376.9 ms OK
+gpu_gfpg     kosarak_x2  0.00085  rep=0 total=       nan ms ERRO rc=1: .. [390771/1980004 transaction(s)] done [0.37s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.00085  rep=1 total=       nan ms ERRO rc=1: .. [390771/1980004 transaction(s)] done [0.37s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.00085  rep=2 total=       nan ms ERRO rc=1: .. [390771/1980004 transaction(s)] done [0.38s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.00085  rep=3 total=       nan ms ERRO rc=1: .. [390771/1980004 transaction(s)] done [0.37s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.00085  rep=4 total=       nan ms ERRO rc=1: .. [390771/1980004 transaction(s)] done [0.37s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x2  0.00085  rep=5 total=       nan ms ERRO rc=1: .. [390771/1980004 transaction(s)] done [0.36s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak_x2  0.00085  rep=1 total=    5029.1 ms OK
+gpu_nusy     kosarak_x2  0.00085  rep=2 total=    5123.0 ms OK
+gpu_nusy     kosarak_x2  0.00085  rep=3 total=    5114.7 ms OK
+gpu_nusy     kosarak_x2  0.00085  rep=4 total=    5047.0 ms OK
+gpu_nusy     kosarak_x2  0.00085  rep=5 total=    5023.7 ms OK
+gpu_dynamic  kosarak_x4  0.002    rep=1 total=     100.7 ms OK
+gpu_dynamic  kosarak_x4  0.002    rep=2 total=     101.3 ms OK
+gpu_dynamic  kosarak_x4  0.002    rep=3 total=     102.0 ms OK
+gpu_dynamic  kosarak_x4  0.002    rep=4 total=     102.5 ms OK
+gpu_dynamic  kosarak_x4  0.002    rep=5 total=     101.5 ms OK
+gpu_gfpg     kosarak_x4  0.002    rep=1 total=    2538.7 ms OK
+gpu_gfpg     kosarak_x4  0.002    rep=2 total=    2520.8 ms OK
+gpu_gfpg     kosarak_x4  0.002    rep=3 total=    2523.1 ms OK
+gpu_gfpg     kosarak_x4  0.002    rep=4 total=    2541.5 ms OK
+gpu_gfpg     kosarak_x4  0.002    rep=5 total=    2528.7 ms OK
+gpu_nusy     kosarak_x4  0.002    rep=1 total=    2823.5 ms OK
+gpu_nusy     kosarak_x4  0.002    rep=2 total=    2797.1 ms OK
+gpu_nusy     kosarak_x4  0.002    rep=3 total=    2796.5 ms OK
+gpu_nusy     kosarak_x4  0.002    rep=4 total=    2901.4 ms OK
+gpu_nusy     kosarak_x4  0.002    rep=5 total=    2828.8 ms OK
+gpu_dynamic  kosarak_x4  0.001    rep=1 total=     126.1 ms OK
+gpu_dynamic  kosarak_x4  0.001    rep=2 total=     128.4 ms OK
+gpu_dynamic  kosarak_x4  0.001    rep=3 total=     129.9 ms OK
+gpu_dynamic  kosarak_x4  0.001    rep=4 total=     126.7 ms OK
+gpu_dynamic  kosarak_x4  0.001    rep=5 total=     127.7 ms OK
+gpu_gfpg     kosarak_x4  0.001    rep=0 total=       nan ms ERRO rc=1: .. [381923/3960008 transaction(s)] done [0.80s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.001    rep=1 total=       nan ms ERRO rc=1: .. [381923/3960008 transaction(s)] done [0.80s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.001    rep=2 total=       nan ms ERRO rc=1: .. [381923/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.001    rep=3 total=       nan ms ERRO rc=1: .. [381923/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.001    rep=4 total=       nan ms ERRO rc=1: .. [381923/3960008 transaction(s)] done [0.80s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.001    rep=5 total=       nan ms ERRO rc=1: .. [381923/3960008 transaction(s)] done [0.80s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak_x4  0.001    rep=1 total=    4153.8 ms OK
+gpu_nusy     kosarak_x4  0.001    rep=2 total=    4209.3 ms OK
+gpu_nusy     kosarak_x4  0.001    rep=3 total=    4177.5 ms OK
+gpu_nusy     kosarak_x4  0.001    rep=4 total=    4181.7 ms OK
+gpu_nusy     kosarak_x4  0.001    rep=5 total=    4143.4 ms OK
+gpu_dynamic  kosarak_x4  0.00085  rep=1 total=     409.0 ms OK
+gpu_dynamic  kosarak_x4  0.00085  rep=2 total=     411.0 ms OK
+gpu_dynamic  kosarak_x4  0.00085  rep=3 total=     410.7 ms OK
+gpu_dynamic  kosarak_x4  0.00085  rep=4 total=     410.6 ms OK
+gpu_dynamic  kosarak_x4  0.00085  rep=5 total=     416.2 ms OK
+gpu_gfpg     kosarak_x4  0.00085  rep=0 total=       nan ms ERRO rc=1: .. [390771/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.00085  rep=1 total=       nan ms ERRO rc=1: .. [390771/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.00085  rep=2 total=       nan ms ERRO rc=1: .. [390771/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.00085  rep=3 total=       nan ms ERRO rc=1: .. [390771/3960008 transaction(s)] done [0.82s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.00085  rep=4 total=       nan ms ERRO rc=1: .. [390771/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x4  0.00085  rep=5 total=       nan ms ERRO rc=1: .. [390771/3960008 transaction(s)] done [0.81s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak_x4  0.00085  rep=1 total=    6902.6 ms OK
+gpu_nusy     kosarak_x4  0.00085  rep=2 total=    6847.5 ms OK
+gpu_nusy     kosarak_x4  0.00085  rep=3 total=    6917.9 ms OK
+gpu_nusy     kosarak_x4  0.00085  rep=4 total=    6869.1 ms OK
+gpu_nusy     kosarak_x4  0.00085  rep=5 total=    6918.8 ms OK
+gpu_dynamic  kosarak_x8  0.002    rep=1 total=     181.8 ms OK
+gpu_dynamic  kosarak_x8  0.002    rep=2 total=     180.5 ms OK
+gpu_dynamic  kosarak_x8  0.002    rep=3 total=     180.6 ms OK
+gpu_dynamic  kosarak_x8  0.002    rep=4 total=     181.5 ms OK
+gpu_dynamic  kosarak_x8  0.002    rep=5 total=     178.0 ms OK
+gpu_gfpg     kosarak_x8  0.002    rep=1 total=    4407.2 ms OK
+gpu_gfpg     kosarak_x8  0.002    rep=2 total=    4374.0 ms OK
+gpu_gfpg     kosarak_x8  0.002    rep=3 total=    4375.9 ms OK
+gpu_gfpg     kosarak_x8  0.002    rep=4 total=    4382.4 ms OK
+gpu_gfpg     kosarak_x8  0.002    rep=5 total=    4383.9 ms OK
+gpu_nusy     kosarak_x8  0.002    rep=1 total=    5309.0 ms OK
+gpu_nusy     kosarak_x8  0.002    rep=2 total=    5391.2 ms OK
+gpu_nusy     kosarak_x8  0.002    rep=3 total=    5303.8 ms OK
+gpu_nusy     kosarak_x8  0.002    rep=4 total=    5384.4 ms OK
+gpu_nusy     kosarak_x8  0.002    rep=5 total=    5346.0 ms OK
+gpu_dynamic  kosarak_x8  0.001    rep=1 total=     211.9 ms OK
+gpu_dynamic  kosarak_x8  0.001    rep=2 total=     211.7 ms OK
+gpu_dynamic  kosarak_x8  0.001    rep=3 total=     207.8 ms OK
+gpu_dynamic  kosarak_x8  0.001    rep=4 total=     212.4 ms OK
+gpu_dynamic  kosarak_x8  0.001    rep=5 total=     208.7 ms OK
+gpu_gfpg     kosarak_x8  0.001    rep=0 total=       nan ms ERRO rc=1: .. [381923/7920016 transaction(s)] done [1.69s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.001    rep=1 total=       nan ms ERRO rc=1: .. [381923/7920016 transaction(s)] done [1.69s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.001    rep=2 total=       nan ms ERRO rc=1: .. [381923/7920016 transaction(s)] done [1.68s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.001    rep=3 total=       nan ms ERRO rc=1: .. [381923/7920016 transaction(s)] done [1.71s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.001    rep=4 total=       nan ms ERRO rc=1: .. [381923/7920016 transaction(s)] done [1.69s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.001    rep=5 total=       nan ms ERRO rc=1: .. [381923/7920016 transaction(s)] done [1.68s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak_x8  0.001    rep=1 total=    7540.3 ms OK
+gpu_nusy     kosarak_x8  0.001    rep=2 total=    7531.1 ms OK
+gpu_nusy     kosarak_x8  0.001    rep=3 total=    7654.7 ms OK
+gpu_nusy     kosarak_x8  0.001    rep=4 total=    7677.2 ms OK
+gpu_nusy     kosarak_x8  0.001    rep=5 total=    7553.0 ms OK
+gpu_dynamic  kosarak_x8  0.00085  rep=1 total=     495.0 ms OK
+gpu_dynamic  kosarak_x8  0.00085  rep=2 total=     494.6 ms OK
+gpu_dynamic  kosarak_x8  0.00085  rep=3 total=     494.7 ms OK
+gpu_dynamic  kosarak_x8  0.00085  rep=4 total=     500.5 ms OK
+gpu_dynamic  kosarak_x8  0.00085  rep=5 total=     494.7 ms OK
+gpu_gfpg     kosarak_x8  0.00085  rep=0 total=       nan ms ERRO rc=1: .. [390771/7920016 transaction(s)] done [1.72s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.00085  rep=1 total=       nan ms ERRO rc=1: .. [390771/7920016 transaction(s)] done [1.72s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.00085  rep=2 total=       nan ms ERRO rc=1: .. [390771/7920016 transaction(s)] done [1.72s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.00085  rep=3 total=       nan ms ERRO rc=1: .. [390771/7920016 transaction(s)] done [1.72s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.00085  rep=4 total=       nan ms ERRO rc=1: .. [390771/7920016 transaction(s)] done [1.72s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_gfpg     kosarak_x8  0.00085  rep=5 total=       nan ms ERRO rc=1: .. [390771/7920016 transaction(s)] done [1.71s].
+writing <null> ... cudaMalloc((void**) &d_tab_out, next_tab_size) returned out of memory(2) at gpu_fpg.cu:852
+[gfpg] falha: memória da GPU (GFPG_CAP=1)
+gpu_nusy     kosarak_x8  0.00085  rep=1 total=   10567.1 ms OK
+gpu_nusy     kosarak_x8  0.00085  rep=2 total=   10500.4 ms OK
+gpu_nusy     kosarak_x8  0.00085  rep=3 total=   10548.3 ms OK
+gpu_nusy     kosarak_x8  0.00085  rep=4 total=   10626.8 ms OK
+gpu_nusy     kosarak_x8  0.00085  rep=5 total=   10580.2 ms OK
+== fim 2026-12-01T15:16:15Z
+gpu_gfpg     accidents   0.3      rep=1 total=     400.7 ms OK
+gpu_gfpg     accidents   0.3      rep=2 total=     396.7 ms OK
+gpu_gfpg     accidents   0.3      rep=3 total=     393.9 ms OK
+gpu_gfpg     accidents   0.3      rep=4 total=     400.1 ms OK
+gpu_gfpg     accidents   0.3      rep=5 total=     396.7 ms OK
+gpu_gfpg     accidents   0.2      rep=1 total=     593.2 ms OK
+gpu_gfpg     accidents   0.2      rep=2 total=     582.1 ms OK
+gpu_gfpg     accidents   0.2      rep=3 total=     584.3 ms OK
+gpu_gfpg     accidents   0.2      rep=4 total=     589.6 ms OK
+gpu_gfpg     accidents   0.2      rep=5 total=     584.6 ms OK
+gpu_gfpg     accidents   0.15     rep=1 total=     707.0 ms OK
+gpu_gfpg     accidents   0.15     rep=2 total=     702.0 ms OK
+gpu_gfpg     accidents   0.15     rep=3 total=     699.4 ms OK
+gpu_gfpg     accidents   0.15     rep=4 total=     705.7 ms OK
+gpu_gfpg     accidents   0.15     rep=5 total=     712.2 ms OK
+gpu_gfpg     accidents   0.1      rep=1 total=     883.6 ms OK
+gpu_gfpg     accidents   0.1      rep=2 total=     880.3 ms OK
+gpu_gfpg     accidents   0.1      rep=3 total=     893.7 ms OK
+gpu_gfpg     accidents   0.1      rep=4 total=     885.8 ms OK
+gpu_gfpg     accidents   0.1      rep=5 total=     885.9 ms OK

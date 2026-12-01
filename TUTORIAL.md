@@ -35,6 +35,7 @@ tests/                tests.cu (suíte), microbench.cu (limites do hardware), da
 scripts/              download, validação, benchmarks, gráficos, relatório
 results/              CSVs e gráficos das medições (ver seção 7)
 third_party/borgelt/  fpgrowth de C. Borgelt (referência de corretude e baseline)
+third_party/gfpg/     GFPG-LLMA (FP-Growth em GPU de Wu et al.): patch e notas; ver README_terceiros.md
 ```
 
 `data/` (datasets), `build/` e `reports/` (relatórios gerados) não são versionados.
@@ -118,6 +119,8 @@ for f in data/*.dat; do ./build/fpg_seq $f --stats; done
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ./scripts/build_borgelt.sh build     # baseline de CPU de Borgelt (opcional)
+./scripts/build_gfpg.sh build        # GFPG-LLMA, FP-Growth em GPU de terceiros (opcional)
+./scripts/build_nusy.sh build        # fpgrowth-cuda, FP-Growth híbrido de terceiros (opcional)
 ```
 
 Alvos gerados em `build/`:
@@ -133,6 +136,8 @@ Alvos gerados em `build/`:
 | `microbench` | banda D2D, banda H2D e radix sort de referência |
 | `fpg_canon` | converte uma saída `itens (suporte)` em qualquer ordem para a forma canônica |
 | `fpgrowth_borgelt`, `fpg_borgelt` | `build_borgelt.sh`: fpgrowth de Borgelt 6.21 e o wrapper com a nossa interface |
+| `gfpg/gfpg_lf*`, `fpg_gfpg` | `build_gfpg.sh`: GFPG-LLMA (4 variantes) e o wrapper com a nossa interface |
+| `nusy/fpgrowth_cuda`, `fpg_nusy` | `build_nusy.sh`: fpgrowth-cuda e o wrapper com a nossa interface |
 
 Para outro compilador host: `-DCMAKE_CUDA_HOST_COMPILER=/caminho/g++`. O build
 usa `-O3` e `-Wall -Wextra` e deve sair sem warnings.
@@ -194,6 +199,7 @@ cmp seq.txt gpu.txt && echo idênticas
 | `--task-log f.csv` | uma linha por árvore condicional construída na mineração: início e fim (µs, `%globaltimer`), bloco, profundidade, base e nós (para achar o caminho crítico) |
 | `--prebuild-min N`, `--prebuild-rel X`, `--prebuild-lmin L`, `--prebuild-amostra S` | dinâmica: raízes com base ≥ N (padrão 60000) podem ter a árvore de primeiro nível construída antes do kernel pela grade inteira, todas juntas, e entram na fila uma tarefa por filho. Escolhidas: o prefixo (em ordem de base) que minimiza o tempo estimado (pré-construção + caminho crítico + reserva das arenas; X multiplica o custo por item da construção num bloco, padrão 1; `--prebuild-rel 0` pega todas ≥ N) e, das que não caberiam na arena pela estimativa conservadora, as de caminho filtrado médio ≥ L itens (padrão 4) ou que estourariam mesmo com a árvore quase vazia, pela base filtrada estimada por amostragem (~16 mil itens por raiz; S fixa o passo da amostra, 1 = exata). `--prebuild-min 0` desliga. Com `--task-log X`, as grandezas de cada raiz vão para `X.raizes.csv` |
 | `--blocks N` | limita os blocos (arenas) da mineração; o padrão é o máximo residente (testes de espera na fila) |
+| `--smem-kb K` | memória compartilhada dinâmica por bloco da mineração (histograma condicional); padrão 22. Com 256 threads cabem 2 blocos por SM de qualquer forma (os registradores limitam); 22 KB deixa mais L1 que 40 KB (o valor dos resultados do artigo) e a mineração fica ~5% mais rápida (`bench.py ocupacao`) |
 | `--estouros lote\|serie` | dinâmica: tarefas que estouram a arena são tratadas em lote (`lote`, padrão: as árvores de todos os conjuntos estourados de um lançamento são construídas juntas a partir da árvore global, ou da árvore pré-construída da raiz, e mineradas num lançamento só) ou uma a uma (`serie`: projeção sobre a base, construção e lançamento próprios para cada uma) |
 | `--count-bench N` | mede os kernels de contagem v1 e v2 (média de N lançamentos) e sai |
 | `--arena-kb K` | arena por bloco em KB; valores pequenos forçam o caminho de estouro |
@@ -255,6 +261,28 @@ cuja saída não cabe na RAM (kosarak abaixo de 0,0008).
   forma canônica com `fpg_canon` depois do tempo medido. O Borgelt original
   (`third_party/borgelt/`) recebe só um patch de medição em `build_borgelt.sh`
   (relógio de parede, resolução de 1 µs).
+
+### 4.6.1 FP-Growth em GPU de terceiros: GFPG-LLMA e fpgrowth-cuda
+
+```bash
+./build/fpg_gfpg data/kosarak.dat --minsup 0.002 --out gfpg.txt [--variant orig]
+./build/fpg_nusy data/kosarak.dat --minsup 0.002 --out nusy.txt
+PY=$PY ./scripts/bench_terceiros.sh            # common, low e large -> results/comparacao_gpu/
+$PY scripts/relatorio_terceiros.py             # results/comparacao_gpu/relatorio.md
+```
+
+- `fpg_gfpg`: GFPG-LLMA (Wu et al., 2019) com a correção de uma corrida no
+  hash (`--variant orig` roda a dos autores, cuja saída é errada e muda a cada
+  execução). Etapas `leitura`, `preprocessamento`, `construcao` (CPU, código de
+  Borgelt), `mineracao` (GPU) e `total`; os itemsets ficam na GPU e só são
+  copiados e postos na forma canônica depois do tempo medido. Bloco e fator de
+  carga por base como no README dos autores. Detalhes e limites em
+  `third_party/gfpg/README.md`.
+- `fpg_nusy`: fpgrowth-cuda (árvore e recursão na CPU com OpenMP, contagens na
+  GPU), sem alterações; etapas `leitura`, `construcao`, `mineracao`, `escrita`
+  e `total` do próprio binário.
+- O cuda-fp-growth (estilo Wang e Yuan) não roda: ver
+  `third_party/README_terceiros.md`.
 
 ### 4.7 Leitura paralela
 
@@ -412,12 +440,13 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | Comando | O que mede | Gera |
 | --- | --- | --- |
 | `$PY scripts/bench_build.py` | construção da árvore GPU × sequencial, com subetapas (`--no-mine`) | `build.csv` |
-| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório) em todas as configurações | `raw.csv`, `runs.csv` |
+| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`, e as de terceiros `gpu_gfpg`, `gpu_gfpg_orig`, `gpu_nusy`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório) em todas as configurações | `raw.csv`, `runs.csv` |
 | `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
 | `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 e `auto` no suporte `MID` | `grain.csv` |
 | `$PY scripts/bench_grain.py` | dinâmica `--no-output` com vários grains (`GRAINS=0,8,…,auto,auto/G/K`; `auto/G/K` = `--grain-min G --fila-demanda K`) em todas as configurações dos três conjuntos, com itens frequentes, nós e transações | `results/grain_auto/varredura.csv` |
 | `$PY scripts/bench.py blocks` | instrumentação por bloco, estática e dinâmica, no `MID` | `blocks/*.csv` |
 | `$PY scripts/bench.py ablacao` | ablação: a dinâmica final contra variantes com uma otimização desligada (`estatica`, `grain_64`, `sem_preconstrucao`, `estouros_serie`, `duas_passadas`, `construcao_merge`, `contagem_v1`; lista em `VARIANTES`), em todas as configurações, saída validada | `ablacao.csv` |
+| `$PY scripts/bench.py ocupacao` | estudo de ocupação no suporte `MID`: variantes de threads por bloco e de registradores (compiladas por `scripts/build_ocupacao.sh` em `build-ocup/`) e de `--smem-kb`; resumo com `scripts/relatorio_ocupacao.py` (`REPS_OCUPACAO`, padrão 3) | `ocupacao.csv` |
 | `$PY scripts/bench.py escala` | dinâmica com 1, 2, 4, …, 256 blocos persistentes (`--blocks`) no suporte `MID`, com o tempo de cada subetapa da mineração (`REPS_ESCALA`, padrão 3) | `escala_blocos.csv` |
 | `$PY scripts/bench.py memoria` | memória de pico: RSS do host (`/usr/bin/time`) de todas as implementações e VRAM do `fpg_gpu`, uma execução por configuração | `memoria.csv` |
 | `./scripts/config_stats.sh` | itens frequentes, transações, itens pré-processados e nós por configuração | `results/micro/config_stats_<set>.csv` |

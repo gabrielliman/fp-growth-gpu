@@ -51,7 +51,23 @@ namespace gpu {
 
 namespace {
 
-constexpr int kBlock = 256;
+// Threads por bloco da mineração; FPG_MINE_BLOCK permite compilar variantes
+// (128, 512) para o estudo de ocupação. Padrão 256.
+#ifndef FPG_MINE_BLOCK
+#define FPG_MINE_BLOCK 256
+#endif
+constexpr int kBlock = FPG_MINE_BLOCK;
+// Mínimo de blocos residentes por SM pedido ao compilador (__launch_bounds__),
+// que limita os registradores por thread. 0 = sem pedido (padrão: ~120
+// registradores, 2 blocos de 256 threads por SM, limitados pelos registradores).
+#ifndef FPG_MINE_MINB
+#define FPG_MINE_MINB 0
+#endif
+#if FPG_MINE_MINB > 0
+#define FPG_MINE_BOUNDS __launch_bounds__(kBlock, FPG_MINE_MINB)
+#else
+#define FPG_MINE_BOUNDS __launch_bounds__(kBlock)
+#endif
 using BlockScanT = cub::BlockScan<int32_t, kBlock>;
 
 // Árvore linearizada (a global, uma projetada ou uma condicional numa arena/pool).
@@ -805,7 +821,7 @@ __device__ Arena open_arena(const MineCtx& cx, int slot, Frame*& frames, int32_t
 // Fase 4: um bloco por item da árvore raiz.
 
 template <bool kHooks>
-__global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
+__global__ void FPG_MINE_BOUNDS mine_static_kernel(MineCtx cx) {
     extern __shared__ int32_t smem_hist[];
     __shared__ Shared sh;
     const int32_t root = cx.root_lo + blockIdx.x;
@@ -852,7 +868,7 @@ __global__ void __launch_bounds__(kBlock) mine_static_kernel(MineCtx cx) {
 // Fase 5: blocos persistentes consumindo a fila global.
 
 template <bool kHooks>
-__global__ void __launch_bounds__(kBlock) mine_dynamic_kernel(MineCtx cx) {
+__global__ void FPG_MINE_BOUNDS mine_dynamic_kernel(MineCtx cx) {
     extern __shared__ int32_t smem_hist[];
     __shared__ Shared sh;
     const int slot = blockIdx.x;
@@ -1657,9 +1673,10 @@ public:
         CUDA_CHECK(cudaGetDevice(&dev));
         CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev));
         CUDA_CHECK(cudaDeviceGetAttribute(&clock_khz_, cudaDevAttrClockRate, dev));
-        // Memória compartilhada dinâmica: histograma condicional e limite de
-        // ocupação (2 blocos por SM), para que cada arena seja grande.
-        smem_bytes_ = 40 * 1024;
+        // Memória compartilhada dinâmica: histograma condicional (--smem-kb, padrão
+        // 22 KB; MineOptions::smem_kb). Com 256 threads, quem limita a 2 blocos por
+        // SM são os registradores (~120 por thread), não esta reserva.
+        smem_bytes_ = size_t(std::max(1, opt.smem_kb)) * 1024;
         auto kern = dynamic_ ? mine_dynamic_kernel<false> : mine_static_kernel<false>;
         int per_sm = 0;
         CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&per_sm, kern, kBlock, smem_bytes_));

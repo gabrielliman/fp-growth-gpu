@@ -6,3 +6,7 @@ __pycache__/
 results/tmp/
 /reports/
 /paper/
+build-ocup/
+results/perfil/*/*
+!results/perfil/*/analise.md
+!results/perfil/*/info.txt

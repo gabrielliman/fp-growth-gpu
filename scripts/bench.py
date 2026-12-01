@@ -48,6 +48,10 @@ IMPLS = {
     "gpu_dynamic": ["fpg_gpu", "--mine=dynamic"],
     "gpu_apriori": ["fpg_apriori_gpu"],   # baseline: Apriori em GPU (estilo GPApriori)
     "gpu_eclat": ["fpg_eclat_gpu"],       # baseline: Eclat em GPU (estilo Frontier Expansion)
+    # FP-Growth em GPU de terceiros (scripts/build_gfpg.sh, scripts/build_nusy.sh):
+    "gpu_gfpg": ["fpg_gfpg"],             # GFPG-LLMA (Wu et al., 2019), com a correção da corrida no hash
+    "gpu_gfpg_orig": ["fpg_gfpg", "--variant", "orig"],  # GFPG-LLMA como os autores publicaram
+    "gpu_nusy": ["fpg_nusy"],             # fpgrowth-cuda (nusyislam): híbrido CPU (OpenMP) + GPU
 }
 # Ablação: cada variante desliga uma otimização da versão final (dinâmica,
 # grain auto, pré-construção, estouros em lote, passada única, construção por
@@ -382,6 +386,61 @@ def cmd_escala():
                     break
 
 
+# Estudo de ocupação: variantes compiladas por scripts/build_ocupacao.sh em
+# build-ocup/<variante>/ (threads por bloco, mínimo de blocos por SM pedido ao
+# compilador) e memória compartilhada da mineração (--smem-kb). Com 256 threads o
+# kernel usa ~120 registradores, e só cabem 2 blocos por SM.
+OCUPACAO = [  # (nome, variante de build, --smem-kb)
+    ("t512_s40", "t512", 40),
+    ("t256_s40", "t256", 40),      # padrão anterior (resultados do artigo)
+    ("t256_s22", "t256", 22),      # padrão atual
+    ("t256_s32", "t256", 32),
+    ("t256_s16", "t256", 16),
+    ("t256_s8", "t256", 8),
+    ("t256_s4", "t256", 4),
+    ("t256m3_s30", "t256m3", 30),
+    ("t256m4_s22", "t256m4", 22),
+    ("t128_s22", "t128", 22),
+    ("t128m8_s10", "t128m8", 10),
+]
+
+
+def cmd_ocupacao():
+    """Mineração dinâmica com as variantes de OCUPACAO no suporte intermediário
+    (MID); grava results/.../ocupacao.csv. REPS_OCUPACAO medidas (padrão 3)."""
+    reps = int(os.environ.get("REPS_OCUPACAO", "3"))
+    path = os.path.join(RESULTS_DIR, "ocupacao.csv")
+    done = done_keys(path, 3)
+    sub = ["mineracao_preparacao", "mineracao_preconstrucao", "mineracao_passada_unica",
+           "mineracao_passada_retentativa"]
+    f, w = open_csv(path, ["dataset", "minsup", "variante", "rep", "valido", "status", "mineracao_ms", "total_ms",
+                           "blocos", "estouros", "lotes_estouro", "tarefas", "enfileiradas"]
+                    + [s + "_ms" for s in sub])
+    for ds, s in MID.items():
+        ref = None
+        for nome, build, smem in OCUPACAO:
+            if (ds, str(s), nome) in done:
+                continue
+            if ref is None:
+                ref = reference(ds, s)[0]
+            binary = os.path.join(ROOT, "build-ocup", build, "fpg_gpu")
+            for rep in range(reps + 1):  # rep 0 = aquecimento, descartada
+                t, kv, wall, digest, status = run_once([binary, "--mine=dynamic"], ds, s, ["--smem-kb", str(smem)])
+                if status == "ok" and digest != ref:
+                    status = "diferente"
+                if rep == 0 and status == "ok":
+                    continue
+                t = t or {}
+                w.writerow([ds, s, nome, rep, int(status == "ok"), status, t.get("mineracao", ""), t.get("total", ""),
+                            kv.get("blocos", ""), kv.get("estouros", ""), kv.get("lotes_estouro", ""),
+                            kv.get("tarefas", ""), kv.get("enfileiradas", "")] + [t.get(x, "") for x in sub])
+                f.flush()
+                print(f"ocupacao {ds:11s} {s:<8g} {nome:11s} rep={rep} blocos={kv.get('blocos', '?'):>4} "
+                      f"mine={t.get('mineracao', float('nan')):10.1f} ms {status.upper()}", flush=True)
+                if status == "timeout":
+                    break
+
+
 if __name__ == "__main__":
     {"main": cmd_main, "grain": cmd_grain, "blocks": cmd_blocks, "threads": cmd_threads, "ablacao": cmd_ablacao,
-     "memoria": cmd_memoria, "escala": cmd_escala}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
+     "memoria": cmd_memoria, "escala": cmd_escala, "ocupacao": cmd_ocupacao}[sys.argv[1] if len(sys.argv) > 1 else "main"]()

@@ -84,10 +84,10 @@ def parse_csv(stdout):
 
 
 def parse_kv(stderr):
-    """Extrai pares chave=valor das linhas [seq]/[gpu]/[borgelt]/[omp] do stderr."""
+    """Extrai pares chave=valor das linhas [seq]/[gpu]/[borgelt]/[omp]/[gfpg]/[nusy] do stderr."""
     kv = {}
     for line in stderr.splitlines():
-        if line.startswith(("[seq]", "[gpu]", "[borgelt]", "[omp]")):
+        if line.startswith(("[seq]", "[gpu]", "[borgelt]", "[omp]", "[gfpg]", "[nusy]")):
             for tok in line.split():
                 if "=" in tok:
                     k, v = tok.split("=", 1)

@@ -1,0 +1,367 @@
+diff -ruN a/apriori/src/makefile b/apriori/src/makefile
+--- a/apriori/src/makefile
++++ b/apriori/src/makefile
+@@ -29,7 +29,7 @@
+ TRACTDIR = ../../tract/src
+ 
+ #CC       = gcc -std=c99
+- CC       = g++
++CC       = g++-13 -std=c++11
+ CFBASE   = -Wall -Wextra -Wno-unused-parameter -Wconversion \
+            -pedantic -c $(ADDFLAGS) 
+ CFLAGS   = $(CFBASE) -DNDEBUG -O3 -funroll-loops -fpermissive
+diff -ruN a/fpgrowth/src/fpgrowth.c b/fpgrowth/src/fpgrowth.c
+--- a/fpgrowth/src/fpgrowth.c
++++ b/fpgrowth/src/fpgrowth.c
+@@ -1223,6 +1223,7 @@
+ 		    dummy_time = (dummy_end.tv_sec - dummy_start.tv_sec) * 1000000;
+ 		    dummy_time += dummy_end.tv_usec - dummy_start.tv_usec;
+ 		    printf("dummy alloc %d ms\n",dummy_time/1000);
++		    printf("GFPG_T contexto_us %u\n", dummy_time);
+ 	}
+ 
+ 
+@@ -1310,6 +1311,7 @@
+ 	}
+ 
+ */
++	return NULL;
+ }
+ 
+ int *item_fpa_buf;
+@@ -1411,7 +1413,9 @@
+     tree_time += tree_end.tv_usec - tree_start.tv_usec;
+     printf("Create GPU tree %d ms\n",tree_time/1000);
+   }
+-  if (r >= 0) {                 /* if a frequent pattern tree */
++  printf("GFPG_T arvore_us %ld\n", (long)((tree_end.tv_sec - tree_start.tv_sec) * 1000000L + (tree_end.tv_usec - tree_start.tv_usec)));
++  /* GFPG_SKIP_CPU: pula a mineracao redundante na CPU (nao faz parte do tempo da GPU) */
++  if (r >= 0 && !getenv("GFPG_SKIP_CPU")) { /* if a frequent pattern tree */
+     rd.report = report;         /* has successfully been built, */
+     r = rec_cmplx(cst, &rd);    /* find freq. item sets recursively */
+     if (r >= 0) r = isr_report(report);
+@@ -1437,8 +1441,34 @@
+     cuda_time += cuda_done.tv_usec - mining_done.tv_usec;
+ 
+     printf("cuda time %d ms \n",cuda_time/1000);
++    printf("GFPG_T mineracao_gpu_us %u\n", cuda_time);
+ 
+   }
++  { /* GFPG_DUMP=<arquivo>: saida da GPU em forma canonica (itens por id crescente,
++       "i1 i2 ... (sup)"; ordenar as linhas depois com LC_ALL=C sort) */
++    const char *dump = getenv("GFPG_DUMP");
++    if (dump) {
++      extern int gfpg_fetch(unsigned long long **, unsigned **, unsigned long long *, unsigned *);
++      unsigned long long *pat, npat; unsigned *frq, nvec;
++      if (gfpg_fetch(&pat, &frq, &npat, &nvec) != 0) { fprintf(stderr, "GFPG_DUMP falhou\n"); exit(4); }
++      FILE *fo = fopen(dump, "w");
++      if (!fo) { fprintf(stderr, "GFPG_DUMP: nao abriu %s\n", dump); exit(4); }
++      long *ids = (long*)malloc(sizeof(long) * (size_t)(cst->cnt + 1));
++      for (unsigned long long q = 0; q < npat; q++) {
++        int n = 0;
++        for (unsigned v = 0; v < nvec; v++) {
++          unsigned long long w = pat[q * nvec + v];
++          while (w) { int b = __builtin_ctzll(w); w &= w - 1;
++            ids[n++] = atol(ib_name(tbg_base(tabag), cst->heads[v * 64 + b].item)); }
++        }
++        for (int a = 1; a < n; a++) { long x = ids[a]; int c = a - 1;
++          while (c >= 0 && ids[c] > x) { ids[c+1] = ids[c]; c--; } ids[c+1] = x; }
++        for (int a = 0; a < n; a++) fprintf(fo, "%ld ", ids[a]);
++        fprintf(fo, "(%u)\n", frq[q]);
++      }
++      fclose(fo); free(ids);
++    }
++  }
+ 
+ 
+   if (rd.fim16)                 /* if a 16-items machine was used, */
+@@ -2657,6 +2687,8 @@
+   tabag = tbg_create(ibase);    /* create a transaction bag */
+   if (!tabag) error(E_NOMEM);   /* to store the transactions */
+   CLOCK(t);                     /* start timer, open input file */
++  struct timeval gfpg_t0, gfpg_t1, gfpg_t2; /* relogio de parede das etapas na CPU */
++  gettimeofday(&gfpg_t0, NULL);
+   if (trd_open(tread, NULL, fn_inp) != 0)
+     error(E_FOPEN, trd_name(tread));
+   MSG(stderr, "reading %s ... ", trd_name(tread));
+@@ -2682,8 +2714,12 @@
+ 
+   /* --- find frequent item sets/association rules --- */
+   mode |= FPG_VERBOSE|FPG_NOCLEAN;
++  gettimeofday(&gfpg_t1, NULL);
+   k = fpg_data(tabag, target, smin, zmin, eval, algo, mode, sort);
+   if (k) error(k);              /* prepare data for FP-growth */
++  gettimeofday(&gfpg_t2, NULL);
++  printf("GFPG_T leitura_us %ld\n", (long)((gfpg_t1.tv_sec - gfpg_t0.tv_sec) * 1000000L + (gfpg_t1.tv_usec - gfpg_t0.tv_usec)));
++  printf("GFPG_T preprocessamento_us %ld\n", (long)((gfpg_t2.tv_sec - gfpg_t1.tv_sec) * 1000000L + (gfpg_t2.tv_usec - gfpg_t1.tv_usec)));
+   report = isr_create(ibase);   /* create an item set reporter */
+   if (!report) error(E_NOMEM);  /* and configure it */
+   isr_setsize(report,        zmin, zmax);
+diff -ruN a/fpgrowth/src/gpu_fpg.cu b/fpgrowth/src/gpu_fpg.cu
+--- a/fpgrowth/src/gpu_fpg.cu
++++ b/fpgrowth/src/gpu_fpg.cu
+@@ -1,3 +1,4 @@
++#include <cub/cub.cuh>
+ #include <thrust/sort.h>
+ #include <thrust/random.h>
+ #include <thrust/device_ptr.h>
+@@ -11,7 +12,6 @@
+ #include "fpgrowth.h"
+ #include <assert.h>
+ #include <sys/time.h>
+-#include <cub/cub.cuh>
+ 
+ __device__ __host__ unsigned int round_up_pow2(unsigned int v){
+ 	v--;
+@@ -25,7 +25,9 @@
+ }
+ 
+ #define ENABLE_ASSERT 0
++#ifndef HASH_LOAD_FACTOR
+ #define HASH_LOAD_FACTOR (1.0f)
++#endif
+ #define NULL_NODE (NULL)
+ #define STOP_NODE (0xFFFFFFFF)
+ #define SPLIT_NODE (-2)
+@@ -33,7 +35,7 @@
+ #define STOP_LEN	(1)
+ #define PAT_LEN	(1)
+ #define PATTERN_INFO_LEN (PAT_LEN+STOP_LEN+FREQ_LEN)
+-#define MAX_DEPTH (300)
++#define MAX_DEPTH (2048)
+ //the size of ia size is based on the
+ #define IA_SIZE_BASE_ITEM	(0)
+ //the size of ia size is summation of all items
+@@ -56,6 +58,11 @@
+       if (abort) exit(code);
+    }
+ }
++static int gfpg_block_size(){ /* GFPG_BLOCK: tamanho do bloco (README: 32..1024 por base) */
++	static int b = 0;
++	if(!b){ const char *e = getenv("GFPG_BLOCK"); b = e ? atoi(e) : 512; if(b<=0) b = 512; }
++	return b;
++}
+ int *d_dummy;
+ __host__ void gpu_dummy_alloc_thread(){
+ 	CUDA_CHECK_RETURN(cudaMalloc((void**) &d_dummy, sizeof(int)));
+@@ -91,6 +98,20 @@
+ 
+ unsigned int result_size = 0;
+ void *h_res ;
++/* despejo opcional da saida (GFPG_DUMP), feito depois da medicao */
++static void *gfpg_d_res; static unsigned gfpg_nvec; static unsigned long long gfpg_npat;
++size_t gfpg_freq_offset();
++/* pat[i*nvec .. i*nvec+nvec-1]: bitmap do padrao i (bit k = k-esimo item frequente) */
++int gfpg_fetch(unsigned long long **pat, unsigned **freq, unsigned long long *n, unsigned *nvec){
++	*n = gfpg_npat; *nvec = gfpg_nvec;
++	*pat = (unsigned long long*)malloc((1 + gfpg_npat*gfpg_nvec)*sizeof(unsigned long long));
++	*freq = (unsigned*)malloc((gfpg_npat+1)*sizeof(unsigned));
++	if(!*pat || !*freq) return -1;
++	if(cudaMemcpy(*pat, gfpg_d_res, (1 + gfpg_npat*gfpg_nvec)*sizeof(unsigned long long), cudaMemcpyDeviceToHost) != cudaSuccess) return -1;
++	if(cudaMemcpy(*freq, (char*)gfpg_d_res + gfpg_freq_offset(), gfpg_npat*sizeof(unsigned), cudaMemcpyDeviceToHost) != cudaSuccess) return -1;
++	*pat += 1; /* pula o contador */
++	return 0;
++}
+ 
+ 
+ #define NUM_THREAD_BUILD_TAB (512)
+@@ -185,7 +206,11 @@
+ #if DBG_HASH
+ 			printf("<%u, %u> HIT(TRY:%d) #m=%u add item:%d nid:%u at %u ret %u (%p) val:%d\n",blockIdx.x, threadIdx.x, retry, num_slot, item, nidx, idx, ret, &idx_tab[idx],val);
+ #endif
++#ifdef GFPG_FIX_RACE
++			atomicAdd_block(&cnt_tab[idx], val); /* contador zerado na criacao da tabela */
++#else
+ 			atomicExch_block(&cnt_tab[idx], val);
++#endif
+ 			return ret;
+ 		}else if(ret == nidx){
+ 			atomicAdd_block(&cnt_tab[idx], val);
+@@ -210,7 +235,7 @@
+ }
+ 
+ 
+-__device__ void* block_init_array(unsigned int* __restrict__ base, const unsigned int len, const unsigned int val){
++__device__ void block_init_array(unsigned int* __restrict__ base, const unsigned int len, const unsigned int val){
+ 	unsigned int tid = threadIdx.x;
+ 	for(int i=tid; i<len; i+=blockDim.x){
+ 		base[i] = val;
+@@ -381,6 +406,9 @@
+    	//block_init_array(new_item_ia_arrays, new_iarray_len, strip_size, EMPTY_SLOT);
+ 
+    	block_init_array(new_item_ia_arrays, new_iarray_len, EMPTY_SLOT);
++#ifdef GFPG_FIX_RACE
++   	block_init_array(new_node_counts, new_iarray_len, 0);
++#endif
+    //	block_init_array(new_node_counts, new_iarray_len, 0);
+ //   	if(tid==0)
+   // 		memset(new_item_ia_arrays, 0xFF, new_iarray_len*sizeof(int));
+@@ -493,12 +521,26 @@
+  * #define MAX_REMAP (5000000-1)
+  *
+  * */
+-#define MAX_RO_SIZE (50<<20)
+-#define MAX_WO_SIZE (50<<20)
+-#define MAX_IO_SIZE (50<<20)
+-#define MAX_PAT_SIZE (200<<20)
+-#define MAX_FREQ_SIZE (100<<20)
+-#define MAX_REMAP (1000000-1)
++/* capacidade dos buffers de saida em MB, pelas variaveis de ambiente
++   GFPG_PAT_MB e GFPG_FREQ_MB (padrao = original: 200 e 100) */
++static int gfpg_env_mb(const char *name, int def){
++	const char *e = getenv(name); int v = e ? atoi(e) : def; return v > 0 ? v : def;
++}
++/* GFPG_CAP (ambiente): multiplica as capacidades fixas por nivel da BFS
++   (tabelas por nivel e seus offsets); padrao 1 = original. Os autores
++   ajustavam esses limites por base (comentario acima: chess 30%). */
++#define GFPG_CAP ((size_t)gfpg_env_mb("GFPG_CAP", 1))
++#define MAX_RO_SIZE ((size_t)(50<<20) * GFPG_CAP)
++#define MAX_WO_SIZE ((size_t)(50<<20) * GFPG_CAP)
++#define MAX_IO_SIZE ((size_t)(50<<20) * GFPG_CAP)
++__constant__ unsigned int c_max_remap[1];
++__constant__ unsigned int c_remap_cap[1]; /* entradas de remap ate o fim do pool */
++#define GFPG_PAT_MB gfpg_env_mb("GFPG_PAT_MB", 200)
++#define GFPG_FREQ_MB gfpg_env_mb("GFPG_FREQ_MB", 100)
++#define MAX_PAT_SIZE (((size_t)GFPG_PAT_MB)<<20)
++#define MAX_FREQ_SIZE (((size_t)GFPG_FREQ_MB)<<20)
++size_t gfpg_freq_offset(){ return MAX_PAT_SIZE; }
++#define MAX_REMAP ((unsigned)(1000000 * GFPG_CAP) - 1) /* so no host; no device: c_max_remap */
+ #define MAX_REMAP_SIZE ((MAX_REMAP+1)*sizeof(unsigned int))
+ #ifndef DBG_CAL_OFFSET
+ #define DBG_CAL_OFFSET	0
+@@ -510,7 +552,11 @@
+ 	unsigned int tid = threadIdx.x + blockDim.x * blockIdx.x; // a thread = a block
+ 	unsigned int *remap_size = remap_raw;
+ 	unsigned int *remap = remap_size + 1;
+-	assert(*remap_size<MAX_REMAP);
++	assert(*remap_size<c_max_remap[0]);
++	/* remap[tid] e indexado por tid ate o total de tabelas do nivel; alem de
++	   MAX_REMAP ele invade a regiao ro (nao usada) do pool, o que e inofensivo,
++	   mas alem do fim do pool o original escreveria fora em silencio */
++	assert(tid >= *tab_in || tid < c_remap_cap[0]);
+ 	unsigned int* __restrict__ idx_offset_size = pre_idx_offset_raw;
+ 	const unsigned int* __restrict__ idx_offset= idx_offset_size + 1;
+ 	const unsigned long long* __restrict__ pre_wo_offset= pre_wo_raw + 1;
+@@ -717,8 +763,12 @@
+ 
+ 	void *buf_pool;
+ 
+-	unsigned int total_buf_size = (MAX_WO_SIZE+MAX_IO_SIZE)*2 + MAX_RO_SIZE + MAX_REMAP_SIZE;
++	size_t total_buf_size = (MAX_WO_SIZE+MAX_IO_SIZE)*2 + MAX_RO_SIZE + MAX_REMAP_SIZE;
+ 	CUDA_CHECK_RETURN(cudaMalloc((void**) &buf_pool, total_buf_size));
++	{ unsigned int mr = MAX_REMAP; CUDA_CHECK_RETURN(cudaMemcpyToSymbol(c_max_remap, &mr, sizeof(unsigned int)));
++	  /* remap comeca em IO + IO/2 + 2*WO bytes (aritmetica de ponteiros abaixo) */
++	  unsigned int rc = (unsigned int)((total_buf_size - (MAX_IO_SIZE + MAX_IO_SIZE/2 + 2*MAX_WO_SIZE)) / sizeof(unsigned int) - 1);
++	  CUDA_CHECK_RETURN(cudaMemcpyToSymbol(c_remap_cap, &rc, sizeof(unsigned int))); }
+ 	unsigned int *d_idx_offset_raw, *d_tmp_idx_offset_raw, *d_remap_raw, *d_ro_raw;
+ 	unsigned long long *d_wo_raw, *d_tmp_wo_raw;
+ 	d_idx_offset_raw = (unsigned int*)buf_pool;
+@@ -816,7 +866,7 @@
+ 		}
+ 		printf("kernel_fpg_iter\n");
+ 
+-		kernel_fpg_iter_gtree<<<new_global_num_fi,512>>>(d_tab_in,d_tab_out,d_tab_in_offset,d_tab_out_offset,
++		kernel_fpg_iter_gtree<<<new_global_num_fi,gfpg_block_size()>>>(d_tab_in,d_tab_out,d_tab_in_offset,d_tab_out_offset,
+ 						cst->d_gtree, smin, d_bid_offset_raw, d_write_offset_remap, d_pat, d_freq, cst->cnt, d_wide_tab_id);
+ 		//printf("%s\n",cudaGetErrorString(cudaGetLastError()));
+ 		if(!num_wo)
+@@ -857,6 +907,14 @@
+ 	CUDA_CHECK_RETURN(cudaMemcpy(h_res, d_res, sizeof(unsigned long long), cudaMemcpyDeviceToHost));
+ 	unsigned long long *h_pat = (unsigned long long*)h_res;
+ 	printf("CUDA #pat = %llu\n",h_pat[0]);
++	/* estouro dos buffers fixos de saida: o prototipo escreve fora sem checar */
++	if((1 + h_pat[0] * num_res_vector) * sizeof(unsigned long long) > MAX_PAT_SIZE
++	   || h_pat[0] * sizeof(unsigned int) > MAX_FREQ_SIZE){
++		fprintf(stderr, "GFPG_OVERFLOW #pat=%llu nvec=%u pat_mb=%d freq_mb=%d\n",
++			h_pat[0], num_res_vector, GFPG_PAT_MB, GFPG_FREQ_MB);
++		exit(3);
++	}
++	gfpg_d_res = d_res; gfpg_nvec = num_res_vector; gfpg_npat = h_pat[0];
+ 	return (long) h_res;
+ }
+ 
+diff -ruN a/fpgrowth/src/makefile b/fpgrowth/src/makefile
+--- a/fpgrowth/src/makefile
++++ b/fpgrowth/src/makefile
+@@ -23,9 +23,9 @@
+ TRACTDIR = ../../tract/src
+ APRIDIR  = ../../apriori/src
+ 
+-CC       = g++ -std=c++11
++CC       = g++-13 -std=c++11
+ # CC       = g++
+-CFBASE   = -Wall -Wextra -Wno-unused-parameter -Wconversion \
++CFBASE   = -Werror=return-type -Wall -Wextra -Wno-unused-parameter -Wconversion \
+            -pedantic -c $(ADDFLAGS) -fpermissive
+ #CFLAGS   = $(CFBASE) -DNDEBUG -O0 -g  -funroll-loops -std=c11
+ CFLAGS   = $(CFBASE) -O3  -funroll-loops 
+@@ -33,11 +33,11 @@
+ # CFLAGS   = $(CFBASE) -DNDEBUG -O3 -funroll-loops -DBENCH
+ # CFLAGS   = $(CFBASE) -g
+ # CFLAGS   = $(CFBASE) -g -DSTORAGE
+-INCS     = -I$(UTILDIR) -I$(MATHDIR) -I$(TRACTDIR) -I$(APRIDIR) -I/usr/local/cuda/include
++INCS     = -I$(UTILDIR) -I$(MATHDIR) -I$(TRACTDIR) -I$(APRIDIR) 
+ #LD       = g++ 
+ LD		= nvcc
+-LDFLAGS  = $(ADDFLAGS) -pg  -arch=sm_61
+-LIBS     = -lm -L/usr/local/cuda/lib64 -lcudart -lcuda -lcudadevrt  
++LDFLAGS  = $(ADDFLAGS) -arch=sm_89 -ccbin g++-13
++LIBS     = -lm  -lcudart -lcuda -lcudadevrt  
+ 
+ # ADDOBJS  = $(UTILDIR)/storage.o
+ 
+@@ -94,7 +94,7 @@
+ 	$(CC) -MM $(CFLAGS) $(INCS) -DFPGPSP_MAIN fpgpsp.c > pspmain.d
+ 
+ gpu_fpg.o: gpu_fpg.cu fpgrowth.h
+-	nvcc -I/home/lennox/CUDA-SAMPLE/NVIDIA_CUDA-9.0_Samples/common/inc $(INCS) -Icub/ -O3 -std=c++11 -lineinfo   -v  -arch=sm_61  -rdc=true -dlink  -c gpu_fpg.cu -o $@
++	nvcc -ccbin g++-13 $(INCS) $(NVFLAGS) -O3 -std=c++17 -lineinfo -arch=sm_89 -c gpu_fpg.cu -o $@
+ 
+ #	nvcc -I/home/lennox/CUDA-SAMPLE/NVIDIA_CUDA-8.0_Samples/common/inc -I/home/lennox/work/fp-growth-brog/fpgrowth/src/cudpp-2.3/cudpp/include $(INCS) -Icub/ -O0 -G -g  -lineinfo   -v -optf /home/lennox/work/fpg-lvl-cuda/opt  --library-path=cudpp-2.3/cudpp/lib --library=cudpp_hash --library=cudpp -arch=sm_50  -rdc=true -dlink  -c gpu_fpg.cu -o $@
+ 
+diff -ruN a/math/src/makefile b/math/src/makefile
+--- a/math/src/makefile
++++ b/math/src/makefile
+@@ -16,11 +16,11 @@
+ UTILDIR  = ../../util/src
+ TRACTDIR = ../../tract/src
+ 
+-CC       = gcc -std=c99
++CC       = g++-13 -std=c++11
+ # CC       = g++
+ CFBASE   = -Wall -Wextra -Wno-unused-parameter -Wconversion \
+            -pedantic -c $(ADDFLAGS)
+-CFLAGS   = $(CFBASE) -DNDEBUG -O3 -funroll-loops
++CFLAGS   = $(CFBASE) -DNDEBUG -O3 -funroll-loops -fpermissive
+ # CFLAGS   = $(CFBASE) -g
+ 
+ LD       = gcc
+diff -ruN a/tract/src/makefile b/tract/src/makefile
+--- a/tract/src/makefile
++++ b/tract/src/makefile
+@@ -21,11 +21,11 @@
+ UTILDIR = ../../util/src
+ MATHDIR = ../../math/src
+ 
+-CC      = gcc -std=c99
++CC       = g++-13 -std=c++11
+ # CC      = g++
+ CFBASE  = -Wall -Wextra -Wno-unused-parameter -Wconversion \
+           -pedantic -c $(ADDFLAGS)
+-CFLAGS  = $(CFBASE) -DNDEBUG -O3 -funroll-loops
++CFLAGS  = $(CFBASE) -DNDEBUG -O3 -funroll-loops -fpermissive
+ # CFLAGS  = $(CFBASE) -DNDEBUG -O3 -funroll-loops -DALIGN8
+ # CFLAGS  = $(CFBASE) -g
+ # CFLAGS  = $(CFBASE) -g -DSTORAGE
+diff -ruN a/util/src/makefile b/util/src/makefile
+--- a/util/src/makefile
++++ b/util/src/makefile
+@@ -19,7 +19,7 @@
+ THISDIR = ../../util/src
+ 
+ #CC      = gcc -std=c99
+- CC      = g++
++CC       = g++-13 -std=c++11
+ CFBASE  = -Wall -Wextra -Wno-unused-parameter -Wconversion \
+           -pedantic -c $(ADDFLAGS) -fpermissive
+ CFLAGS  = $(CFBASE) -DNDEBUG -O3 -funroll-loops

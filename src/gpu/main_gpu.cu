@@ -3,7 +3,7 @@
 //              [--grain auto|N] [--grain-min N] [--fila-demanda K] [--out saida.txt] [--dump-tree arvore.txt] [--debug]
 //              [--count-bench N] [--device D] [--name dataset] [--no-mine]
 //              [--block-stats blocos.csv] [--task-log tarefas.csv] [--arena-kb K] [--pool-mb M] [--queue Q] [--two-pass]
-//              [--split-min N] [--prebuild-min N] [--prebuild-rel X] [--prebuild-amostra S] [--prebuild-lmin L] [--blocks N] [--no-output] [--out-order canonical|any]
+//              [--split-min N] [--prebuild-min N] [--prebuild-rel X] [--prebuild-amostra S] [--prebuild-lmin L] [--blocks N] [--smem-kb K] [--no-output] [--out-order canonical|any]
 //              [--build-sort auto|merge|radix] [--estouros lote|serie]
 // --no-output: só mineração; nenhum itemset é escrito nem copiado para o host, e
 // o resumo da saída (contagem, soma dos suportes, hash; summary.hpp) vai para o stderr.
@@ -166,6 +166,7 @@ int main(int argc, char** argv) try {
     mopt.prebuild_amostra = int(args.get_long("prebuild-amostra", mopt.prebuild_amostra));
     mopt.prebuild_lmin = args.get_double("prebuild-lmin", mopt.prebuild_lmin);
     mopt.max_blocks = int(args.get_long("blocks", mopt.max_blocks));
+    mopt.smem_kb = int(args.get_long("smem-kb", mopt.smem_kb));
     const std::string estouros = args.get("estouros", "lote");
     if (estouros != "lote" && estouros != "serie") throw std::runtime_error("--estouros deve ser lote ou serie");
     mopt.ovf_batch = estouros == "lote";
