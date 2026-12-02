@@ -97,3 +97,17 @@ target_compile_definitions(fpg_eclat_gpu PRIVATE FPG_VERTICAL_ALGO=1)
 target_link_libraries(fpg_eclat_gpu PRIVATE fpg_vertical_lib fpg_seq_lib)
 
 target_link_libraries(tests PRIVATE fpg_vertical_lib)
+
+# FP-Growth em GPU da literatura sem código público, reimplementados a partir
+# dos artigos (src/baselines/literatura.cuh): Jiang e Meng 2017 (PFP-growth) e
+# Arour e Belkahla 2014 (gpuFP-growth+).
+add_library(fpg_literatura_lib STATIC src/baselines/jiang.cu src/baselines/arour.cu)
+target_link_libraries(fpg_literatura_lib PUBLIC fpg_seq_lib CUDA::cudart)
+
+add_executable(fpg_jiang_gpu src/baselines/main_literatura.cu)
+target_compile_definitions(fpg_jiang_gpu PRIVATE FPG_LIT_ALGO=0)
+target_link_libraries(fpg_jiang_gpu PRIVATE fpg_literatura_lib)
+
+add_executable(fpg_arour_gpu src/baselines/main_literatura.cu)
+target_compile_definitions(fpg_arour_gpu PRIVATE FPG_LIT_ALGO=1)
+target_link_libraries(fpg_arour_gpu PRIVATE fpg_literatura_lib)

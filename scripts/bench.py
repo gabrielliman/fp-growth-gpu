@@ -52,6 +52,9 @@ IMPLS = {
     "gpu_gfpg": ["fpg_gfpg"],             # GFPG-LLMA (Wu et al., 2019), com a correção da corrida no hash
     "gpu_gfpg_orig": ["fpg_gfpg", "--variant", "orig"],  # GFPG-LLMA como os autores publicaram
     "gpu_nusy": ["fpg_nusy"],             # fpgrowth-cuda (nusyislam): híbrido CPU (OpenMP) + GPU
+    # FP-Growth em GPU da literatura sem código, reimplementados (src/baselines/literatura.cuh):
+    "gpu_jiang": ["fpg_jiang_gpu"],       # PFP-growth (Jiang e Meng, 2017): ElePos por níveis na GPU
+    "gpu_arour": ["fpg_arour_gpu"],       # gpuFP-growth+ (Arour e Belkahla, 2014): FP-array, um bloco por lista
 }
 # Ablação: cada variante desliga uma otimização da versão final (dinâmica,
 # grain auto, pré-construção, estouros em lote, passada única, construção por
