@@ -132,6 +132,8 @@ Alvos gerados em `build/`:
 | `fpg_gpu` | FP-Growth com contagem, pré-processamento, construção e mineração na GPU |
 | `fpg_apriori_gpu` | Apriori em GPU (estilo GPApriori) |
 | `fpg_eclat_gpu` | Eclat em GPU (estilo Frontier Expansion) |
+| `fpg_jiang_gpu` | PFP-growth de Jiang e Meng (2017), reimplementado |
+| `fpg_arour_gpu` | gpuFP-growth+ de Arour e Belkahla (2014), reimplementado em CUDA |
 | `tests` | suíte de testes de corretude |
 | `microbench` | banda D2D, banda H2D e radix sort de referência |
 | `fpg_canon` | converte uma saída `itens (suporte)` em qualquer ordem para a forma canônica |
@@ -262,11 +264,14 @@ cuja saída não cabe na RAM (kosarak abaixo de 0,0008).
   (`third_party/borgelt/`) recebe só um patch de medição em `build_borgelt.sh`
   (relógio de parede, resolução de 1 µs).
 
-### 4.6.1 FP-Growth em GPU de terceiros: GFPG-LLMA e fpgrowth-cuda
+### 4.6.1 FP-Growth em GPU de terceiros: GFPG-LLMA, fpgrowth-cuda e reimplementações
 
 ```bash
 ./build/fpg_gfpg data/kosarak.dat --minsup 0.002 --out gfpg.txt [--variant orig]
 ./build/fpg_nusy data/kosarak.dat --minsup 0.002 --out nusy.txt
+./build/fpg_jiang_gpu data/kosarak.dat --minsup 0.002 --out jiang.txt
+./build/fpg_arour_gpu data/kosarak.dat --minsup 0.002 --out arour.txt
+./scripts/valida_literatura.sh build "common low"   # as duas reimplementações contra o sequencial
 PY=$PY ./scripts/bench_terceiros.sh            # common, low e large -> results/comparacao_gpu/
 $PY scripts/relatorio_terceiros.py             # results/comparacao_gpu/relatorio.md
 ```
@@ -281,6 +286,14 @@ $PY scripts/relatorio_terceiros.py             # results/comparacao_gpu/relatori
 - `fpg_nusy`: fpgrowth-cuda (árvore e recursão na CPU com OpenMP, contagens na
   GPU), sem alterações; etapas `leitura`, `construcao`, `mineracao`, `escrita`
   e `total` do próprio binário.
+- `fpg_jiang_gpu` e `fpg_arour_gpu`: reimplementações dos artigos de Jiang e
+  Meng (PFP-growth, 2017) e Arour e Belkahla (gpuFP-growth+, 2014), que não têm
+  código. Contagem, pré-processamento e `construcao` (FP-tree e FP-array) na
+  CPU, como nos artigos; `mineracao` na GPU; `transferencia_d2h` traz os
+  itemsets e monta a lista; `escrita` grava a saída canônica. O PFP-growth
+  falha com "memória da GPU insuficiente" quando os candidatos de um nível não
+  cabem. Desenho e escolhas em `src/baselines/literatura.cuh` e
+  `third_party/README_terceiros.md`.
 - O cuda-fp-growth (estilo Wang e Yuan) não roda: ver
   `third_party/README_terceiros.md`.
 
@@ -440,7 +453,7 @@ do sequencial; uma diferença marca a medida como inválida (`valido=0`).
 | Comando | O que mede | Gera |
 | --- | --- | --- |
 | `$PY scripts/bench_build.py` | construção da árvore GPU × sequencial, com subetapas (`--no-mine`) | `build.csv` |
-| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`, e as de terceiros `gpu_gfpg`, `gpu_gfpg_orig`, `gpu_nusy`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório) em todas as configurações | `raw.csv`, `runs.csv` |
+| `$PY scripts/bench.py main` | todas as implementações (`seq`, `cpu_borgelt`, `cpu_omp`, `gpu_static`, `gpu_dynamic`, `gpu_apriori`, `gpu_eclat`, e as de terceiros `gpu_gfpg`, `gpu_gfpg_orig`, `gpu_nusy`, `gpu_jiang`, `gpu_arour`; `FPG_IMPLS` restringe as implementações e `FPG_DATASETS` os datasets; `FPG_RESULTS_DIR` grava noutro diretório) em todas as configurações | `raw.csv`, `runs.csv` |
 | `$PY scripts/bench.py threads` | `fpg_omp` com 1, 2, 4, 8, 12 e 24 threads no suporte `MID`, com a carga da máquina | `threads.csv` |
 | `$PY scripts/bench.py grain` | dinâmica com grain 0, 16, 64, 256, 1024, 4096 e `auto` no suporte `MID` | `grain.csv` |
 | `$PY scripts/bench_grain.py` | dinâmica `--no-output` com vários grains (`GRAINS=0,8,…,auto,auto/G/K`; `auto/G/K` = `--grain-min G --fila-demanda K`) em todas as configurações dos três conjuntos, com itens frequentes, nós e transações | `results/grain_auto/varredura.csv` |

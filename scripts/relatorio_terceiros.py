@@ -28,7 +28,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get('FPG_COMP_DIR') or os.path.join(ROOT, 'results', 'comparacao_gpu')
 SETS = [("common", "suportes da literatura"), ("low", "suportes reduzidos"), ("large", "bases grandes")]
 NOSSO = "gpu_dynamic"
-OUTROS = [("gpu_gfpg", "GFPG-LLMA"), ("gpu_nusy", "fpgrowth-cuda")]
+OUTROS = [("gpu_gfpg", "GFPG-LLMA"), ("gpu_nusy", "fpgrowth-cuda"), ("gpu_jiang", "PFP-growth"),
+          ("gpu_arour", "gpuFP-growth+")]
 NOMES = dict([(NOSSO, "nosso")] + OUTROS + [("gpu_gfpg_orig", "GFPG-LLMA original")])
 
 
@@ -94,7 +95,8 @@ def motivos(log_path):
             mot = f.group(1).strip()
         elif "GPUTREE_ITEM_BITS" in resto:
             mot = "ids de item acima de GPUTREE_ITEM_BITS (13 bits)"
-        elif "out of memory" in resto or "rc=-9" in resto or "rc=137" in resto:
+        elif ("out of memory" in resto or "memória da GPU" in resto or "rc=-9" in resto
+              or "rc=137" in resto):
             mot = "memória"
         else:
             mot = st.lower()
@@ -175,6 +177,10 @@ def main():
               "correção da corrida no hash (`third_party/gfpg/README.md`); a original não dá saída correta.",
               "- **fpgrowth-cuda** (nusyislam, 2026): árvore e recursão na CPU com OpenMP (24 threads); "
               "contagens na GPU.",
+              "- **PFP-growth** (Jiang e Meng, 2017) e **gpuFP-growth+** (Arour e Belkahla, 2014): sem código "
+              "público, reimplementados a partir dos artigos (`src/baselines/literatura.cuh`). Contagem, "
+              "pré-processamento, FP-tree e FP-array na CPU; mineração na GPU (PFP-growth: candidatos por níveis; "
+              "gpuFP-growth+: um bloco por lista de item, projeção em profundidade).",
               "- **cuda-fp-growth** (yhf8377, 2016; desenho de Wang e Yuan 2014): não roda — falha nos próprios "
               "testes unitários e nenhuma configuração cabe nos limites (um bloco; tabela de cabeçalho em memória "
               "compartilhada). Ver `third_party/README_terceiros.md`."]
