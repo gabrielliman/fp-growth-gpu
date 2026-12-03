@@ -128,10 +128,12 @@ void check_fits(int64_t n_cand, int64_t n_entries) {
     CUDA_CHECK(cudaMemPoolTrimTo(pool, 0));
     size_t fr = 0, tot = 0;
     CUDA_CHECK(cudaMemGetInfo(&fr, &tot));
-    // chave + valor (16 B), cópia da ordenação (16 B), segmentos e destinos
-    // (12 B), mais o ElePos seguinte (até 12 B por candidato).
-    const double need = double(n_cand) * 56.0 + double(n_entries) * 8.0;
-    if (need > 0.92 * double(fr))
+    // Limite inferior do pico: chave + valor (16 B por candidato) e o buffer
+    // da ordenação (mais 16 B), além do ElePos atual (12 B por entrada). Abaixo
+    // disso a tentativa é feita; se a agregação ainda estourar, a falta de
+    // memória aparece na própria alocação.
+    const double need = double(n_cand) * 32.0 + double(n_entries) * 12.0;
+    if (need > double(fr))
         throw std::runtime_error("memória da GPU insuficiente: " + std::to_string(n_cand) + " candidatos (" +
                                  std::to_string(int64_t(need / 1048576)) + " MB, livres " +
                                  std::to_string(int64_t(fr / 1048576)) + " MB)");
