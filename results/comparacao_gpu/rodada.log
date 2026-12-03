@@ -1578,3 +1578,902 @@ gpu_gfpg     accidents   0.1      rep=2 total=     880.3 ms OK
 gpu_gfpg     accidents   0.1      rep=3 total=     893.7 ms OK
 gpu_gfpg     accidents   0.1      rep=4 total=     885.8 ms OK
 gpu_gfpg     accidents   0.1      rep=5 total=     885.9 ms OK
+== common (gpu_jiang,gpu_arour) 2026-12-02T23:54:16Z
+gpu_jiang    chess       0.8      rep=1 total=      13.3 ms OK
+gpu_jiang    chess       0.8      rep=2 total=      11.3 ms OK
+gpu_jiang    chess       0.8      rep=3 total=      11.1 ms OK
+gpu_jiang    chess       0.8      rep=4 total=      11.4 ms OK
+gpu_jiang    chess       0.8      rep=5 total=      11.0 ms OK
+gpu_arour    chess       0.8      rep=1 total=      12.4 ms OK
+gpu_arour    chess       0.8      rep=2 total=      12.3 ms OK
+gpu_arour    chess       0.8      rep=3 total=      12.4 ms OK
+gpu_arour    chess       0.8      rep=4 total=      12.4 ms OK
+gpu_arour    chess       0.8      rep=5 total=      12.4 ms OK
+gpu_jiang    chess       0.7      rep=1 total=      22.4 ms OK
+gpu_jiang    chess       0.7      rep=2 total=      22.8 ms OK
+gpu_jiang    chess       0.7      rep=3 total=      20.7 ms OK
+gpu_jiang    chess       0.7      rep=4 total=      23.6 ms OK
+gpu_jiang    chess       0.7      rep=5 total=      21.5 ms OK
+gpu_arour    chess       0.7      rep=1 total=      36.5 ms OK
+gpu_arour    chess       0.7      rep=2 total=      34.7 ms OK
+gpu_arour    chess       0.7      rep=3 total=      35.2 ms OK
+gpu_arour    chess       0.7      rep=4 total=      37.3 ms OK
+gpu_arour    chess       0.7      rep=5 total=      36.1 ms OK
+gpu_jiang    chess       0.6      rep=1 total=      61.9 ms OK
+gpu_jiang    chess       0.6      rep=2 total=      61.9 ms OK
+gpu_jiang    chess       0.6      rep=3 total=      61.8 ms OK
+gpu_jiang    chess       0.6      rep=4 total=      61.0 ms OK
+gpu_jiang    chess       0.6      rep=5 total=      62.7 ms OK
+gpu_arour    chess       0.6      rep=1 total=     117.8 ms OK
+gpu_arour    chess       0.6      rep=2 total=     116.5 ms OK
+gpu_arour    chess       0.6      rep=3 total=     118.9 ms OK
+gpu_arour    chess       0.6      rep=4 total=     117.2 ms OK
+gpu_arour    chess       0.6      rep=5 total=     116.3 ms OK
+gpu_jiang    chess       0.5      rep=1 total=     473.1 ms OK
+gpu_jiang    chess       0.5      rep=2 total=     477.5 ms OK
+gpu_jiang    chess       0.5      rep=3 total=     474.4 ms OK
+gpu_jiang    chess       0.5      rep=4 total=     471.0 ms OK
+gpu_jiang    chess       0.5      rep=5 total=     466.2 ms OK
+gpu_arour    chess       0.5      rep=1 total=     664.1 ms OK
+gpu_arour    chess       0.5      rep=2 total=     661.8 ms OK
+gpu_arour    chess       0.5      rep=3 total=     661.3 ms OK
+gpu_arour    chess       0.5      rep=4 total=     664.1 ms OK
+gpu_arour    chess       0.5      rep=5 total=     673.2 ms OK
+gpu_jiang    mushroom    0.3      rep=1 total=      11.5 ms OK
+gpu_jiang    mushroom    0.3      rep=2 total=      10.8 ms OK
+gpu_jiang    mushroom    0.3      rep=3 total=      10.6 ms OK
+gpu_jiang    mushroom    0.3      rep=4 total=      10.7 ms OK
+gpu_jiang    mushroom    0.3      rep=5 total=      11.0 ms OK
+gpu_arour    mushroom    0.3      rep=1 total=      10.2 ms OK
+gpu_arour    mushroom    0.3      rep=2 total=      10.1 ms OK
+gpu_arour    mushroom    0.3      rep=3 total=      10.3 ms OK
+gpu_arour    mushroom    0.3      rep=4 total=      10.8 ms OK
+gpu_arour    mushroom    0.3      rep=5 total=      10.4 ms OK
+gpu_jiang    mushroom    0.2      rep=1 total=      28.7 ms OK
+gpu_jiang    mushroom    0.2      rep=2 total=      26.5 ms OK
+gpu_jiang    mushroom    0.2      rep=3 total=      27.7 ms OK
+gpu_jiang    mushroom    0.2      rep=4 total=      27.2 ms OK
+gpu_jiang    mushroom    0.2      rep=5 total=      29.5 ms OK
+gpu_arour    mushroom    0.2      rep=1 total=     118.8 ms OK
+gpu_arour    mushroom    0.2      rep=2 total=     115.8 ms OK
+gpu_arour    mushroom    0.2      rep=3 total=     116.7 ms OK
+gpu_arour    mushroom    0.2      rep=4 total=     118.6 ms OK
+gpu_arour    mushroom    0.2      rep=5 total=     115.5 ms OK
+gpu_jiang    mushroom    0.1      rep=1 total=     186.7 ms OK
+gpu_jiang    mushroom    0.1      rep=2 total=     185.5 ms OK
+gpu_jiang    mushroom    0.1      rep=3 total=     184.7 ms OK
+gpu_jiang    mushroom    0.1      rep=4 total=     183.8 ms OK
+gpu_jiang    mushroom    0.1      rep=5 total=     181.7 ms OK
+gpu_arour    mushroom    0.1      rep=1 total=     645.9 ms OK
+gpu_arour    mushroom    0.1      rep=2 total=     647.9 ms OK
+gpu_arour    mushroom    0.1      rep=3 total=     655.1 ms OK
+gpu_arour    mushroom    0.1      rep=4 total=     646.8 ms OK
+gpu_arour    mushroom    0.1      rep=5 total=     646.3 ms OK
+gpu_jiang    mushroom    0.05     rep=1 total=    1349.5 ms OK
+gpu_jiang    mushroom    0.05     rep=2 total=    1345.0 ms OK
+gpu_jiang    mushroom    0.05     rep=3 total=    1342.6 ms OK
+gpu_jiang    mushroom    0.05     rep=4 total=    1347.2 ms OK
+gpu_jiang    mushroom    0.05     rep=5 total=    1347.0 ms OK
+gpu_arour    mushroom    0.05     rep=1 total=    2701.4 ms OK
+gpu_arour    mushroom    0.05     rep=2 total=    2714.0 ms OK
+gpu_arour    mushroom    0.05     rep=3 total=    2701.7 ms OK
+gpu_arour    mushroom    0.05     rep=4 total=    2702.3 ms OK
+gpu_arour    mushroom    0.05     rep=5 total=    2733.3 ms OK
+gpu_jiang    accidents   0.8      rep=1 total=      69.1 ms OK
+gpu_jiang    accidents   0.8      rep=2 total=      67.7 ms OK
+gpu_jiang    accidents   0.8      rep=3 total=      67.5 ms OK
+gpu_jiang    accidents   0.8      rep=4 total=      67.9 ms OK
+gpu_jiang    accidents   0.8      rep=5 total=      69.0 ms OK
+gpu_arour    accidents   0.8      rep=1 total=      68.0 ms OK
+gpu_arour    accidents   0.8      rep=2 total=      66.5 ms OK
+gpu_arour    accidents   0.8      rep=3 total=      66.3 ms OK
+gpu_arour    accidents   0.8      rep=4 total=      67.5 ms OK
+gpu_arour    accidents   0.8      rep=5 total=      85.5 ms OK
+gpu_jiang    accidents   0.6      rep=1 total=     117.2 ms OK
+gpu_jiang    accidents   0.6      rep=2 total=     108.7 ms OK
+gpu_jiang    accidents   0.6      rep=3 total=     109.8 ms OK
+gpu_jiang    accidents   0.6      rep=4 total=     110.6 ms OK
+gpu_jiang    accidents   0.6      rep=5 total=     112.1 ms OK
+gpu_arour    accidents   0.6      rep=1 total=     114.0 ms OK
+gpu_arour    accidents   0.6      rep=2 total=     113.7 ms OK
+gpu_arour    accidents   0.6      rep=3 total=     112.7 ms OK
+gpu_arour    accidents   0.6      rep=4 total=     113.5 ms OK
+gpu_arour    accidents   0.6      rep=5 total=     114.9 ms OK
+gpu_jiang    accidents   0.4      rep=1 total=     266.4 ms OK
+gpu_jiang    accidents   0.4      rep=2 total=     262.5 ms OK
+gpu_jiang    accidents   0.4      rep=3 total=     264.5 ms OK
+gpu_jiang    accidents   0.4      rep=4 total=     261.7 ms OK
+gpu_jiang    accidents   0.4      rep=5 total=     259.6 ms OK
+gpu_arour    accidents   0.4      rep=1 total=     265.2 ms OK
+gpu_arour    accidents   0.4      rep=2 total=     257.1 ms OK
+gpu_arour    accidents   0.4      rep=3 total=     256.7 ms OK
+gpu_arour    accidents   0.4      rep=4 total=     257.0 ms OK
+gpu_arour    accidents   0.4      rep=5 total=     260.4 ms OK
+gpu_jiang    accidents   0.3      rep=1 total=     862.6 ms OK
+gpu_jiang    accidents   0.3      rep=2 total=     863.8 ms OK
+gpu_jiang    accidents   0.3      rep=3 total=     861.3 ms OK
+gpu_jiang    accidents   0.3      rep=4 total=     860.0 ms OK
+gpu_jiang    accidents   0.3      rep=5 total=     860.7 ms OK
+gpu_arour    accidents   0.3      rep=1 total=     599.2 ms OK
+gpu_arour    accidents   0.3      rep=2 total=     595.6 ms OK
+gpu_arour    accidents   0.3      rep=3 total=     598.3 ms OK
+gpu_arour    accidents   0.3      rep=4 total=     594.8 ms OK
+gpu_arour    accidents   0.3      rep=5 total=     592.9 ms OK
+gpu_jiang    T10I4D100K  0.01     rep=1 total=      62.8 ms OK
+gpu_jiang    T10I4D100K  0.01     rep=2 total=      64.3 ms OK
+gpu_jiang    T10I4D100K  0.01     rep=3 total=      62.2 ms OK
+gpu_jiang    T10I4D100K  0.01     rep=4 total=      62.6 ms OK
+gpu_jiang    T10I4D100K  0.01     rep=5 total=      65.8 ms OK
+gpu_arour    T10I4D100K  0.01     rep=1 total=      66.6 ms OK
+gpu_arour    T10I4D100K  0.01     rep=2 total=      62.9 ms OK
+gpu_arour    T10I4D100K  0.01     rep=3 total=      62.0 ms OK
+gpu_arour    T10I4D100K  0.01     rep=4 total=      64.2 ms OK
+gpu_arour    T10I4D100K  0.01     rep=5 total=      64.9 ms OK
+gpu_jiang    T10I4D100K  0.005    rep=1 total=      90.7 ms OK
+gpu_jiang    T10I4D100K  0.005    rep=2 total=      89.6 ms OK
+gpu_jiang    T10I4D100K  0.005    rep=3 total=      93.2 ms OK
+gpu_jiang    T10I4D100K  0.005    rep=4 total=      90.5 ms OK
+gpu_jiang    T10I4D100K  0.005    rep=5 total=      93.1 ms OK
+gpu_arour    T10I4D100K  0.005    rep=1 total=      87.3 ms OK
+gpu_arour    T10I4D100K  0.005    rep=2 total=      93.1 ms OK
+gpu_arour    T10I4D100K  0.005    rep=3 total=      90.6 ms OK
+gpu_arour    T10I4D100K  0.005    rep=4 total=      88.8 ms OK
+gpu_arour    T10I4D100K  0.005    rep=5 total=      92.3 ms OK
+gpu_jiang    T10I4D100K  0.002    rep=1 total=     105.9 ms OK
+gpu_jiang    T10I4D100K  0.002    rep=2 total=     103.5 ms OK
+gpu_jiang    T10I4D100K  0.002    rep=3 total=     104.3 ms OK
+gpu_jiang    T10I4D100K  0.002    rep=4 total=     103.7 ms OK
+gpu_jiang    T10I4D100K  0.002    rep=5 total=     106.8 ms OK
+gpu_arour    T10I4D100K  0.002    rep=1 total=      99.1 ms OK
+gpu_arour    T10I4D100K  0.002    rep=2 total=      97.7 ms OK
+gpu_arour    T10I4D100K  0.002    rep=3 total=      99.2 ms OK
+gpu_arour    T10I4D100K  0.002    rep=4 total=     100.0 ms OK
+gpu_arour    T10I4D100K  0.002    rep=5 total=      99.4 ms OK
+gpu_jiang    T10I4D100K  0.001    rep=1 total=     111.0 ms OK
+gpu_jiang    T10I4D100K  0.001    rep=2 total=     110.9 ms OK
+gpu_jiang    T10I4D100K  0.001    rep=3 total=     117.1 ms OK
+gpu_jiang    T10I4D100K  0.001    rep=4 total=     111.8 ms OK
+gpu_jiang    T10I4D100K  0.001    rep=5 total=     110.9 ms OK
+gpu_arour    T10I4D100K  0.001    rep=1 total=     101.5 ms OK
+gpu_arour    T10I4D100K  0.001    rep=2 total=     101.9 ms OK
+gpu_arour    T10I4D100K  0.001    rep=3 total=     100.5 ms OK
+gpu_arour    T10I4D100K  0.001    rep=4 total=     101.9 ms OK
+gpu_arour    T10I4D100K  0.001    rep=5 total=     101.1 ms OK
+gpu_jiang    retail      0.01     rep=1 total=      19.5 ms OK
+gpu_jiang    retail      0.01     rep=2 total=      21.1 ms OK
+gpu_jiang    retail      0.01     rep=3 total=      21.7 ms OK
+gpu_jiang    retail      0.01     rep=4 total=      21.1 ms OK
+gpu_jiang    retail      0.01     rep=5 total=      18.4 ms OK
+gpu_arour    retail      0.01     rep=1 total=      21.5 ms OK
+gpu_arour    retail      0.01     rep=2 total=      21.3 ms OK
+gpu_arour    retail      0.01     rep=3 total=      21.1 ms OK
+gpu_arour    retail      0.01     rep=4 total=      20.1 ms OK
+gpu_arour    retail      0.01     rep=5 total=      21.2 ms OK
+gpu_jiang    retail      0.005    rep=1 total=      26.2 ms OK
+gpu_jiang    retail      0.005    rep=2 total=      25.1 ms OK
+gpu_jiang    retail      0.005    rep=3 total=      29.6 ms OK
+gpu_jiang    retail      0.005    rep=4 total=      29.0 ms OK
+gpu_jiang    retail      0.005    rep=5 total=      25.6 ms OK
+gpu_arour    retail      0.005    rep=1 total=      27.2 ms OK
+gpu_arour    retail      0.005    rep=2 total=      27.7 ms OK
+gpu_arour    retail      0.005    rep=3 total=      27.2 ms OK
+gpu_arour    retail      0.005    rep=4 total=      25.0 ms OK
+gpu_arour    retail      0.005    rep=5 total=      24.8 ms OK
+gpu_jiang    retail      0.002    rep=1 total=      50.3 ms OK
+gpu_jiang    retail      0.002    rep=2 total=      47.8 ms OK
+gpu_jiang    retail      0.002    rep=3 total=      48.8 ms OK
+gpu_jiang    retail      0.002    rep=4 total=      50.1 ms OK
+gpu_jiang    retail      0.002    rep=5 total=      48.4 ms OK
+gpu_arour    retail      0.002    rep=1 total=      49.3 ms OK
+gpu_arour    retail      0.002    rep=2 total=      48.6 ms OK
+gpu_arour    retail      0.002    rep=3 total=      59.3 ms OK
+gpu_arour    retail      0.002    rep=4 total=      46.2 ms OK
+gpu_arour    retail      0.002    rep=5 total=      49.1 ms OK
+gpu_jiang    retail      0.001    rep=1 total=      58.8 ms OK
+gpu_jiang    retail      0.001    rep=2 total=      61.6 ms OK
+gpu_jiang    retail      0.001    rep=3 total=      61.3 ms OK
+gpu_jiang    retail      0.001    rep=4 total=      63.3 ms OK
+gpu_jiang    retail      0.001    rep=5 total=      57.7 ms OK
+gpu_arour    retail      0.001    rep=1 total=      56.5 ms OK
+gpu_arour    retail      0.001    rep=2 total=      57.7 ms OK
+gpu_arour    retail      0.001    rep=3 total=      59.5 ms OK
+gpu_arour    retail      0.001    rep=4 total=      57.2 ms OK
+gpu_arour    retail      0.001    rep=5 total=      59.0 ms OK
+gpu_jiang    kosarak     0.01     rep=1 total=     106.7 ms OK
+gpu_jiang    kosarak     0.01     rep=2 total=     107.3 ms OK
+gpu_jiang    kosarak     0.01     rep=3 total=     108.3 ms OK
+gpu_jiang    kosarak     0.01     rep=4 total=     108.5 ms OK
+gpu_jiang    kosarak     0.01     rep=5 total=     107.0 ms OK
+gpu_arour    kosarak     0.01     rep=1 total=     108.6 ms OK
+gpu_arour    kosarak     0.01     rep=2 total=     108.4 ms OK
+gpu_arour    kosarak     0.01     rep=3 total=     108.4 ms OK
+gpu_arour    kosarak     0.01     rep=4 total=     110.5 ms OK
+gpu_arour    kosarak     0.01     rep=5 total=     114.3 ms OK
+gpu_jiang    kosarak     0.005    rep=1 total=     187.9 ms OK
+gpu_jiang    kosarak     0.005    rep=2 total=     186.8 ms OK
+gpu_jiang    kosarak     0.005    rep=3 total=     188.3 ms OK
+gpu_jiang    kosarak     0.005    rep=4 total=     187.7 ms OK
+gpu_jiang    kosarak     0.005    rep=5 total=     187.4 ms OK
+gpu_arour    kosarak     0.005    rep=1 total=     182.1 ms OK
+gpu_arour    kosarak     0.005    rep=2 total=     181.5 ms OK
+gpu_arour    kosarak     0.005    rep=3 total=     184.6 ms OK
+gpu_arour    kosarak     0.005    rep=4 total=     182.2 ms OK
+gpu_arour    kosarak     0.005    rep=5 total=     184.9 ms OK
+gpu_jiang    kosarak     0.002    rep=1 total=     860.7 ms OK
+gpu_jiang    kosarak     0.002    rep=2 total=     860.3 ms OK
+gpu_jiang    kosarak     0.002    rep=3 total=     858.6 ms OK
+gpu_jiang    kosarak     0.002    rep=4 total=     865.4 ms OK
+gpu_jiang    kosarak     0.002    rep=5 total=     861.8 ms OK
+gpu_arour    kosarak     0.002    rep=1 total=     462.4 ms OK
+gpu_arour    kosarak     0.002    rep=2 total=     460.3 ms OK
+gpu_arour    kosarak     0.002    rep=3 total=     484.5 ms OK
+gpu_arour    kosarak     0.002    rep=4 total=     462.1 ms OK
+gpu_arour    kosarak     0.002    rep=5 total=     466.0 ms OK
+gpu_jiang    kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_arour    kosarak     0.001    rep=1 total=    1974.8 ms OK
+gpu_arour    kosarak     0.001    rep=2 total=    1920.8 ms OK
+gpu_arour    kosarak     0.001    rep=3 total=    1953.3 ms OK
+gpu_arour    kosarak     0.001    rep=4 total=    1914.1 ms OK
+gpu_arour    kosarak     0.001    rep=5 total=    1921.1 ms OK
+== low (gpu_jiang,gpu_arour) 2026-12-02T23:57:34Z
+gpu_jiang    chess       0.5      rep=1 total=     474.3 ms OK
+gpu_jiang    chess       0.5      rep=2 total=     474.1 ms OK
+gpu_jiang    chess       0.5      rep=3 total=     470.9 ms OK
+gpu_jiang    chess       0.5      rep=4 total=     484.2 ms OK
+gpu_jiang    chess       0.5      rep=5 total=     478.6 ms OK
+gpu_arour    chess       0.5      rep=1 total=     662.4 ms OK
+gpu_arour    chess       0.5      rep=2 total=     666.1 ms OK
+gpu_arour    chess       0.5      rep=3 total=     676.7 ms OK
+gpu_arour    chess       0.5      rep=4 total=     665.7 ms OK
+gpu_arour    chess       0.5      rep=5 total=     686.9 ms OK
+gpu_jiang    chess       0.45     rep=1 total=    1338.0 ms OK
+gpu_jiang    chess       0.45     rep=2 total=    1322.1 ms OK
+gpu_jiang    chess       0.45     rep=3 total=    1347.2 ms OK
+gpu_jiang    chess       0.45     rep=4 total=    1343.2 ms OK
+gpu_jiang    chess       0.45     rep=5 total=    1343.4 ms OK
+gpu_arour    chess       0.45     rep=1 total=    1658.4 ms OK
+gpu_arour    chess       0.45     rep=2 total=    1632.7 ms OK
+gpu_arour    chess       0.45     rep=3 total=    1649.9 ms OK
+gpu_arour    chess       0.45     rep=4 total=    1646.9 ms OK
+gpu_arour    chess       0.45     rep=5 total=    1642.0 ms OK
+gpu_jiang    chess       0.4      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 389154752 candidatos (22934 MB, livres 18110 MB)
+gpu_jiang    chess       0.4      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 389154752 candidatos (22934 MB, livres 18110 MB)
+gpu_jiang    chess       0.4      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 389154752 candidatos (22934 MB, livres 18110 MB)
+gpu_jiang    chess       0.4      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 389154752 candidatos (22934 MB, livres 18110 MB)
+gpu_jiang    chess       0.4      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 389154752 candidatos (22934 MB, livres 18110 MB)
+gpu_jiang    chess       0.4      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 389154752 candidatos (22934 MB, livres 18110 MB)
+gpu_arour    chess       0.4      rep=1 total=   10780.2 ms OK
+gpu_arour    chess       0.4      rep=2 total=   10769.5 ms OK
+gpu_arour    chess       0.4      rep=3 total=   10761.5 ms OK
+gpu_arour    chess       0.4      rep=4 total=   10750.2 ms OK
+gpu_arour    chess       0.4      rep=5 total=   10785.9 ms OK
+gpu_jiang    chess       0.35     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (34236 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (34236 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (34236 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (34236 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (34236 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (34236 MB, livres 18046 MB)
+gpu_arour    chess       0.35     rep=1 total=   23174.4 ms OK
+gpu_arour    chess       0.35     rep=2 total=   23160.2 ms OK
+gpu_arour    chess       0.35     rep=3 total=   23196.3 ms OK
+gpu_arour    chess       0.35     rep=4 total=   23127.3 ms OK
+gpu_arour    chess       0.35     rep=5 total=   23138.0 ms OK
+gpu_jiang    mushroom    0.05     rep=1 total=    1338.7 ms OK
+gpu_jiang    mushroom    0.05     rep=2 total=    1353.3 ms OK
+gpu_jiang    mushroom    0.05     rep=3 total=    1352.4 ms OK
+gpu_jiang    mushroom    0.05     rep=4 total=    1341.9 ms OK
+gpu_jiang    mushroom    0.05     rep=5 total=    1346.2 ms OK
+gpu_arour    mushroom    0.05     rep=1 total=    2720.8 ms OK
+gpu_arour    mushroom    0.05     rep=2 total=    2685.1 ms OK
+gpu_arour    mushroom    0.05     rep=3 total=    2700.9 ms OK
+gpu_arour    mushroom    0.05     rep=4 total=    2711.5 ms OK
+gpu_arour    mushroom    0.05     rep=5 total=    2696.5 ms OK
+gpu_jiang    mushroom    0.03     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 284525015 candidatos (17170 MB, livres 18462 MB)
+gpu_jiang    mushroom    0.03     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 284525015 candidatos (17170 MB, livres 18462 MB)
+gpu_jiang    mushroom    0.03     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 284525015 candidatos (17170 MB, livres 18462 MB)
+gpu_jiang    mushroom    0.03     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 284525015 candidatos (17170 MB, livres 18462 MB)
+gpu_jiang    mushroom    0.03     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 284525015 candidatos (17170 MB, livres 18462 MB)
+gpu_jiang    mushroom    0.03     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 284525015 candidatos (17170 MB, livres 18462 MB)
+gpu_arour    mushroom    0.03     rep=1 total=    6945.9 ms OK
+gpu_arour    mushroom    0.03     rep=2 total=    6943.5 ms OK
+gpu_arour    mushroom    0.03     rep=3 total=    6967.6 ms OK
+gpu_arour    mushroom    0.03     rep=4 total=    6943.4 ms OK
+gpu_arour    mushroom    0.03     rep=5 total=    6904.1 ms OK
+gpu_jiang    mushroom    0.02     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (27599 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (27599 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (27599 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (27599 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (27599 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (27599 MB, livres 17502 MB)
+gpu_arour    mushroom    0.02     rep=1 total=   15261.6 ms OK
+gpu_arour    mushroom    0.02     rep=2 total=   15299.5 ms OK
+gpu_arour    mushroom    0.02     rep=3 total=   15509.0 ms OK
+gpu_arour    mushroom    0.02     rep=4 total=   15340.4 ms OK
+gpu_arour    mushroom    0.02     rep=5 total=   15287.2 ms OK
+gpu_jiang    mushroom    0.01     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (35436 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (35436 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (35436 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (35436 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (35436 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (35436 MB, livres 18142 MB)
+gpu_arour    mushroom    0.01     rep=1 total=   65741.9 ms OK
+gpu_arour    mushroom    0.01     rep=2 total=   56414.6 ms OK
+gpu_arour    mushroom    0.01     rep=3 total=   67423.7 ms OK
+gpu_arour    mushroom    0.01     rep=4 total=   56572.5 ms OK
+gpu_arour    mushroom    0.01     rep=5 total=   67162.3 ms OK
+gpu_jiang    accidents   0.3      rep=1 total=     857.5 ms OK
+gpu_jiang    accidents   0.3      rep=2 total=     857.2 ms OK
+gpu_jiang    accidents   0.3      rep=3 total=     857.6 ms OK
+gpu_jiang    accidents   0.3      rep=4 total=     858.9 ms OK
+gpu_jiang    accidents   0.3      rep=5 total=     857.5 ms OK
+gpu_arour    accidents   0.3      rep=1 total=     589.2 ms OK
+gpu_arour    accidents   0.3      rep=2 total=     586.9 ms OK
+gpu_arour    accidents   0.3      rep=3 total=     588.6 ms OK
+gpu_arour    accidents   0.3      rep=4 total=     593.5 ms OK
+gpu_arour    accidents   0.3      rep=5 total=     588.9 ms OK
+gpu_jiang    accidents   0.2      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (44035 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (44035 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (44035 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (44035 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (44035 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (44035 MB, livres 17470 MB)
+gpu_arour    accidents   0.2      rep=1 total=    4859.4 ms OK
+gpu_arour    accidents   0.2      rep=2 total=    4869.9 ms OK
+gpu_arour    accidents   0.2      rep=3 total=    4896.3 ms OK
+gpu_arour    accidents   0.2      rep=4 total=    4858.8 ms OK
+gpu_arour    accidents   0.2      rep=5 total=    4857.6 ms OK
+gpu_jiang    accidents   0.15     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (40699 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (40699 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (40699 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (40699 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (40699 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (40699 MB, livres 20158 MB)
+gpu_arour    accidents   0.15     rep=1 total=   15925.8 ms OK
+gpu_arour    accidents   0.15     rep=2 total=   15848.7 ms OK
+gpu_arour    accidents   0.15     rep=3 total=   15809.4 ms OK
+gpu_arour    accidents   0.15     rep=4 total=   15856.2 ms OK
+gpu_arour    accidents   0.15     rep=5 total=   15911.7 ms OK
+gpu_jiang    accidents   0.1      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 425458449 candidatos (23087 MB, livres 22654 MB)
+gpu_jiang    accidents   0.1      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 425458449 candidatos (23087 MB, livres 22654 MB)
+gpu_jiang    accidents   0.1      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 425458449 candidatos (23087 MB, livres 22654 MB)
+gpu_jiang    accidents   0.1      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 425458449 candidatos (23087 MB, livres 22654 MB)
+gpu_jiang    accidents   0.1      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 425458449 candidatos (23087 MB, livres 22654 MB)
+gpu_jiang    accidents   0.1      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 425458449 candidatos (23087 MB, livres 22654 MB)
+gpu_arour    accidents   0.1      rep=1 total=  138391.1 ms OK
+gpu_arour    accidents   0.1      rep=2 total=  139650.9 ms OK
+gpu_arour    accidents   0.1      rep=3 total=  137554.5 ms OK
+gpu_arour    accidents   0.1      rep=4 total=  141222.2 ms OK
+gpu_arour    accidents   0.1      rep=5 total=  137415.2 ms OK
+gpu_jiang    T10I4D100K  0.0002   rep=1 total=     128.4 ms OK
+gpu_jiang    T10I4D100K  0.0002   rep=2 total=     128.1 ms OK
+gpu_jiang    T10I4D100K  0.0002   rep=3 total=     127.8 ms OK
+gpu_jiang    T10I4D100K  0.0002   rep=4 total=     129.5 ms OK
+gpu_jiang    T10I4D100K  0.0002   rep=5 total=     128.9 ms OK
+gpu_arour    T10I4D100K  0.0002   rep=1 total=     114.3 ms OK
+gpu_arour    T10I4D100K  0.0002   rep=2 total=     114.7 ms OK
+gpu_arour    T10I4D100K  0.0002   rep=3 total=     117.3 ms OK
+gpu_arour    T10I4D100K  0.0002   rep=4 total=     116.0 ms OK
+gpu_arour    T10I4D100K  0.0002   rep=5 total=     112.4 ms OK
+gpu_jiang    T10I4D100K  0.0001   rep=1 total=     159.4 ms OK
+gpu_jiang    T10I4D100K  0.0001   rep=2 total=     159.6 ms OK
+gpu_jiang    T10I4D100K  0.0001   rep=3 total=     157.1 ms OK
+gpu_jiang    T10I4D100K  0.0001   rep=4 total=     156.5 ms OK
+gpu_jiang    T10I4D100K  0.0001   rep=5 total=     154.7 ms OK
+gpu_arour    T10I4D100K  0.0001   rep=1 total=     138.8 ms OK
+gpu_arour    T10I4D100K  0.0001   rep=2 total=     142.0 ms OK
+gpu_arour    T10I4D100K  0.0001   rep=3 total=     140.4 ms OK
+gpu_arour    T10I4D100K  0.0001   rep=4 total=     138.2 ms OK
+gpu_arour    T10I4D100K  0.0001   rep=5 total=     142.2 ms OK
+gpu_jiang    T10I4D100K  5e-05    rep=1 total=     387.9 ms OK
+gpu_jiang    T10I4D100K  5e-05    rep=2 total=     381.6 ms OK
+gpu_jiang    T10I4D100K  5e-05    rep=3 total=     381.7 ms OK
+gpu_jiang    T10I4D100K  5e-05    rep=4 total=     385.2 ms OK
+gpu_jiang    T10I4D100K  5e-05    rep=5 total=     389.6 ms OK
+gpu_arour    T10I4D100K  5e-05    rep=1 total=     399.3 ms OK
+gpu_arour    T10I4D100K  5e-05    rep=2 total=     405.4 ms OK
+gpu_arour    T10I4D100K  5e-05    rep=3 total=     401.2 ms OK
+gpu_arour    T10I4D100K  5e-05    rep=4 total=     402.9 ms OK
+gpu_arour    T10I4D100K  5e-05    rep=5 total=     394.1 ms OK
+gpu_jiang    T10I4D100K  3e-05    rep=1 total=    1179.0 ms OK
+gpu_jiang    T10I4D100K  3e-05    rep=2 total=    1169.9 ms OK
+gpu_jiang    T10I4D100K  3e-05    rep=3 total=    1172.9 ms OK
+gpu_jiang    T10I4D100K  3e-05    rep=4 total=    1178.6 ms OK
+gpu_jiang    T10I4D100K  3e-05    rep=5 total=    1158.5 ms OK
+gpu_arour    T10I4D100K  3e-05    rep=1 total=    1615.0 ms OK
+gpu_arour    T10I4D100K  3e-05    rep=2 total=    1616.7 ms OK
+gpu_arour    T10I4D100K  3e-05    rep=3 total=    1677.8 ms OK
+gpu_arour    T10I4D100K  3e-05    rep=4 total=    1641.6 ms OK
+gpu_arour    T10I4D100K  3e-05    rep=5 total=    1644.7 ms OK
+gpu_jiang    retail      0.0002   rep=1 total=     101.6 ms OK
+gpu_jiang    retail      0.0002   rep=2 total=      98.5 ms OK
+gpu_jiang    retail      0.0002   rep=3 total=      99.4 ms OK
+gpu_jiang    retail      0.0002   rep=4 total=     100.0 ms OK
+gpu_jiang    retail      0.0002   rep=5 total=     105.8 ms OK
+gpu_arour    retail      0.0002   rep=1 total=     107.7 ms OK
+gpu_arour    retail      0.0002   rep=2 total=     116.6 ms OK
+gpu_arour    retail      0.0002   rep=3 total=     115.3 ms OK
+gpu_arour    retail      0.0002   rep=4 total=     118.8 ms OK
+gpu_arour    retail      0.0002   rep=5 total=     111.6 ms OK
+gpu_jiang    retail      0.0001   rep=1 total=     128.2 ms OK
+gpu_jiang    retail      0.0001   rep=2 total=     119.7 ms OK
+gpu_jiang    retail      0.0001   rep=3 total=     124.8 ms OK
+gpu_jiang    retail      0.0001   rep=4 total=     126.7 ms OK
+gpu_jiang    retail      0.0001   rep=5 total=     123.2 ms OK
+gpu_arour    retail      0.0001   rep=1 total=     134.2 ms OK
+gpu_arour    retail      0.0001   rep=2 total=     131.5 ms OK
+gpu_arour    retail      0.0001   rep=3 total=     129.6 ms OK
+gpu_arour    retail      0.0001   rep=4 total=     135.1 ms OK
+gpu_arour    retail      0.0001   rep=5 total=     128.1 ms OK
+gpu_jiang    retail      5e-05    rep=1 total=     411.9 ms OK
+gpu_jiang    retail      5e-05    rep=2 total=     403.3 ms OK
+gpu_jiang    retail      5e-05    rep=3 total=     383.2 ms OK
+gpu_jiang    retail      5e-05    rep=4 total=     404.3 ms OK
+gpu_jiang    retail      5e-05    rep=5 total=     385.0 ms OK
+gpu_arour    retail      5e-05    rep=1 total=     741.0 ms OK
+gpu_arour    retail      5e-05    rep=2 total=     736.4 ms OK
+gpu_arour    retail      5e-05    rep=3 total=     762.2 ms OK
+gpu_arour    retail      5e-05    rep=4 total=     729.3 ms OK
+gpu_arour    retail      5e-05    rep=5 total=     749.4 ms OK
+gpu_jiang    retail      3e-05    rep=1 total=    8276.4 ms OK
+gpu_jiang    retail      3e-05    rep=2 total=    7639.2 ms OK
+gpu_jiang    retail      3e-05    rep=3 total=    7892.3 ms OK
+gpu_jiang    retail      3e-05    rep=4 total=    7754.5 ms OK
+gpu_jiang    retail      3e-05    rep=5 total=    7483.9 ms OK
+gpu_arour    retail      3e-05    rep=1 total=   15804.9 ms OK
+gpu_arour    retail      3e-05    rep=2 total=   15653.7 ms OK
+gpu_arour    retail      3e-05    rep=3 total=   15714.5 ms OK
+gpu_arour    retail      3e-05    rep=4 total=   15513.7 ms OK
+gpu_arour    retail      3e-05    rep=5 total=   15848.8 ms OK
+gpu_jiang    kosarak     0.002    rep=1 total=     991.8 ms OK
+gpu_jiang    kosarak     0.002    rep=2 total=     868.4 ms OK
+gpu_jiang    kosarak     0.002    rep=3 total=    1039.6 ms OK
+gpu_jiang    kosarak     0.002    rep=4 total=     946.8 ms OK
+gpu_jiang    kosarak     0.002    rep=5 total=    1026.7 ms OK
+gpu_arour    kosarak     0.002    rep=1 total=     632.5 ms OK
+gpu_arour    kosarak     0.002    rep=2 total=     474.3 ms OK
+gpu_arour    kosarak     0.002    rep=3 total=     471.3 ms OK
+gpu_arour    kosarak     0.002    rep=4 total=     526.3 ms OK
+gpu_arour    kosarak     0.002    rep=5 total=     538.7 ms OK
+gpu_jiang    kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_arour    kosarak     0.001    rep=1 total=    1980.3 ms OK
+gpu_arour    kosarak     0.001    rep=2 total=    1945.7 ms OK
+gpu_arour    kosarak     0.001    rep=3 total=    1904.7 ms OK
+gpu_arour    kosarak     0.001    rep=4 total=    2004.0 ms OK
+gpu_arour    kosarak     0.001    rep=5 total=    1938.4 ms OK
+gpu_jiang    kosarak     0.0009   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (42506 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (42506 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (42506 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (42506 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (42506 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (42506 MB, livres 22110 MB)
+gpu_arour    kosarak     0.0009   rep=1 total=    3405.4 ms OK
+gpu_arour    kosarak     0.0009   rep=2 total=    3345.4 ms OK
+gpu_arour    kosarak     0.0009   rep=3 total=    3470.0 ms OK
+gpu_arour    kosarak     0.0009   rep=4 total=    3853.0 ms OK
+gpu_arour    kosarak     0.0009   rep=5 total=    3480.7 ms OK
+gpu_jiang    kosarak     0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_arour    kosarak     0.00085  rep=1 total=   15788.2 ms OK
+gpu_arour    kosarak     0.00085  rep=2 total=   15784.2 ms OK
+gpu_arour    kosarak     0.00085  rep=3 total=   15527.3 ms OK
+gpu_arour    kosarak     0.00085  rep=4 total=   15938.8 ms OK
+gpu_arour    kosarak     0.00085  rep=5 total=   15164.0 ms OK
+== large (gpu_jiang,gpu_arour) 2026-12-03T00:36:01Z
+gpu_jiang    webdocs     0.2      rep=1 total=    8473.4 ms OK
+gpu_jiang    webdocs     0.2      rep=2 total=    4980.9 ms OK
+gpu_jiang    webdocs     0.2      rep=3 total=    4104.0 ms OK
+gpu_jiang    webdocs     0.2      rep=4 total=    4307.0 ms OK
+gpu_jiang    webdocs     0.2      rep=5 total=   18385.8 ms OK
+gpu_arour    webdocs     0.2      rep=1 total=    3714.4 ms OK
+gpu_arour    webdocs     0.2      rep=2 total=    5448.6 ms OK
+gpu_arour    webdocs     0.2      rep=3 total=    3795.7 ms OK
+gpu_arour    webdocs     0.2      rep=4 total=    3830.1 ms OK
+gpu_arour    webdocs     0.2      rep=5 total=    4668.1 ms OK
+gpu_jiang    webdocs     0.1      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (140241 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (140241 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (140241 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (140241 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (140241 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (140241 MB, livres 22270 MB)
+  [espera] GPU 00000000:01:00.0 em uso por outros (pids ['1598027'], 822 MiB); nova verificação em 60 s
+  [espera] GPU 00000000:01:00.0 em uso por outros (pids ['1598027'], 822 MiB); nova verificação em 60 s
+  [espera] GPU 00000000:01:00.0 em uso por outros (pids ['1598027'], 822 MiB); nova verificação em 60 s
+  [espera] GPU 00000000:01:00.0 em uso por outros (pids ['1598027'], 822 MiB); nova verificação em 60 s
+  [espera] GPU 00000000:01:00.0 em uso por outros (pids ['1598027'], 822 MiB); nova verificação em 60 s
+  [espera] GPU 00000000:01:00.0 em uso por outros (pids ['1598027'], 822 MiB); nova verificação em 60 s
+== large (gpu_jiang,gpu_arour) 2026-12-03T04:11:19Z
+gpu_arour    webdocs     0.1      rep=1 total=   43963.8 ms OK
+gpu_arour    webdocs     0.1      rep=2 total=   39096.8 ms OK
+gpu_arour    webdocs     0.1      rep=3 total=   40677.5 ms OK
+gpu_arour    webdocs     0.1      rep=4 total=   43083.5 ms OK
+gpu_arour    webdocs     0.1      rep=5 total=   40203.0 ms OK
+gpu_jiang    webdocs     0.08     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (214749 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (214749 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (214749 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (214749 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (214749 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (214749 MB, livres 21918 MB)
+gpu_arour    webdocs     0.08     rep=1 total=  193797.3 ms OK
+gpu_arour    webdocs     0.08     rep=2 total=  201522.5 ms OK
+gpu_arour    webdocs     0.08     rep=3 total=  217569.7 ms OK
+gpu_arour    webdocs     0.08     rep=4 total=  198856.2 ms OK
+gpu_arour    webdocs     0.08     rep=5 total=  190375.9 ms OK
+gpu_jiang    T10I4D10M   0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 385496598 candidatos (20959 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 385496598 candidatos (20959 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 385496598 candidatos (20959 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 385496598 candidatos (20959 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 385496598 candidatos (20959 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 385496598 candidatos (20959 MB, livres 22302 MB)
+gpu_arour    T10I4D10M   0.001    rep=1 total=   12855.1 ms OK
+gpu_arour    T10I4D10M   0.001    rep=2 total=   12795.0 ms OK
+gpu_arour    T10I4D10M   0.001    rep=3 total=   12900.6 ms OK
+gpu_arour    T10I4D10M   0.001    rep=4 total=   12851.0 ms OK
+gpu_arour    T10I4D10M   0.001    rep=5 total=   12751.9 ms OK
+gpu_jiang    T10I4D10M   0.0002   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388804006 candidatos (21137 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388804006 candidatos (21137 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388804006 candidatos (21137 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388804006 candidatos (21137 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388804006 candidatos (21137 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388804006 candidatos (21137 MB, livres 22302 MB)
+gpu_arour    T10I4D10M   0.0002   rep=1 total=   12991.9 ms OK
+gpu_arour    T10I4D10M   0.0002   rep=2 total=   12937.3 ms OK
+gpu_arour    T10I4D10M   0.0002   rep=3 total=   12813.8 ms OK
+gpu_arour    T10I4D10M   0.0002   rep=4 total=   12962.3 ms OK
+gpu_arour    T10I4D10M   0.0002   rep=5 total=   12948.9 ms OK
+gpu_jiang    T10I4D10M   0.0001   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388892992 candidatos (21142 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388892992 candidatos (21142 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388892992 candidatos (21142 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388892992 candidatos (21142 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388892992 candidatos (21142 MB, livres 22302 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 388892992 candidatos (21142 MB, livres 22302 MB)
+gpu_arour    T10I4D10M   0.0001   rep=1 total=   13052.7 ms OK
+gpu_arour    T10I4D10M   0.0001   rep=2 total=   13023.1 ms OK
+gpu_arour    T10I4D10M   0.0001   rep=3 total=   12961.7 ms OK
+gpu_arour    T10I4D10M   0.0001   rep=4 total=   12922.8 ms OK
+gpu_arour    T10I4D10M   0.0001   rep=5 total=   12952.4 ms OK
+gpu_jiang    T40I10D1M   0.01     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (40515 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (40515 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (40515 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (40515 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (40515 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (40515 MB, livres 22718 MB)
+gpu_arour    T40I10D1M   0.01     rep=1 total=    6874.8 ms OK
+gpu_arour    T40I10D1M   0.01     rep=2 total=    6875.8 ms OK
+gpu_arour    T40I10D1M   0.01     rep=3 total=    6934.5 ms OK
+gpu_arour    T40I10D1M   0.01     rep=4 total=    6876.8 ms OK
+gpu_arour    T40I10D1M   0.01     rep=5 total=    6863.7 ms OK
+gpu_jiang    T40I10D1M   0.005    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (41810 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (41810 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (41810 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (41810 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (41810 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (41810 MB, livres 22718 MB)
+gpu_arour    T40I10D1M   0.005    rep=1 total=   15396.5 ms OK
+gpu_arour    T40I10D1M   0.005    rep=2 total=   14668.6 ms OK
+gpu_arour    T40I10D1M   0.005    rep=3 total=   14226.9 ms OK
+gpu_arour    T40I10D1M   0.005    rep=4 total=   14456.1 ms OK
+gpu_arour    T40I10D1M   0.005    rep=5 total=   14920.2 ms OK
+gpu_jiang    T40I10D1M   0.0025   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (42199 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (42199 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (42199 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (42199 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (42199 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (42199 MB, livres 22686 MB)
+gpu_arour    T40I10D1M   0.0025   rep=1 total=   32796.9 ms OK
+gpu_arour    T40I10D1M   0.0025   rep=2 total=   32730.4 ms OK
+gpu_arour    T40I10D1M   0.0025   rep=3 total=   33274.3 ms OK
+gpu_arour    T40I10D1M   0.0025   rep=4 total=   31964.6 ms OK
+gpu_arour    T40I10D1M   0.0025   rep=5 total=   34183.1 ms OK
+gpu_jiang    kosarak     0.002    rep=1 total=     860.5 ms OK
+gpu_jiang    kosarak     0.002    rep=2 total=     859.6 ms OK
+gpu_jiang    kosarak     0.002    rep=3 total=     860.3 ms OK
+gpu_jiang    kosarak     0.002    rep=4 total=     859.5 ms OK
+gpu_jiang    kosarak     0.002    rep=5 total=     856.4 ms OK
+gpu_arour    kosarak     0.002    rep=1 total=     455.5 ms OK
+gpu_arour    kosarak     0.002    rep=2 total=     457.8 ms OK
+gpu_arour    kosarak     0.002    rep=3 total=     454.4 ms OK
+gpu_arour    kosarak     0.002    rep=4 total=     459.8 ms OK
+gpu_arour    kosarak     0.002    rep=5 total=     458.0 ms OK
+gpu_jiang    kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_arour    kosarak     0.001    rep=1 total=    1969.3 ms OK
+gpu_arour    kosarak     0.001    rep=2 total=    1970.1 ms OK
+gpu_arour    kosarak     0.001    rep=3 total=    1966.0 ms OK
+gpu_arour    kosarak     0.001    rep=4 total=    1905.3 ms OK
+gpu_arour    kosarak     0.001    rep=5 total=    1907.3 ms OK
+gpu_jiang    kosarak     0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_arour    kosarak     0.00085  rep=1 total=   15421.6 ms OK
+gpu_arour    kosarak     0.00085  rep=2 total=   16726.1 ms OK
+gpu_arour    kosarak     0.00085  rep=3 total=   15742.5 ms OK
+gpu_arour    kosarak     0.00085  rep=4 total=   15247.7 ms OK
+gpu_arour    kosarak     0.00085  rep=5 total=   15872.5 ms OK
+gpu_jiang    kosarak_x2  0.002    rep=1 total=    1055.3 ms OK
+gpu_jiang    kosarak_x2  0.002    rep=2 total=    1054.8 ms OK
+gpu_jiang    kosarak_x2  0.002    rep=3 total=    1052.0 ms OK
+gpu_jiang    kosarak_x2  0.002    rep=4 total=    1053.2 ms OK
+gpu_jiang    kosarak_x2  0.002    rep=5 total=    1056.9 ms OK
+gpu_arour    kosarak_x2  0.002    rep=1 total=     661.8 ms OK
+gpu_arour    kosarak_x2  0.002    rep=2 total=     654.0 ms OK
+gpu_arour    kosarak_x2  0.002    rep=3 total=     650.7 ms OK
+gpu_arour    kosarak_x2  0.002    rep=4 total=     646.9 ms OK
+gpu_arour    kosarak_x2  0.002    rep=5 total=     652.4 ms OK
+gpu_jiang    kosarak_x2  0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x2  0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x2  0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x2  0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x2  0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x2  0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_arour    kosarak_x2  0.001    rep=1 total=    2308.6 ms OK
+gpu_arour    kosarak_x2  0.001    rep=2 total=    2355.9 ms OK
+gpu_arour    kosarak_x2  0.001    rep=3 total=    2298.6 ms OK
+gpu_arour    kosarak_x2  0.001    rep=4 total=    2269.1 ms OK
+gpu_arour    kosarak_x2  0.001    rep=5 total=    2308.7 ms OK
+gpu_jiang    kosarak_x2  0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_arour    kosarak_x2  0.00085  rep=1 total=   15586.9 ms OK
+gpu_arour    kosarak_x2  0.00085  rep=2 total=   15428.9 ms OK
+gpu_arour    kosarak_x2  0.00085  rep=3 total=   15807.4 ms OK
+gpu_arour    kosarak_x2  0.00085  rep=4 total=   15930.5 ms OK
+gpu_arour    kosarak_x2  0.00085  rep=5 total=   16502.5 ms OK
+gpu_jiang    kosarak_x4  0.002    rep=1 total=    1445.8 ms OK
+gpu_jiang    kosarak_x4  0.002    rep=2 total=    1446.7 ms OK
+gpu_jiang    kosarak_x4  0.002    rep=3 total=    1449.6 ms OK
+gpu_jiang    kosarak_x4  0.002    rep=4 total=    1454.3 ms OK
+gpu_jiang    kosarak_x4  0.002    rep=5 total=    1442.0 ms OK
+gpu_arour    kosarak_x4  0.002    rep=1 total=    1032.2 ms OK
+gpu_arour    kosarak_x4  0.002    rep=2 total=    1041.0 ms OK
+gpu_arour    kosarak_x4  0.002    rep=3 total=    1043.7 ms OK
+gpu_arour    kosarak_x4  0.002    rep=4 total=    1054.3 ms OK
+gpu_arour    kosarak_x4  0.002    rep=5 total=    1047.5 ms OK
+gpu_jiang    kosarak_x4  0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x4  0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x4  0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x4  0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x4  0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x4  0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_arour    kosarak_x4  0.001    rep=1 total=    2975.4 ms OK
+gpu_arour    kosarak_x4  0.001    rep=2 total=    2957.9 ms OK
+gpu_arour    kosarak_x4  0.001    rep=3 total=    3399.5 ms OK
+gpu_arour    kosarak_x4  0.001    rep=4 total=    2921.5 ms OK
+gpu_arour    kosarak_x4  0.001    rep=5 total=    2888.8 ms OK
+gpu_jiang    kosarak_x4  0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_arour    kosarak_x4  0.00085  rep=1 total=   16442.0 ms OK
+gpu_arour    kosarak_x4  0.00085  rep=2 total=   16818.2 ms OK
+gpu_arour    kosarak_x4  0.00085  rep=3 total=   16627.4 ms OK
+gpu_arour    kosarak_x4  0.00085  rep=4 total=   16513.1 ms OK
+gpu_arour    kosarak_x4  0.00085  rep=5 total=   17099.0 ms OK
+gpu_jiang    kosarak_x8  0.002    rep=1 total=    2237.8 ms OK
+gpu_jiang    kosarak_x8  0.002    rep=2 total=    2243.5 ms OK
+gpu_jiang    kosarak_x8  0.002    rep=3 total=    2241.5 ms OK
+gpu_jiang    kosarak_x8  0.002    rep=4 total=    2248.3 ms OK
+gpu_jiang    kosarak_x8  0.002    rep=5 total=    2253.7 ms OK
+gpu_arour    kosarak_x8  0.002    rep=1 total=    1860.1 ms OK
+gpu_arour    kosarak_x8  0.002    rep=2 total=    1837.5 ms OK
+gpu_arour    kosarak_x8  0.002    rep=3 total=    1843.7 ms OK
+gpu_arour    kosarak_x8  0.002    rep=4 total=    1851.1 ms OK
+gpu_arour    kosarak_x8  0.002    rep=5 total=    1847.2 ms OK
+gpu_jiang    kosarak_x8  0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x8  0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x8  0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x8  0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x8  0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_jiang    kosarak_x8  0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 469248828 candidatos (25559 MB, livres 22302 MB)
+gpu_arour    kosarak_x8  0.001    rep=1 total=    4163.1 ms OK
+gpu_arour    kosarak_x8  0.001    rep=2 total=    4248.3 ms OK
+gpu_arour    kosarak_x8  0.001    rep=3 total=    4143.2 ms OK
+gpu_arour    kosarak_x8  0.001    rep=4 total=    4288.7 ms OK
+gpu_arour    kosarak_x8  0.001    rep=5 total=    4275.3 ms OK
+gpu_jiang    kosarak_x8  0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (69898 MB, livres 21662 MB)
+gpu_arour    kosarak_x8  0.00085  rep=1 total=   18232.9 ms OK
+gpu_arour    kosarak_x8  0.00085  rep=2 total=   17902.7 ms OK
+gpu_arour    kosarak_x8  0.00085  rep=3 total=   17646.7 ms OK
+gpu_arour    kosarak_x8  0.00085  rep=4 total=   17685.5 ms OK
+gpu_arour    kosarak_x8  0.00085  rep=5 total=   18042.3 ms OK
+== fim 2026-12-03T05:13:19Z
+== common (gpu_jiang) 2026-12-03T05:14:46Z
+gpu_jiang    kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+== low (gpu_jiang) 2026-12-03T05:15:04Z
+gpu_jiang    chess       0.4      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 402708317 candidatos (16656 MB, livres 16190 MB)
+gpu_jiang    chess       0.4      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 402708317 candidatos (16656 MB, livres 16190 MB)
+gpu_jiang    chess       0.4      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 402708317 candidatos (16656 MB, livres 16190 MB)
+gpu_jiang    chess       0.4      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 402708317 candidatos (16656 MB, livres 16190 MB)
+gpu_jiang    chess       0.4      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 402708317 candidatos (16656 MB, livres 16190 MB)
+gpu_jiang    chess       0.4      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 402708317 candidatos (16656 MB, livres 16190 MB)
+gpu_jiang    chess       0.35     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (21605 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (21605 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (21605 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (21605 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (21605 MB, livres 18046 MB)
+gpu_jiang    chess       0.35     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 599897259 candidatos (21605 MB, livres 18046 MB)
+gpu_jiang    mushroom    0.03     rep=1 total=    3594.0 ms OK
+gpu_jiang    mushroom    0.03     rep=2 total=    3631.2 ms OK
+gpu_jiang    mushroom    0.03     rep=3 total=    3632.0 ms OK
+gpu_jiang    mushroom    0.03     rep=4 total=    3610.5 ms OK
+gpu_jiang    mushroom    0.03     rep=5 total=    3609.6 ms OK
+gpu_jiang    mushroom    0.02     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (17986 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (17986 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (17986 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (17986 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (17986 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.02     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 472101589 candidatos (17986 MB, livres 17502 MB)
+gpu_jiang    mushroom    0.01     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (22243 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (22243 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (22243 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (22243 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (22243 MB, livres 18142 MB)
+gpu_jiang    mushroom    0.01     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 623317589 candidatos (22243 MB, livres 18142 MB)
+gpu_jiang    accidents   0.2      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (27420 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (27420 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (27420 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (27420 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (27420 MB, livres 17470 MB)
+gpu_jiang    accidents   0.2      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 779037340 candidatos (27420 MB, livres 17470 MB)
+gpu_jiang    accidents   0.15     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (24539 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (24539 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (24539 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (24539 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (24539 MB, livres 20158 MB)
+gpu_jiang    accidents   0.15     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 736226120 candidatos (24539 MB, livres 20158 MB)
+gpu_jiang    accidents   0.1      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1699917818 candidatos (55919 MB, livres 16862 MB)
+gpu_jiang    accidents   0.1      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1699917818 candidatos (55919 MB, livres 16862 MB)
+gpu_jiang    accidents   0.1      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1699917818 candidatos (55919 MB, livres 16862 MB)
+gpu_jiang    accidents   0.1      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1699917818 candidatos (55919 MB, livres 16862 MB)
+gpu_jiang    accidents   0.1      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1699917818 candidatos (55919 MB, livres 16862 MB)
+gpu_jiang    accidents   0.1      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1699917818 candidatos (55919 MB, livres 16862 MB)
+gpu_jiang    kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.0009   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (24832 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (24832 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (24832 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (24832 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (24832 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.0009   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 784968158 candidatos (24832 MB, livres 22110 MB)
+gpu_jiang    kosarak     0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+== large (gpu_jiang) 2026-12-03T05:17:54Z
+gpu_jiang    webdocs     0.1      rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (80495 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (80495 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (80495 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (80495 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (80495 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.1      rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 2618766719 candidatos (80495 MB, livres 22270 MB)
+gpu_jiang    webdocs     0.08     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (123167 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (123167 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (123167 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (123167 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (123167 MB, livres 21918 MB)
+gpu_jiang    webdocs     0.08     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 4011953213 candidatos (123167 MB, livres 21918 MB)
+gpu_jiang    T10I4D10M   0.001    rep=1 total=   14353.3 ms OK
+gpu_jiang    T10I4D10M   0.001    rep=2 total=   14411.2 ms OK
+gpu_jiang    T10I4D10M   0.001    rep=3 total=   14301.1 ms OK
+gpu_jiang    T10I4D10M   0.001    rep=4 total=   14378.7 ms OK
+gpu_jiang    T10I4D10M   0.001    rep=5 total=   14254.3 ms OK
+gpu_jiang    T10I4D10M   0.0002   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 828555322 candidatos (28242 MB, livres 18270 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 828555322 candidatos (28242 MB, livres 18270 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 828555322 candidatos (28242 MB, livres 18270 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 828555322 candidatos (28242 MB, livres 18270 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 828555322 candidatos (28242 MB, livres 18270 MB)
+gpu_jiang    T10I4D10M   0.0002   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 828555322 candidatos (28242 MB, livres 18270 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1140922009 candidatos (38493 MB, livres 17054 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1140922009 candidatos (38493 MB, livres 17054 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1140922009 candidatos (38493 MB, livres 17054 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1140922009 candidatos (38493 MB, livres 17054 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1140922009 candidatos (38493 MB, livres 17054 MB)
+gpu_jiang    T10I4D10M   0.0001   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1140922009 candidatos (38493 MB, livres 17054 MB)
+gpu_jiang    T40I10D1M   0.01     rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (23390 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (23390 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (23390 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (23390 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (23390 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.01     rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 753818274 candidatos (23390 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (24134 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (24134 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (24134 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (24134 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (24134 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.005    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 777972450 candidatos (24134 MB, livres 22718 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (24358 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (24358 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (24358 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (24358 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (24358 MB, livres 22686 MB)
+gpu_jiang    T40I10D1M   0.0025   rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 785242918 candidatos (24358 MB, livres 22686 MB)
+gpu_jiang    kosarak     0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak     0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak     0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x2  0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x2  0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x2  0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x2  0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x2  0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x2  0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x4  0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x4  0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x4  0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x4  0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x4  0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x4  0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.001    rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x8  0.001    rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x8  0.001    rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x8  0.001    rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x8  0.001    rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x8  0.001    rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 719477815 candidatos (23456 MB, livres 21086 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=0 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=1 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=2 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=3 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=4 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+gpu_jiang    kosarak_x8  0.00085  rep=5 total=       nan ms ERRO rc=1: erro: memória da GPU insuficiente: 1294480054 candidatos (40652 MB, livres 21662 MB)
+== fim 2026-12-03T05:37:56Z
